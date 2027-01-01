@@ -53,6 +53,7 @@ import { ISSUE_TARGET_JOB } from './issue-target.ts';
 import { mailHandlers } from './mail.ts';
 import { MEETING_SOON_INTERVAL_MS, MEETING_SOON_JOB } from './meeting-soon.ts';
 import { serveWorkerMetrics, workerMetrics } from './metrics.ts';
+import { PAPERS_DUE_INTERVAL_MS, PAPERS_DUE_JOB } from './papers-due.ts';
 import { PICTURES_INTERVAL_MS, PICTURES_JOB, picturesHandler } from './pictures/job.ts';
 import { dailyBudget } from './provider-budget.ts';
 import { checkVapidKeys, pushHandlers, pushOffHandlers, vapidFromEnv } from './push.ts';
@@ -194,6 +195,8 @@ async function scheduleMaintenance() {
     { kind: SIGNUP_TOMORROW_JOB, delayMs: SIGNUP_TOMORROW_INTERVAL_MS },
     // And each seat that has not answered, a day before a written resolution closes.
     { kind: RESOLUTION_CLOSING_JOB, delayMs: RESOLUTION_CLOSING_INTERVAL_MS },
+    // And each presenter whose agenda item still waits, the day before its papers are due.
+    { kind: PAPERS_DUE_JOB, delayMs: PAPERS_DUE_INTERVAL_MS },
     // And a personal token's owner, once, the week before it stops.
     { kind: TOKEN_EXPIRY_JOB, delayMs: HOUR_MS },
     // Conversations with Sapha past their 30 days.
@@ -340,6 +343,7 @@ reschedule(ISSUE_TARGET_JOB, HOUR_MS);
 reschedule(MEETING_SOON_JOB, MEETING_SOON_INTERVAL_MS);
 reschedule(SIGNUP_TOMORROW_JOB, SIGNUP_TOMORROW_INTERVAL_MS);
 reschedule(RESOLUTION_CLOSING_JOB, RESOLUTION_CLOSING_INTERVAL_MS);
+reschedule(PAPERS_DUE_JOB, PAPERS_DUE_INTERVAL_MS);
 reschedule(TOKEN_EXPIRY_JOB, HOUR_MS);
 reschedule(SAPHA_RETENTION_JOB, HOUR_MS);
 reschedule(DIRECT_RETENTION_JOB, HOUR_MS);

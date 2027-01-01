@@ -107,6 +107,7 @@ const item = (title: string, consent: boolean, pulled = false): AgendaItem => ({
   endedAt: null,
   consent,
   pulled: pulled ? { by: null, at: '2030-01-14T09:00:00.000Z' } : null,
+  paperDue: null,
 });
 
 describe('the agenda as read', () => {

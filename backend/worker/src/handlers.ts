@@ -48,6 +48,7 @@ import { ISSUE_TARGET_JOB, runIssueTargetScan } from './issue-target.ts';
 import { MEETING_SOON_JOB, runMeetingSoonScan } from './meeting-soon.ts';
 import { notifyHandlers } from './notify.ts';
 import { scanNudges } from './nudges.ts';
+import { PAPERS_DUE_JOB, runPapersDueScan } from './papers-due.ts';
 import { RELEASE_DUE_JOB, runReleaseDueScan } from './release-due.ts';
 import { RESOLUTION_CLOSING_JOB, runResolutionClosingScan } from './resolution-closing.ts';
 import type { Handlers } from './runner.ts';
@@ -180,6 +181,11 @@ export const runResolutionClosing = async (_payload: unknown, { db }: { db: Data
   await runResolutionClosingScan(db);
 };
 
+/** Remind each presenter whose item still waits, the day before the papers are due. Runs every 15 minutes. */
+export const runPapersDue = async (_payload: unknown, { db }: { db: Database }) => {
+  await runPapersDueScan(db);
+};
+
 /** Tell each owner, once, of a personal token of theirs that stops within the week. */
 export const runTokenExpiry = async (_payload: unknown, { db }: { db: Database }) => {
   await runTokenExpiryScan(db);
@@ -218,6 +224,7 @@ export const handlers: Handlers = {
   [MEETING_SOON_JOB]: runMeetingSoon,
   [SIGNUP_TOMORROW_JOB]: runSignupTomorrow,
   [RESOLUTION_CLOSING_JOB]: runResolutionClosing,
+  [PAPERS_DUE_JOB]: runPapersDue,
   [TOKEN_EXPIRY_JOB]: runTokenExpiry,
   // Rewind's daily board snapshots (R3), and one board's rebuilt on demand.
   [BOARD_SNAPSHOTS_JOB]: runBoardSnapshots,

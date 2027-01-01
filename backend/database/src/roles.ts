@@ -412,6 +412,12 @@ export const WORKER_GRANTS: TableGrants = {
   resolution_seats: [
     'select (resolution_id, workspace_id, seat_id, answer, declared, answered_by)',
   ],
+  // Who is reminded the day before a meeting's papers are due: each agenda
+  // item's title, presenter, whether a document is linked and whether it
+  // is a closed session item. Never its notes.
+  meeting_agenda_items: [
+    'select (id, meeting_id, workspace_id, title, presenter_id, document_id, closed)',
+  ],
   seats: ['select (id, workspace_id, archived_at)'],
   seat_terms: ['select (id, seat_id, workspace_id, user_id, starts_on, ends_on)'],
   sessions: ['select', 'delete'],

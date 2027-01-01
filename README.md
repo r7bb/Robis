@@ -164,6 +164,10 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **A papers deadline for meetings.** Whoever sets a meeting’s agenda can
+  now set the day its papers are due: each item still waiting for its paper
+  is marked Paper due, then Paper late, its presenter finds it on Your day
+  from a week before, and is reminded the day before.
 - **A printed meeting pack names who it is for.** Every printed sheet of a
   meeting’s pack now names who it was printed for and the day, in its bottom
   margin, so a copy left behind says whose it was.
@@ -171,9 +175,6 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
   can now be shared with the others reading the same paper: tick Share with
   the others reading this paper and Save, and it shows under Shared notes
   for everyone who may open that paper.
-- **Send the papers.** A meeting’s organiser or an admin can Send the papers
-  from its Papers panel: everyone asked who has not declined hears they are
-  ready, in the inbox and by email, with how many of them they may open.
 
 <!-- latest:end -->
 

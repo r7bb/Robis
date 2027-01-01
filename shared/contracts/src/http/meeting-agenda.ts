@@ -8,7 +8,8 @@ import {
   MEETING_AGENDA_MAX,
 } from '../meeting-agenda.ts';
 import { MOTION_STATES } from '../motions.ts';
-import { uuid } from '../schemas.ts';
+import { PAPERS_DUE_AHEAD_DAYS } from '../papers-due.ts';
+import { dueDateSchema, uuid } from '../schemas.ts';
 import { workspaceParams } from './common.ts';
 import { contract } from './contract.ts';
 
@@ -18,7 +19,10 @@ import { contract } from './contract.ts';
  * organiser, or an admin) sets it, never an agent. An item's document
  * shows only to readers who may open it. A closed session item
  * (organization mode) shows in full only to members and up; anyone else
- * gets it with no title, notes, presenter or document. Ids in paths stay
+ * gets it with no title, notes, presenter or document. A meeting may have
+ * a papers deadline, set with the agenda: each item waiting for its paper
+ * (a presenter, no document) is marked due, then late, and its presenter
+ * is reminded the day before and finds it on Your day. Ids in paths stay
  * plain strings: one that is not here is a 404.
  */
 
@@ -57,6 +61,13 @@ const agendaItem = z.object({
   pulled: z
     .object({ by: z.object({ id: uuid, name: z.string() }).nullable(), at: z.string() })
     .nullable(),
+  /**
+   * While the item waits for its paper (the meeting has a papers deadline,
+   * the item a presenter and no document, and the meeting is neither
+   * called off nor started), the deadline and whether it has passed in the
+   * meeting's time zone; else null, as for a closed item you may not read.
+   */
+  paperDue: z.object({ dueOn: z.string(), late: z.boolean() }).nullable(),
 });
 
 /** The consent agenda as it stands, and what the reader may do with it. */
@@ -86,6 +97,27 @@ const agendaAnswer = z.object({
   /** The item running now in the meeting, and since when; null when none is. */
   running: z.object({ itemId: uuid, startedAt: z.string() }).nullable(),
   consent: consentSummary,
+  /** The day the meeting's papers are due, in its time zone (`2027-01-08`); null for none. */
+  papersDueOn: z.string().nullable(),
+  /**
+   * The latest day a papers deadline may be: the meeting's day in its time
+   * zone, or, for a weekly meeting, its last week's.
+   */
+  papersDueLatestOn: z.string(),
+});
+
+/** An agenda item of yours still waiting for its paper, for Your day. */
+const paperDueForYou = z.object({
+  workspaceId: uuid,
+  workspaceName: z.string(),
+  meetingId: uuid,
+  meetingTitle: z.string(),
+  itemId: uuid,
+  itemTitle: z.string(),
+  /** The deadline, in the meeting's time zone. */
+  dueOn: z.string(),
+  /** Whether the deadline has passed there. */
+  late: z.boolean(),
 });
 
 /** An item as the meeting before had it, to copy: no id, and no document. */
@@ -138,9 +170,15 @@ export const meetingAgendaContracts = {
   'meetingAgenda.set': contract({
     method: 'PUT',
     path: '/workspaces/:workspaceId/meetings/:meetingId/agenda',
-    summary: `Set a meeting’s agenda, in order, at most ${MEETING_AGENDA_MAX} items, replacing the one before: for its organiser or an admin, never an agent. A presenter must be in the workspace; a document must be a published one of the workspace you may open. An item is marked closed only in organization mode (400 closed_needs_organization; one already closed may stay so) and never also as a consent item (400 closed_not_consent); an editor who may not read closed items edits no agenda that has or would have one (403 closed_needs_member). An item sent back with its id and no document keeps a document you may not open, and stays taken out of the consent agenda while it stays on it.`,
+    summary: `Set a meeting’s agenda, in order, at most ${MEETING_AGENDA_MAX} items, replacing the one before: for its organiser or an admin, never an agent. A presenter must be in the workspace; a document must be a published one of the workspace you may open. An item is marked closed only in organization mode (400 closed_needs_organization; one already closed may stay so) and never also as a consent item (400 closed_not_consent); an editor who may not read closed items edits no agenda that has or would have one (403 closed_needs_member). An item sent back with its id and no document keeps a document you may not open, and stays taken out of the consent agenda while it stays on it. \`papersDueOn\` sets the day the papers are due, on or before the meeting’s day (400 papers_due_after_meeting), null clears it, and left out it stays as it was.`,
     params: meetingParams,
     body: z.object({
+      /**
+       * The day its papers are due, in the meeting's time zone: on or
+       * before the meeting's day (for a weekly meeting, its last week's).
+       * Null clears it; left out, it stays as it was.
+       */
+      papersDueOn: dueDateSchema.nullable().optional(),
       items: z
         .array(agendaItemInput)
         .max(MEETING_AGENDA_MAX, `An agenda has at most ${MEETING_AGENDA_MAX} items`)
@@ -150,6 +188,12 @@ export const meetingAgendaContracts = {
         }, 'Name each item once'),
     }),
     response: agendaAnswer,
+  }),
+  'meetingAgenda.papersDueMine': contract({
+    method: 'GET',
+    path: '/me/papers-due',
+    summary: `The agenda items you present that still wait for their paper, in every workspace you are in today, from ${PAPERS_DUE_AHEAD_DAYS} days before their meeting’s papers deadline on: items with no document, of meetings neither called off nor started; a closed session item only if you may read it. Soonest deadline first. An agent has none.`,
+    response: z.object({ items: z.array(paperDueForYou) }),
   }),
   'meetingAgenda.step': contract({
     method: 'POST',

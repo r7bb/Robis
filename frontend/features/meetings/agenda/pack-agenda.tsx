@@ -6,6 +6,7 @@ import { consentGroups, type NumberedItem, paperNumber } from './agenda-model.ts
 import { PURPOSE_LABEL } from './agenda-purpose.ts';
 import { RunLine } from './agenda-section.tsx';
 import { ClosedMark, ItemTitle } from './closed-session.tsx';
+import { PaperDueMark } from './paper-due.tsx';
 import type { AgendaItem } from './use-agenda.ts';
 
 /**
@@ -14,7 +15,8 @@ import type { AgendaItem } from './use-agenda.ts';
  * it rests on. The consent agenda's items come first, under their own
  * heading; one taken out for discussion is among the rest. A closed
  * session item says so, or is "Closed session item" alone for a reader
- * the server gives no title.
+ * the server gives no title. An item still waiting for its paper says
+ * when it is due, or that it is late.
  */
 export function PackAgenda({
   items,
@@ -85,6 +87,11 @@ function PackItems({
               <p className="break-words text-xs text-muted">
                 <ClosedMark item={item} className="mr-1.5" />
                 {details.join(' · ')}
+                {item.paperDue ? (
+                  <span className="ml-1.5">
+                    <PaperDueMark paperDue={item.paperDue} />
+                  </span>
+                ) : null}
               </p>
               {item.notes ? (
                 <p className="mt-0.5 whitespace-pre-wrap break-words text-xs text-muted">

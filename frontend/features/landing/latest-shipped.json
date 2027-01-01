@@ -2,6 +2,13 @@
   {
     "date": "2027-01-01",
     "area": "Product",
+    "title": "A papers deadline for meetings",
+    "brief": "Whoever sets a meeting’s agenda can now set the day its papers are due: each item still waiting for its paper is marked Paper due, then Paper late, its presenter finds it on Your day from a week before, and is reminded the day before.",
+    "slug": "a-papers-deadline-for-meetings"
+  },
+  {
+    "date": "2027-01-01",
+    "area": "Product",
     "title": "A printed meeting pack names who it is for",
     "brief": "Every printed sheet of a meeting’s pack now names who it was printed for and the day, in its bottom margin, so a copy left behind says whose it was.",
     "slug": "a-printed-meeting-pack-names-who-it-is-for"
@@ -12,12 +19,5 @@
     "title": "Share a note on a meeting paper",
     "brief": "A note of yours on a meeting paper can now be shared with the others reading the same paper: tick Share with the others reading this paper and Save, and it shows under Shared notes for everyone who may open that paper.",
     "slug": "share-a-note-on-a-meeting-paper"
-  },
-  {
-    "date": "2026-12-31",
-    "area": "Product",
-    "title": "Send the papers",
-    "brief": "A meeting’s organiser or an admin can Send the papers from its Papers panel: everyone asked who has not declined hears they are ready, in the inbox and by email, with how many of them they may open.",
-    "slug": "send-the-papers"
   }
 ]

@@ -8,7 +8,7 @@ import { useT } from '../../../lib/i18n/locale-context.tsx';
 import { documentHref } from '../../../lib/links.ts';
 import { formatTime } from '../../../lib/time.ts';
 import { ActionsArisingDisclosure } from './actions-arising.tsx';
-import { consentGroups, type NumberedItem } from './agenda-model.ts';
+import { agendaAnchor, consentGroups, type NumberedItem } from './agenda-model.ts';
 import { PURPOSE_LABEL, PURPOSE_PILL } from './agenda-purpose.ts';
 import {
   PaceLine,
@@ -21,6 +21,7 @@ import {
 import { ClosedMark, ItemTitle, useItemTitleText } from './closed-session.tsx';
 import { ConsentGroup, ConsentMark } from './consent-agenda.tsx';
 import { EditAgenda } from './edit-agenda.tsx';
+import { PaperDueMark, PapersDueLine } from './paper-due.tsx';
 import { type AgendaAnswer, type AgendaItem, useMeetingAgenda } from './use-agenda.ts';
 
 const TOGGLE =
@@ -37,7 +38,9 @@ const LINK =
  * sees the item running now and what the finished ones took. Consent
  * items come first, grouped, until one is taken out for discussion. A
  * closed session item shows a lock, or "Closed session item" alone to a
- * reader the server gives no title.
+ * reader the server gives no title. With a papers deadline, an item still
+ * waiting for its paper is marked due, then late. A link to
+ * `#agenda-<meeting id>` (Your day's papers to hand in) opens it at once.
  */
 export function MeetingAgenda({
   workspaceId,
@@ -50,10 +53,18 @@ export function MeetingAgenda({
   onShowMotions?: (() => void) | undefined;
 }) {
   const { t } = useT();
-  const [open, setOpen] = useState(false);
+  // The card mounts once the meetings have loaded, in the browser only.
+  const [open, setOpen] = useState(
+    () => typeof window !== 'undefined' && window.location.hash === `#${agendaAnchor(meetingId)}`,
+  );
   if (!open) {
     return (
-      <button type="button" onClick={() => setOpen(true)} className={TOGGLE}>
+      <button
+        type="button"
+        id={agendaAnchor(meetingId)}
+        onClick={() => setOpen(true)}
+        className={TOGGLE}
+      >
         {t('meetingAgenda.section')}
       </button>
     );
@@ -84,8 +95,9 @@ function AgendaPanel({ onClose, ...where }: AgendaWhere & { onClose: () => void 
 
   return (
     <section
+      id={agendaAnchor(meetingId)}
       aria-labelledby={headingId}
-      className="mt-3 basis-full space-y-2 rounded-lg border border-line/70 bg-surface p-3"
+      className="mt-3 basis-full scroll-mt-24 space-y-2 rounded-lg border border-line/70 bg-surface p-3"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 id={headingId} className="text-xs font-medium text-muted">
@@ -93,7 +105,15 @@ function AgendaPanel({ onClose, ...where }: AgendaWhere & { onClose: () => void 
         </h3>
         <div className="flex items-center gap-1">
           {answer.data?.canEdit ? (
-            <EditAgenda workspaceId={workspaceId} meetingId={meetingId} items={items} />
+            <EditAgenda
+              workspaceId={workspaceId}
+              meetingId={meetingId}
+              items={items}
+              papersDue={{
+                on: answer.data.papersDueOn,
+                latestOn: answer.data.papersDueLatestOn,
+              }}
+            />
           ) : null}
           <button
             type="button"
@@ -143,6 +163,7 @@ function AgendaList({ agenda, ...where }: AgendaWhere & { agenda: AgendaAnswer }
       <PaceLine progress={progress} />
       <GroupedItems {...where} agenda={agenda} running={progress.running} />
       <RunLine total={agenda.totalMinutes} length={agenda.meetingMinutes} />
+      <PapersDueLine papersDueOn={agenda.papersDueOn} />
       <Link
         href={`/workspaces/${workspaceId}/meetings/${meetingId}/pack`}
         className={`${LINK} gap-1.5 text-xs`}
@@ -311,6 +332,7 @@ function ItemDetails({
       {item.presenter ? (
         <span>{t('meetingAgenda.presentedBy', { name: item.presenter.name })}</span>
       ) : null}
+      <PaperDueMark paperDue={item.paperDue} />
       {item.document ? (
         <Link href={documentHref(workspaceId, item.document.id)} className={LINK}>
           <FileTextIcon aria-hidden="true" className="size-3.5 shrink-0" />

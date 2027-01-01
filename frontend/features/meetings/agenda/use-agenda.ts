@@ -6,7 +6,8 @@ import { call } from '../../../lib/api.ts';
 
 export type AgendaAnswer = ResponseOf<(typeof contracts)['meetingAgenda.list']>;
 export type AgendaItem = AgendaAnswer['items'][number];
-export type AgendaItemBody = BodyOf<(typeof contracts)['meetingAgenda.set']>['items'][number];
+type AgendaBody = BodyOf<(typeof contracts)['meetingAgenda.set']>;
+export type AgendaItemBody = AgendaBody['items'][number];
 export type PreviousAgenda = ResponseOf<(typeof contracts)['meetingAgenda.previous']>;
 
 /**
@@ -15,6 +16,9 @@ export type PreviousAgenda = ResponseOf<(typeof contracts)['meetingAgenda.previo
  */
 const agendaKey = (workspaceId: string, meetingId: string) =>
   ['meetings', workspaceId, 'agenda', meetingId] as const;
+
+/** Your day's papers to hand in, across every workspace. */
+export const MY_PAPERS_DUE_KEY = ['my-papers-due'] as const;
 
 export function useMeetingAgenda(workspaceId: string, meetingId: string) {
   return useQuery({
@@ -35,13 +39,20 @@ export function useActionsArising(workspaceId: string, meetingId: string) {
   });
 }
 
-/** Set the agenda in order: the answer is the agenda as it now stands, put straight in the cache. */
+/**
+ * Set the agenda in order, with its papers deadline: the answer is the
+ * agenda as it now stands, put straight in the cache.
+ */
 export function useSetAgenda(workspaceId: string, meetingId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (items: AgendaItemBody[]) =>
-      call(contracts['meetingAgenda.set'], { params: { workspaceId, meetingId }, body: { items } }),
-    onSuccess: (answer) => queryClient.setQueryData(agendaKey(workspaceId, meetingId), answer),
+    mutationFn: (body: AgendaBody) =>
+      call(contracts['meetingAgenda.set'], { params: { workspaceId, meetingId }, body }),
+    onSuccess: async (answer) => {
+      queryClient.setQueryData(agendaKey(workspaceId, meetingId), answer);
+      // A paper linked, or the deadline moved, changes what Your day lists.
+      await queryClient.invalidateQueries({ queryKey: MY_PAPERS_DUE_KEY });
+    },
   });
 }
 

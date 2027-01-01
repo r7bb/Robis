@@ -27,6 +27,7 @@
     "./issue-target": "./src/issue-target.ts",
     "./meeting-soon": "./src/meeting-soon.ts",
     "./signup-tomorrow": "./src/signup-tomorrow.ts",
+    "./papers-due": "./src/papers-due.ts",
     "./resolution-closing": "./src/resolution-closing.ts",
     "./nudges": "./src/nudges.ts",
     "./webhook": "./src/webhook.ts",

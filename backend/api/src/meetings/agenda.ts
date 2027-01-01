@@ -15,14 +15,16 @@ import {
   type AgendaPurpose,
   agendaTimes,
   closedAgendaRefusal,
+  paperDueOf,
   shownAgendaItem,
 } from '@robis/shared';
-import { and, asc, eq, inArray } from 'drizzle-orm';
+import { and, asc, eq, inArray, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import { ApiError } from '../errors.ts';
 import { seatsOfferedIn } from '../organization/store.ts';
 import { type ConsentViewer, consentSummary, standingConsentMotion } from './agenda-consent.ts';
 import type { PaperMeeting } from './papers.ts';
+import { papersDueMeeting, papersDueSummary } from './papers-due.ts';
 
 /**
  * A meeting's agenda: its items in order, each with what it is for, its
@@ -34,6 +36,8 @@ import type { PaperMeeting } from './papers.ts';
  * (`agenda-consent.ts`), and taken out of it for discussion. In
  * organization mode an item may instead be discussed in closed session:
  * only members and up read its title, notes, presenter and document.
+ * With a papers deadline (`papers-due.ts`), an item still waiting for its
+ * paper is marked due, then late.
  */
 
 /** One item as a save asks for it. */
@@ -75,6 +79,8 @@ function itemRows(db: Executor, workspaceId: string, meetingId: string, viewerId
       presenterName: users.name,
       documentId: documents.id,
       documentTitle: documents.title,
+      // Linked at all, whether or not this viewer may open it: no paper waits.
+      hasDocument: sql<boolean>`${meetingAgendaItems.documentId} is not null`,
       notes: meetingAgendaItems.notes,
       startedAt: meetingAgendaItems.startedAt,
       endedAt: meetingAgendaItems.endedAt,
@@ -141,26 +147,32 @@ function itemOf(row: ItemRow, startsAt: string) {
 }
 
 /**
- * A meeting's agenda as the viewer reads it: a closed session item in
- * full only for one who `readsClosed` (members and up, never an agent).
+ * A meeting's agenda as the viewer reads it at `now`: a closed session
+ * item in full only for one who `readsClosed` (members and up, never an
+ * agent), and its paper's deadline only then too.
  */
 export async function agendaOf(
   db: Executor,
   workspaceId: string,
   meetingId: string,
   viewer: { id: string; canEdit: boolean; readsClosed: boolean } & ConsentViewer,
+  now: Date = new Date(),
 ) {
-  const [clock, rows, motion] = await Promise.all([
+  const [clock, rows, motion, due] = await Promise.all([
     meetingClock(db, workspaceId, meetingId),
     itemRows(db, workspaceId, meetingId, viewer.id),
     standingConsentMotion(db, workspaceId, meetingId),
+    papersDueMeeting(db, workspaceId, meetingId),
   ]);
   const timing = agendaTimes(clock.startsAt, rows, clock.durationMinutes);
   const running = rows.find((row) => row.startedAt && !row.endedAt);
   return {
     items: rows.map((row, index) =>
       shownAgendaItem(
-        itemOf(row, timing.starts[index] ?? clock.startsAt.toISOString()),
+        {
+          ...itemOf(row, timing.starts[index] ?? clock.startsAt.toISOString()),
+          paperDue: paperDueOf(due, row, viewer.readsClosed, now),
+        },
         viewer.readsClosed,
       ),
     ),
@@ -171,6 +183,7 @@ export async function agendaOf(
       ? { itemId: running.id, startedAt: running.startedAt.toISOString() }
       : null,
     consent: consentSummary(rows, motion, { mayPull: viewer.mayPull, mayMove: viewer.mayMove }),
+    ...papersDueSummary(due),
   };
 }
 

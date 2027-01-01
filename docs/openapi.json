@@ -61776,6 +61776,29 @@
                                 "type": "null"
                               }
                             ]
+                          },
+                          "paperDue": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "dueOn": {
+                                    "type": "string"
+                                  },
+                                  "late": {
+                                    "type": "boolean"
+                                  }
+                                },
+                                "required": [
+                                  "dueOn",
+                                  "late"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           }
                         },
                         "required": [
@@ -61792,7 +61815,8 @@
                           "startedAt",
                           "endedAt",
                           "consent",
-                          "pulled"
+                          "pulled",
+                          "paperDue"
                         ],
                         "additionalProperties": false
                       }
@@ -61895,6 +61919,15 @@
                         "mayMove"
                       ],
                       "additionalProperties": false
+                    },
+                    "papersDueOn": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "papersDueLatestOn": {
+                      "type": "string"
                     }
                   },
                   "required": [
@@ -61903,7 +61936,9 @@
                     "totalMinutes",
                     "meetingMinutes",
                     "running",
-                    "consent"
+                    "consent",
+                    "papersDueOn",
+                    "papersDueLatestOn"
                   ],
                   "additionalProperties": false
                 }
@@ -61914,7 +61949,7 @@
       },
       "put": {
         "operationId": "meetingAgenda.set",
-        "summary": "Set a meeting’s agenda, in order, at most 30 items, replacing the one before: for its organiser or an admin, never an agent. A presenter must be in the workspace; a document must be a published one of the workspace you may open. An item is marked closed only in organization mode (400 closed_needs_organization; one already closed may stay so) and never also as a consent item (400 closed_not_consent); an editor who may not read closed items edits no agenda that has or would have one (403 closed_needs_member). An item sent back with its id and no document keeps a document you may not open, and stays taken out of the consent agenda while it stays on it.",
+        "summary": "Set a meeting’s agenda, in order, at most 30 items, replacing the one before: for its organiser or an admin, never an agent. A presenter must be in the workspace; a document must be a published one of the workspace you may open. An item is marked closed only in organization mode (400 closed_needs_organization; one already closed may stay so) and never also as a consent item (400 closed_not_consent); an editor who may not read closed items edits no agenda that has or would have one (403 closed_needs_member). An item sent back with its id and no document keeps a document you may not open, and stays taken out of the consent agenda while it stays on it. `papersDueOn` sets the day the papers are due, on or before the meeting’s day (400 papers_due_after_meeting), null clears it, and left out it stays as it was.",
         "parameters": [
           {
             "name": "workspaceId",
@@ -61943,6 +61978,18 @@
                 "$schema": "https://json-schema.org/draft/2020-12/schema",
                 "type": "object",
                 "properties": {
+                  "papersDueOn": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "date",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
                   "items": {
                     "maxItems": 30,
                     "type": "array",
@@ -62208,6 +62255,29 @@
                                 "type": "null"
                               }
                             ]
+                          },
+                          "paperDue": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "dueOn": {
+                                    "type": "string"
+                                  },
+                                  "late": {
+                                    "type": "boolean"
+                                  }
+                                },
+                                "required": [
+                                  "dueOn",
+                                  "late"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           }
                         },
                         "required": [
@@ -62224,7 +62294,8 @@
                           "startedAt",
                           "endedAt",
                           "consent",
-                          "pulled"
+                          "pulled",
+                          "paperDue"
                         ],
                         "additionalProperties": false
                       }
@@ -62327,6 +62398,15 @@
                         "mayMove"
                       ],
                       "additionalProperties": false
+                    },
+                    "papersDueOn": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "papersDueLatestOn": {
+                      "type": "string"
                     }
                   },
                   "required": [
@@ -62335,7 +62415,84 @@
                     "totalMinutes",
                     "meetingMinutes",
                     "running",
-                    "consent"
+                    "consent",
+                    "papersDueOn",
+                    "papersDueLatestOn"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/papers-due": {
+      "get": {
+        "operationId": "meetingAgenda.papersDueMine",
+        "summary": "The agenda items you present that still wait for their paper, in every workspace you are in today, from 7 days before their meeting’s papers deadline on: items with no document, of meetings neither called off nor started; a closed session item only if you may read it. Soonest deadline first. An agent has none.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "workspaceId": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "workspaceName": {
+                            "type": "string"
+                          },
+                          "meetingId": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "meetingTitle": {
+                            "type": "string"
+                          },
+                          "itemId": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "itemTitle": {
+                            "type": "string"
+                          },
+                          "dueOn": {
+                            "type": "string"
+                          },
+                          "late": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "workspaceId",
+                          "workspaceName",
+                          "meetingId",
+                          "meetingTitle",
+                          "itemId",
+                          "itemTitle",
+                          "dueOn",
+                          "late"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "items"
                   ],
                   "additionalProperties": false
                 }
@@ -62565,6 +62722,29 @@
                                 "type": "null"
                               }
                             ]
+                          },
+                          "paperDue": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "dueOn": {
+                                    "type": "string"
+                                  },
+                                  "late": {
+                                    "type": "boolean"
+                                  }
+                                },
+                                "required": [
+                                  "dueOn",
+                                  "late"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           }
                         },
                         "required": [
@@ -62581,7 +62761,8 @@
                           "startedAt",
                           "endedAt",
                           "consent",
-                          "pulled"
+                          "pulled",
+                          "paperDue"
                         ],
                         "additionalProperties": false
                       }
@@ -62684,6 +62865,15 @@
                         "mayMove"
                       ],
                       "additionalProperties": false
+                    },
+                    "papersDueOn": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "papersDueLatestOn": {
+                      "type": "string"
                     }
                   },
                   "required": [
@@ -62692,7 +62882,9 @@
                     "totalMinutes",
                     "meetingMinutes",
                     "running",
-                    "consent"
+                    "consent",
+                    "papersDueOn",
+                    "papersDueLatestOn"
                   ],
                   "additionalProperties": false
                 }
@@ -62905,6 +63097,29 @@
                                 "type": "null"
                               }
                             ]
+                          },
+                          "paperDue": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "dueOn": {
+                                    "type": "string"
+                                  },
+                                  "late": {
+                                    "type": "boolean"
+                                  }
+                                },
+                                "required": [
+                                  "dueOn",
+                                  "late"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           }
                         },
                         "required": [
@@ -62921,7 +63136,8 @@
                           "startedAt",
                           "endedAt",
                           "consent",
-                          "pulled"
+                          "pulled",
+                          "paperDue"
                         ],
                         "additionalProperties": false
                       }
@@ -63024,6 +63240,15 @@
                         "mayMove"
                       ],
                       "additionalProperties": false
+                    },
+                    "papersDueOn": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "papersDueLatestOn": {
+                      "type": "string"
                     }
                   },
                   "required": [
@@ -63032,7 +63257,9 @@
                     "totalMinutes",
                     "meetingMinutes",
                     "running",
-                    "consent"
+                    "consent",
+                    "papersDueOn",
+                    "papersDueLatestOn"
                   ],
                   "additionalProperties": false
                 }
@@ -63255,6 +63482,29 @@
                                 "type": "null"
                               }
                             ]
+                          },
+                          "paperDue": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "dueOn": {
+                                    "type": "string"
+                                  },
+                                  "late": {
+                                    "type": "boolean"
+                                  }
+                                },
+                                "required": [
+                                  "dueOn",
+                                  "late"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           }
                         },
                         "required": [
@@ -63271,7 +63521,8 @@
                           "startedAt",
                           "endedAt",
                           "consent",
-                          "pulled"
+                          "pulled",
+                          "paperDue"
                         ],
                         "additionalProperties": false
                       }
@@ -63374,6 +63625,15 @@
                         "mayMove"
                       ],
                       "additionalProperties": false
+                    },
+                    "papersDueOn": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "papersDueLatestOn": {
+                      "type": "string"
                     }
                   },
                   "required": [
@@ -63382,7 +63642,9 @@
                     "totalMinutes",
                     "meetingMinutes",
                     "running",
-                    "consent"
+                    "consent",
+                    "papersDueOn",
+                    "papersDueLatestOn"
                   ],
                   "additionalProperties": false
                 }
@@ -104592,6 +104854,12 @@
                                 "minimum": -9007199254740991,
                                 "maximum": 9007199254740991
                               },
+                              "itemId": {
+                                "type": "string"
+                              },
+                              "dueOn": {
+                                "type": "string"
+                              },
                               "resolutionId": {
                                 "type": "string"
                               },
@@ -104626,7 +104894,8 @@
                                   "survey_open",
                                   "survey_reminder",
                                   "delegation_to_you",
-                                  "papers_sent"
+                                  "papers_sent",
+                                  "paper_due"
                                 ]
                               },
                               "threadId": {

@@ -46,6 +46,9 @@ export const NOTIFICATION_CHANGES = [
   'delegation_to_you',
   // A meeting's papers sent to the people asked, with how many they may read.
   'papers_sent',
+  // A presenter reminded, the day before a meeting's papers deadline, that
+  // their agenda item still waits for its paper.
+  'paper_due',
 ] as const;
 
 export type NotificationChange = (typeof NOTIFICATION_CHANGES)[number];

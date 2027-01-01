@@ -163,3 +163,6 @@ export function consentGroups(items: readonly AgendaItem[]): {
   const onIt = ({ item }: NumberedItem) => item.consent && item.pulled === null;
   return { consent: numbered.filter(onIt), rest: numbered.filter((one) => !onIt(one)) };
 }
+
+/** The id a meeting's agenda is found by, in a link that opens it: `agenda-<meeting id>`. */
+export const agendaAnchor = (meetingId: string) => `agenda-${meetingId}`;

@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A papers deadline for meetings** (2027-01-01). Whoever sets a meeting’s
+  agenda can now set the day its papers are due: each item still waiting for
+  its paper is marked Paper due, then Paper late, its presenter finds it on
+  Your day from a week before, and is reminded the day before.
 - **A printed meeting pack names who it is for** (2027-01-01). Every printed
   sheet of a meeting’s pack now names who it was printed for and the day, in
   its bottom margin, so a copy left behind says whose it was.

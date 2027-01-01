@@ -21,6 +21,7 @@ import {
   draftsFromPrevious,
   draftsToBody,
 } from './agenda-model.ts';
+import { PapersDueField, type PapersDueLimits } from './papers-due-field.tsx';
 import {
   type AgendaItem,
   type PreviousAgenda,
@@ -32,18 +33,20 @@ import {
  * Add an agenda, or Edit agenda once there is one: a dialog of items in
  * order, each with its title, purpose, minutes, presenter, document and
  * notes (and, in organization mode, whether it is a closed session item),
- * moved up or down or removed by its own buttons. An empty list
- * may start from the agenda of the meeting before. Nothing changes until
- * Save.
+ * moved up or down or removed by its own buttons, and the day the papers
+ * are due. An empty list may start from the agenda of the meeting before.
+ * Nothing changes until Save.
  */
 export function EditAgenda({
   workspaceId,
   meetingId,
   items,
+  papersDue,
 }: {
   workspaceId: string;
   meetingId: string;
   items: readonly AgendaItem[];
+  papersDue: PapersDueLimits;
 }) {
   const { t } = useT();
   const [open, setOpen] = useState(false);
@@ -67,6 +70,7 @@ export function EditAgenda({
             workspaceId={workspaceId}
             meetingId={meetingId}
             initial={items.map(draftFrom)}
+            papersDue={papersDue}
             onDone={() => setOpen(false)}
           />
         </ToolDialog>
@@ -149,15 +153,19 @@ function AgendaEditor({
   workspaceId,
   meetingId,
   initial,
+  papersDue,
   onDone,
 }: {
   workspaceId: string;
   meetingId: string;
   initial: DraftItem[];
+  papersDue: PapersDueLimits;
   onDone: () => void;
 }) {
   const { t } = useT();
   const [drafts, setDrafts] = useState<DraftItem[]>(initial);
+  // The date field's value: a day, or empty for no deadline.
+  const [dueOn, setDueOn] = useState(papersDue.on ?? '');
   const [problemShown, setProblemShown] = useState(false);
   const [copiedFrom, setCopiedFrom] = useState<CopiedFrom | null>(null);
   const nextKey = useRef(0);
@@ -187,7 +195,7 @@ function AgendaEditor({
       setProblemShown(true);
       return;
     }
-    save.mutate(draftsToBody(drafts), { onSuccess: onDone });
+    save.mutate({ items: draftsToBody(drafts), papersDueOn: dueOn || null }, { onSuccess: onDone });
   };
 
   return (
@@ -223,6 +231,7 @@ function AgendaEditor({
           {t('meetingAgenda.addItem')}
         </Button>
       )}
+      <PapersDueField value={dueOn} latestOn={papersDue.latestOn} onChange={setDueOn} />
       {problemShown && problem ? (
         <InlineError>
           {problem.kind === 'title'

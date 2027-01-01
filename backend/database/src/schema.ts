@@ -5392,6 +5392,13 @@ export const meetings = pgTable(
      * asked; null while never. Sending again waits a day from this.
      */
     papersSentAt: timestamp('papers_sent_at', { withTimezone: true }),
+    /**
+     * The day its papers are due, in its own time zone, set by its
+     * organiser (or an admin) on or before the meeting's day: each
+     * presenter of an item with no document is reminded the day before,
+     * and the agenda marks the item due, then late. Null for none.
+     */
+    papersDueOn: date('papers_due_on', { mode: 'string' }),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
     /** For search: the title weighs more than the agenda. */

@@ -572,6 +572,13 @@ const titled = ({ c, w }: LineParts, fallback: WordKey) => c.title || w.t(fallba
 
 /** What was done to a meeting, said as the line says it; anything else is a change. */
 function meetingLine(p: LineParts): string {
+  // A presenter's paper due tomorrow: the meeting, then the item (the body).
+  if (p.c.change === 'paper_due') {
+    return say(p, 'line.meeting.paperDue', {
+      title: titled(p, 'line.aMeeting'),
+      said: said(p.c.body),
+    });
+  }
   if (p.c.change === 'papers_sent') {
     const title = titled(p, 'line.aMeeting');
     return p.c.papers

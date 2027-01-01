@@ -44,7 +44,7 @@ type Item = {
     /** What an issue was just made to wait on, for an issue_blocked note. */
     blockerKey?: string;
     blockerTitle?: string;
-    /** The day an issue or a release is due (YYYY-MM-DD), for its note. */
+    /** The day an issue or a release is due, or a meeting's papers (YYYY-MM-DD), for its note. */
     dueOn?: string;
     /** The day a cycle ends (YYYY-MM-DD), for a cycle_ending note. */
     endsOn?: string;
@@ -92,6 +92,8 @@ type Item = {
     delegationId?: string;
     /** A meeting's papers sent (`papers_sent`): how many of them the reader may open. */
     papers?: number;
+    /** The agenda item whose paper is due tomorrow (`paper_due`): `body` is its title. */
+    itemId?: string;
   };
 };
 
@@ -121,12 +123,21 @@ function confirmNote(payload: Item['payload'], actor: string, say: Say) {
 
 /**
  * A meeting's change, a poll, its papers sent, or a written resolution
- * opened for your seat; one closing soon, or how one ended, is said by Robis itself,
- * nobody to name.
+ * opened for your seat; one closing soon, or how one ended, and a paper
+ * due tomorrow, are said by Robis itself, nobody to name.
  */
 function meetingNote(payload: Item['payload'], actor: string, say: Say) {
   const robis = RESOLUTION_BY_ROBIS[payload.change ?? ''];
   if (robis) return { actor: say(robis), did: '', subject: payload.title ?? null, body: undefined };
+  // A presenter's paper due tomorrow: Robis says so, with the meeting and the item.
+  if (payload.change === 'paper_due') {
+    return {
+      actor: say('note.meeting.paperDue'),
+      did: '',
+      subject: payload.title ?? say('note.aMeeting'),
+      body: payload.body,
+    };
+  }
   return {
     actor,
     did: say(MEETING_DID[payload.change ?? 'changed'] ?? 'note.meeting.changed'),

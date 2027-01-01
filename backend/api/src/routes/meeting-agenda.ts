@@ -14,6 +14,8 @@ import { consentViewer, moveConsentAgenda, pullItem } from '../meetings/agenda-c
 import { previousAgenda } from '../meetings/agenda-previous.ts';
 import { lockRunMeeting, stepAgenda } from '../meetings/agenda-run.ts';
 import { paperMeeting } from '../meetings/papers.ts';
+import { setPapersDue } from '../meetings/papers-due.ts';
+import { myPapersDue } from '../meetings/papers-due-day.ts';
 import { requireSeats } from '../organization/store.ts';
 import {
   auditActor,
@@ -21,10 +23,14 @@ import {
   currentUser,
   requireAuth,
   requireMembership,
+  requirePicture,
 } from '../plugins/authz.ts';
 import { rateLimit } from '../plugins/rate-limit.ts';
 import { canManageMeeting } from './meetings.ts';
 import { localeOf } from './seats.ts';
+
+/** Your day asks on load and now and then after: far more than a person reads. */
+const MY_PAPERS_DUE_READS_PER_MINUTE = 30;
 
 /**
  * A meeting's agenda, for every meeting, not only in organization mode.
@@ -39,8 +45,10 @@ import { localeOf } from './seats.ts';
  * to adopt it. Whoever reads the agenda reads the actions from the last
  * meeting above it, each issue only as far as its board lets them. A
  * closed session item reads in full only for members and up; a guest or
- * an agent gets it with no title, notes, presenter or document. A
- * stranger finds no workspace (404).
+ * an agent gets it with no title, notes, presenter or document. Whoever
+ * sets the agenda sets the meeting's papers deadline with it; Your day
+ * lists, across every workspace, the items you present still waiting for
+ * their paper. A stranger finds no workspace (404).
  */
 export async function meetingAgendaRoutes(app: FastifyInstance, opts: { db: Database }) {
   const { db } = opts;
@@ -126,7 +134,7 @@ export async function meetingAgendaRoutes(app: FastifyInstance, opts: { db: Data
     app,
     contracts['meetingAgenda.set'],
     { preHandler: [...reading, limited] },
-    async (request, { params: { meetingId }, body: { items } }) => {
+    async (request, { params: { meetingId }, body: { items, papersDueOn } }) => {
       const { workspaceId, role } = currentMembership(request);
       const user = currentUser(request);
       const meeting = await db.transaction(async (tx) => {
@@ -137,6 +145,13 @@ export async function meetingAgendaRoutes(app: FastifyInstance, opts: { db: Data
         }
         if (!canManageMeeting(locked, user.id, role)) {
           throw ApiError.forbidden('Only the meeting’s organiser or an admin sets its agenda');
+        }
+        if (papersDueOn !== undefined) {
+          await setPapersDue(tx, auditActor(request), {
+            workspaceId,
+            meeting: locked,
+            on: papersDueOn,
+          });
         }
         await setAgenda(
           tx,
@@ -152,6 +167,27 @@ export async function meetingAgendaRoutes(app: FastifyInstance, opts: { db: Data
       });
       await tell(request, meeting.id);
       return answer(request, meeting.id, true);
+    },
+  );
+
+  serve(
+    app,
+    contracts['meetingAgenda.papersDueMine'],
+    {
+      preHandler: [
+        requireAuth,
+        requirePicture,
+        rateLimit({
+          name: 'my-papers-due',
+          limit: MY_PAPERS_DUE_READS_PER_MINUTE,
+          windowMs: 60_000,
+        }),
+      ],
+    },
+    async (request) => {
+      const user = currentUser(request);
+      if (user.kind === 'agent') return { items: [] };
+      return { items: await myPapersDue(db, user, new Date()) };
     },
   );
 

@@ -46,6 +46,27 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2027-01-01',
     area: 'Product',
+    title: 'A papers deadline for meetings',
+    brief:
+      'Whoever sets a meeting’s agenda can now set the day its papers are due: each item still waiting for its paper is marked Paper due, then Paper late, its presenter finds it on Your day from a week before, and is reminded the day before.',
+    summary:
+      'Board secretaries spend much of their preparation chasing late papers. Edit agenda now has Papers due, a day on or before the meeting’s day, read in the meeting’s own time zone, with No deadline to clear it; the trail records each change. An item waits for its paper while it has a presenter and no linked document and the meeting is neither called off nor started. The agenda card and the printed pack mark such an item Paper due Fri 8 Jan, and Paper late in a warning tone once the day has passed; an item with its document shows nothing new. From a week before the deadline each presenter’s Your day lists their own waiting items, such as Add your paper for Budget, with the meeting and the day, and opens the meeting’s agenda; linking the document takes the item off. The day before the deadline each presenter whose item still waits gets one meeting notice, Your paper for Board meeting is due tomorrow: Budget, in the inbox and by email as their meeting notice settings say. A closed session item is marked, listed and named only for people who may read it in full. The workspace export keeps the deadline with each meeting.',
+    checked:
+      'Unit tests check the latest day a deadline may be, a weekly meeting’s included, when an item waits for its paper, due on the deadline day itself and late from the next, read in the meeting’s time zone (Auckland, Los Angeles), Your day from exactly a week before, the reminder on the day before only, its key, and the words in English and Spanish on the agenda, Your day, the trail, the inbox and the email. Database tests check the organiser and an admin setting and clearing it, each change on the trail once, a member who does not organise the meeting, a guest and an agent refused, a day after the meeting refused with nothing saved, the marks due then late and none for an item with its document, with no presenter, of a cancelled or started meeting, or a closed item read by a guest or an agent; Your day listing only the presenter’s own waiting items, from a week before, late ones marked, and dropping one once its document is linked; the worker telling each waiting presenter once, never twice, not on another day, not after they left, not for a cancelled meeting, not with meeting notices off, and never naming a closed item to a guest; and the export carrying the deadline. The existing agenda, papers and notice tests still pass. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+    feature: {
+      name: 'Papers deadline',
+      where: 'Meetings, a meeting’s Agenda, Edit agenda, Papers due; Your day; the meeting pack',
+      layers: [
+        'Screen: a Papers due date in Edit agenda with No deadline; Paper due Fri 8 Jan or Paper late on the agenda card and in the pack, and Papers due under the items; Your day lists your items still waiting and opens the agenda.',
+        'Rules: set by the organiser or an admin, never an agent, on or before the meeting’s day; an item waits while it has a presenter and no document and the meeting stands and has not started; a closed item only for those who read it in full.',
+        'Worker: a sweep every quarter of an hour tells each waiting presenter, the day before in the meeting’s time zone, once for each item and deadline, as their meeting notice settings say.',
+        'Data: migration 0280 adds meetings.papers_due_on; the workspace export keeps it.',
+      ],
+    },
+  },
+  {
+    date: '2027-01-01',
+    area: 'Product',
     title: 'A printed meeting pack names who it is for',
     brief:
       'Every printed sheet of a meeting’s pack now names who it was printed for and the day, in its bottom margin, so a copy left behind says whose it was.',

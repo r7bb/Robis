@@ -270,7 +270,29 @@ Copy the last agenda finds it, among meetings whose notes hold any), with
 how many are open and done; each reads Open, Done or Cancelled as its
 issue stands today, with the issue's key, whose it is and whether it was
 done since, and one on a private board the reader is not on reads only as
-Private. The pack prints the same list.
+Private. The pack prints the same list. Whoever sets the agenda may also
+set Papers due, a day on or before the meeting's day (for a weekly
+meeting, its last week's), read in the meeting's own time zone; No
+deadline clears it, and the trail records each change. An item waits for
+its paper while it has a presenter and no linked document and the meeting
+is neither called off nor started. The agenda card and the pack then mark
+it Paper due Fri 8 Jan, and Paper late in a warning tone from the day
+after the deadline; an item with its document shows nothing new, and a
+closed session item shows the mark only to those who read it in full.
+The line Papers due Fri 8 Jan sits under the items. From a week before
+the deadline, each presenter's Your day lists their own items still
+waiting, such as Add your paper for Budget, with the meeting and the day,
+and opens the meeting's agenda; linking the document takes it off. The
+day before the deadline, in the meeting's time zone, each presenter whose
+item still waits gets one meeting notice, Your paper for Board meeting is
+due tomorrow: Budget, in the inbox and by email as their meeting notice
+settings say. It goes once for each item and deadline, never to someone
+who has left the workspace, and never names a closed item to a presenter
+who may not read it; for a closed item it names only the meeting, so its
+title stays out of the inbox and email. A meeting moved earlier than its
+deadline marks, lists and reminds nothing until the deadline is set again.
+The workspace export keeps the deadline as each
+meeting's papersDueOn.
 
 ![The meetings panel](../imgs/28-meetings.webp)
 
