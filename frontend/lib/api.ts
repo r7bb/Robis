@@ -8,6 +8,7 @@ import {
 
 import { API_URL } from './endpoints.ts';
 import { noteRequest } from './own-writes.ts';
+import { rateLimitedWords, retryAfterSeconds } from './rate-limit-words.ts';
 
 export const BASE_URL = API_URL;
 
@@ -60,14 +61,27 @@ export async function api<T>(
   const payload = await response.json().catch(() => null);
 
   if (!response.ok) {
+    const code = payload?.error ?? 'unknown';
     throw new ApiError(
       response.status,
-      payload?.error ?? 'unknown',
-      payload?.message ?? `Request failed with ${response.status}`,
+      code,
+      refusalWords(response, code) ?? payload?.message ?? `Request failed with ${response.status}`,
     );
   }
 
   return payload as T;
+}
+
+/**
+ * Words the client gives a refusal itself: a plain too-many-requests (the
+ * shared rate limit, which always sends Retry-After) says how long to wait,
+ * in the reader's language. A route's own 429 without Retry-After, and every
+ * other refusal, keeps the server's words.
+ */
+function refusalWords(response: Response, code: string): string | null {
+  if (response.status !== 429 || code !== 'rate_limited') return null;
+  const seconds = retryAfterSeconds(response.headers.get('retry-after'));
+  return seconds === null ? null : rateLimitedWords(undefined, seconds);
 }
 
 /** A call's input, plus any headers it needs (an idempotency key, say). */

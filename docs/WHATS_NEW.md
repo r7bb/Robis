@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Too many requests says how long to wait** (2027-01-01). When Robis turns
+  a request away for coming too often, it now says how long to wait, such as
+  Try again in 9 minutes, in English or Spanish, instead of Try again
+  shortly.
 - **Calendar and Activity name their own browser tab** (2027-01-01). The
   Calendar tab of Meetings now names the browser tab Calendar · Meetings,
   and the Activity tab of Insights names it Activity · Insights, so each can

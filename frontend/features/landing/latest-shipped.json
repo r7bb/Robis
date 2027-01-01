@@ -2,6 +2,13 @@
   {
     "date": "2027-01-01",
     "area": "Product",
+    "title": "Too many requests says how long to wait",
+    "brief": "When Robis turns a request away for coming too often, it now says how long to wait, such as Try again in 9 minutes, in English or Spanish, instead of Try again shortly.",
+    "slug": "too-many-requests-says-how-long-to-wait"
+  },
+  {
+    "date": "2027-01-01",
+    "area": "Product",
     "title": "Calendar and Activity name their own browser tab",
     "brief": "The Calendar tab of Meetings now names the browser tab Calendar · Meetings, and the Activity tab of Insights names it Activity · Insights, so each can be told from the page beside it.",
     "slug": "calendar-and-activity-name-their-own-browser-tab"
@@ -12,12 +19,5 @@
     "title": "Your day says when nobody is asked to hear of the papers",
     "brief": "A meeting on Your day whose papers would reach nobody now says Nobody would get them yet, and opens the meeting, where people are asked, instead of offering a Send that would be refused.",
     "slug": "your-day-says-when-nobody-is-asked-to-hear-of-the-papers"
-  },
-  {
-    "date": "2027-01-01",
-    "area": "Product",
-    "title": "The sidebar’s More link says More pages",
-    "brief": "The sidebar link to the rest of a workspace’s pages now reads More pages, so it says where it goes when read on its own, as a screen reader or a search engine reads links.",
-    "slug": "the-sidebars-more-link-says-more-pages"
   }
 ]

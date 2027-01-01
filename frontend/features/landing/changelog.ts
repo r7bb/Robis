@@ -46,13 +46,24 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2027-01-01',
     area: 'Product',
+    title: 'Too many requests says how long to wait',
+    brief:
+      'When Robis turns a request away for coming too often, it now says how long to wait, such as Try again in 9 minutes, in English or Spanish, instead of Try again shortly.',
+    summary:
+      'Starting the try-it sandbox a few times in an hour, or any request past the shared limit, was refused with Too many requests. Try again shortly., in English whatever the language chosen, and with no idea how short. The server already says how long in its Retry-After header; the app now reads it and says so in seconds, minutes or hours, rounded up so the wait is never too short. A refusal with its own words, such as too many wrong passwords or a form that has had a lot of requests, keeps them.',
+    checked:
+      'Seen on robis.me before the change, in the sandbox on a phone: starting another sandbox after several in the hour showed Too many requests. Try again shortly. Unit tests check the header read (a plain count only), the words in English and Spanish at each edge (none, 0, 1, 45, 60, 61, 3599, 3600 and 3601 seconds), and that a 429 with the shared code and Retry-After gets them while a route’s own 429 without Retry-After, the sign-in wait and a 409 keep the server’s words. The existing refusal tests still pass. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+  },
+  {
+    date: '2027-01-01',
+    area: 'Product',
     title: 'Calendar and Activity name their own browser tab',
     brief:
       'The Calendar tab of Meetings now names the browser tab Calendar · Meetings, and the Activity tab of Insights names it Activity · Insights, so each can be told from the page beside it.',
     summary:
       'Calendar and the meetings list both named the browser tab Meetings, as Activity and Insights both named it Insights, so two of them open side by side, or in the browser’s history, looked the same. A tab that keeps its set’s heading now puts its own name first in the browser tab’s title; the heading on the page is unchanged. The Seats tabs and the settings tabs already had titles of their own.',
     checked:
-      'Seen on robis.me in the sandbox on a phone before the change: the Calendar page’s tab read Meetings · Robis with Calendar marked in the sidebar. A test reads each tabbed page’s frame and checks that the tabs of Meetings, Insights and Seats each give the browser tab a different title, that Calendar and Activity put their name first, and that the first tab of a set keeps the heading alone. The existing tab title tests still pass. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+      'Seen on robis.me in the sandbox on a phone before the change: the Calendar page’s tab read Meetings · Robis with Calendar marked in the sidebar. A test reads each tabbed page’s frame and checks that the tabs of Meetings, Insights and Seats each give the browser tab a different title, that Calendar and Activity put their name first, and that the first tab of a set keeps the heading alone. The existing tab title tests still pass. Lint, typecheck, knip and the docs link check pass. Seen on robis.me after the change, in the sandbox on a phone: Calendar named the tab Calendar · Meetings · Robis and the list beside it Meetings · Robis, Activity named it Activity · Insights · Robis, and each page’s heading stayed Meetings and Insights.',
   },
   {
     date: '2027-01-01',

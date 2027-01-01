@@ -164,6 +164,9 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **Too many requests says how long to wait.** When Robis turns a request
+  away for coming too often, it now says how long to wait, such as Try again
+  in 9 minutes, in English or Spanish, instead of Try again shortly.
 - **Calendar and Activity name their own browser tab.** The Calendar tab of
   Meetings now names the browser tab Calendar · Meetings, and the Activity
   tab of Insights names it Activity · Insights, so each can be told from the
@@ -172,9 +175,6 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
   Your day whose papers would reach nobody now says Nobody would get them
   yet, and opens the meeting, where people are asked, instead of offering a
   Send that would be refused.
-- **The sidebar’s More link says More pages.** The sidebar link to the rest
-  of a workspace’s pages now reads More pages, so it says where it goes when
-  read on its own, as a screen reader or a search engine reads links.
 
 <!-- latest:end -->
 
