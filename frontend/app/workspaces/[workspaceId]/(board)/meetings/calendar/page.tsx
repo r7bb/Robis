@@ -15,6 +15,7 @@ export default function MeetingsCalendarPage() {
     <PageFrame
       wide
       title={t('nav.meetings')}
+      tabTitle={t('nav.calendar')}
       lead={t('calendar.lead')}
       tabs={<PageTabs tabs={MEETINGS_VIEWS} label={t('meetings.views')} />}
     >

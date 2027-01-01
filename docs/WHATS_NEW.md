@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Calendar and Activity name their own browser tab** (2027-01-01). The
+  Calendar tab of Meetings now names the browser tab Calendar · Meetings,
+  and the Activity tab of Insights names it Activity · Insights, so each can
+  be told from the page beside it.
 - **Your day says when nobody is asked to hear of the papers** (2027-01-01).
   A meeting on Your day whose papers would reach nobody now says Nobody
   would get them yet, and opens the meeting, where people are asked, instead

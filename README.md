@@ -164,6 +164,10 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **Calendar and Activity name their own browser tab.** The Calendar tab of
+  Meetings now names the browser tab Calendar · Meetings, and the Activity
+  tab of Insights names it Activity · Insights, so each can be told from the
+  page beside it.
 - **Your day says when nobody is asked to hear of the papers.** A meeting on
   Your day whose papers would reach nobody now says Nobody would get them
   yet, and opens the meeting, where people are asked, instead of offering a
@@ -171,10 +175,6 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 - **The sidebar’s More link says More pages.** The sidebar link to the rest
   of a workspace’s pages now reads More pages, so it says where it goes when
   read on its own, as a screen reader or a search engine reads links.
-- **Your day says which sent papers changed.** Whoever may send a meeting’s
-  papers now finds a row on Your day when a paper changed after the papers
-  went out, such as 2 papers changed since you sent the papers for Board,
-  January.
 
 <!-- latest:end -->
 

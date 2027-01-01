@@ -46,13 +46,24 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2027-01-01',
     area: 'Product',
+    title: 'Calendar and Activity name their own browser tab',
+    brief:
+      'The Calendar tab of Meetings now names the browser tab Calendar · Meetings, and the Activity tab of Insights names it Activity · Insights, so each can be told from the page beside it.',
+    summary:
+      'Calendar and the meetings list both named the browser tab Meetings, as Activity and Insights both named it Insights, so two of them open side by side, or in the browser’s history, looked the same. A tab that keeps its set’s heading now puts its own name first in the browser tab’s title; the heading on the page is unchanged. The Seats tabs and the settings tabs already had titles of their own.',
+    checked:
+      'Seen on robis.me in the sandbox on a phone before the change: the Calendar page’s tab read Meetings · Robis with Calendar marked in the sidebar. A test reads each tabbed page’s frame and checks that the tabs of Meetings, Insights and Seats each give the browser tab a different title, that Calendar and Activity put their name first, and that the first tab of a set keeps the heading alone. The existing tab title tests still pass. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+  },
+  {
+    date: '2027-01-01',
+    area: 'Product',
     title: 'Your day says when nobody is asked to hear of the papers',
     brief:
       'A meeting on Your day whose papers would reach nobody now says Nobody would get them yet, and opens the meeting, where people are asked, instead of offering a Send that would be refused.',
     summary:
       'Your day’s Send the papers row showed for a meeting with nobody else asked, and pressing Send then failed. Each meeting on that row now carries how many people sending would tell right now, by the same rule as sending: asked, not declined, a person in the workspace today, not the sender, and able to open at least one paper (left out while it has none). At 0 the row keeps its title, its line says so instead of the papers ready or still due, in a plain tone, and it opens the meeting card, where Edit asks people to it.',
     checked:
-      'Tests check the line and the link with nobody to tell and with someone, in English and Spanish, and that the nobody line wins over items waiting or late. Database tests check the count leaves out the sender, someone who declined, someone removed from the workspace, an agent and someone who may open none of the papers, that it is 0 with nobody else asked (and sending is then refused), and that a meeting with no paper yet still counts those asked. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+      'Tests check the line and the link with nobody to tell and with someone, in English and Spanish, and that the nobody line wins over items waiting or late. Database tests check the count leaves out the sender, someone who declined, someone removed from the workspace, an agent and someone who may open none of the papers, that it is 0 with nobody else asked (and sending is then refused), and that a meeting with no paper yet still counts those asked. Lint, typecheck, knip and the docs link check pass. Seen on robis.me in the sandbox on a phone: a meeting three days out with one paper and nobody else asked showed Send the papers for its title with the line Nobody would get them yet, and the row opened the meeting’s card on the meetings page.',
   },
   {
     date: '2027-01-01',
@@ -63,7 +74,7 @@ export const CHANGELOG: readonly Entry[] = [
     summary:
       'A Lighthouse check of the meetings page on a phone found one link whose words alone did not say where it went: More, the sidebar link to the workspace’s other pages. It now reads More pages, and Más páginas in Spanish; the page it opens has the same title.',
     checked:
-      'Seen on robis.me in the sandbox on a phone: Lighthouse scored the meetings page 100 for accessibility and flagged only this link for SEO. A unit test checks the words in English and Spanish, and the sidebar tests still pass. Lint, typecheck, knip and the docs link check pass. The new words are not yet seen on robis.me.',
+      'Seen on robis.me in the sandbox on a phone: Lighthouse scored the meetings page 100 for accessibility and flagged only this link for SEO. A unit test checks the words in English and Spanish, and the sidebar tests still pass. Lint, typecheck, knip and the docs link check pass. Seen again after the change: the sidebar link reads More pages on robis.me.',
   },
   {
     date: '2027-01-01',

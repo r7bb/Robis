@@ -16,6 +16,7 @@ export default function InsightsActivityPage() {
   return (
     <PageFrame
       title={t('nav.insights')}
+      tabTitle={t('nav.activity')}
       lead={t('activity.lead')}
       tabs={<PageTabs tabs={INSIGHTS_TABS} label={t('insights.tabs')} />}
     >

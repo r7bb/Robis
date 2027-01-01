@@ -22,6 +22,7 @@ export function PageFrame({
   children,
   wide = false,
   tabs,
+  tabTitle,
 }: {
   title: string;
   lead: string;
@@ -30,8 +31,14 @@ export function PageFrame({
   wide?: boolean;
   /** Pages beside this one under the same heading, as tabs under the lead (page-tabs.tsx). */
   tabs?: ReactNode;
+  /**
+   * For a tab that keeps its set's heading (Calendar under Meetings): its
+   * own name, put first in the browser tab's title so the tabs are told
+   * apart there ("Calendar · Meetings · Robis").
+   */
+  tabTitle?: string;
 }) {
-  usePageTitle(title);
+  usePageTitle(tabTitle, title);
   return (
     <div
       className={`mx-auto w-full px-4 pb-10 pt-6 sm:px-6 sm:pt-8 ${wide ? 'max-w-6xl' : 'max-w-3xl'}`}
