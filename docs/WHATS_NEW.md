@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Everyday refusals speak Spanish** (2027-01-01). With Spanish chosen,
+  being asked to sign in, not being allowed, something not found, a clash
+  with someone else’s change, a failure on the server and too many requests
+  now read in Spanish instead of the server’s English.
 - **Too many requests says how long to wait** (2027-01-01). When Robis turns
   a request away for coming too often, it now says how long to wait, such as
   Try again in 9 minutes, in English or Spanish, instead of Try again

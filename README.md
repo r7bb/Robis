@@ -164,6 +164,10 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **Everyday refusals speak Spanish.** With Spanish chosen, being asked to
+  sign in, not being allowed, something not found, a clash with someone
+  else’s change, a failure on the server and too many requests now read in
+  Spanish instead of the server’s English.
 - **Too many requests says how long to wait.** When Robis turns a request
   away for coming too often, it now says how long to wait, such as Try again
   in 9 minutes, in English or Spanish, instead of Try again shortly.
@@ -171,10 +175,6 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
   Meetings now names the browser tab Calendar · Meetings, and the Activity
   tab of Insights names it Activity · Insights, so each can be told from the
   page beside it.
-- **Your day says when nobody is asked to hear of the papers.** A meeting on
-  Your day whose papers would reach nobody now says Nobody would get them
-  yet, and opens the meeting, where people are asked, instead of offering a
-  Send that would be refused.
 
 <!-- latest:end -->
 

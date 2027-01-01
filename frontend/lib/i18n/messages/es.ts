@@ -907,6 +907,12 @@ export const es: Record<MessageKey, string> = {
   'editor.preview': 'Vista previa',
   'editor.wide': 'En una pantalla ancha',
   'editor.empty': 'No se muestra ninguna tarjeta. Tu inicio quedará vacío.',
+  'refusal.unauthorized': 'Inicia sesión para continuar.',
+  'refusal.forbidden': 'No tienes permiso para hacer eso.',
+  'refusal.notFound': 'No se encontró lo que buscabas.',
+  'refusal.tryAgain':
+    'Otra persona estaba cambiando esto en el mismo momento. Vuelve a intentarlo.',
+  'refusal.internal': 'Robis no pudo terminar eso. Vuelve a intentarlo.',
   'rateLimit.shortly': 'Demasiadas solicitudes. Vuelve a intentarlo en breve.',
   'rateLimit.moment': 'Demasiadas solicitudes. Vuelve a intentarlo en un momento.',
   'rateLimit.seconds.one': 'Demasiadas solicitudes. Vuelve a intentarlo en 1 segundo.',

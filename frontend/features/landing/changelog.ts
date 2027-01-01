@@ -46,13 +46,24 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2027-01-01',
     area: 'Product',
+    title: 'Everyday refusals speak Spanish',
+    brief:
+      'With Spanish chosen, being asked to sign in, not being allowed, something not found, a clash with someone else’s change, a failure on the server and too many requests now read in Spanish instead of the server’s English.',
+    summary:
+      'The server writes its refusals in English, and most screens show them as they come, so a reader using Spanish met lines such as Meeting not found or You do not have permission to do that in English. The app now puts the refusals anyone may meet in the reader’s language when that is not English: Inicia sesión para continuar, No tienes permiso para hacer eso, No se encontró lo que buscabas, the clash and the failure, and too many requests with or without how long to wait. English readers keep the server’s words, which name the thing that was not found. A refusal with its own code, such as nobody to send the papers to, still comes in the server’s words; those are for a later pass.',
+    checked:
+      'Unit tests check each refusal’s Spanish words, none for English and none for a refusal with its own code; and, through the app’s request helper, that a Spanish reader gets a meeting not found and a wait in Spanish while a refusal with its own code and an English reader keep the server’s words. The existing refusal and Spanish message tests still pass. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+  },
+  {
+    date: '2027-01-01',
+    area: 'Product',
     title: 'Too many requests says how long to wait',
     brief:
       'When Robis turns a request away for coming too often, it now says how long to wait, such as Try again in 9 minutes, in English or Spanish, instead of Try again shortly.',
     summary:
       'Starting the try-it sandbox a few times in an hour, or any request past the shared limit, was refused with Too many requests. Try again shortly., in English whatever the language chosen, and with no idea how short. The server already says how long in its Retry-After header; the app now reads it and says so in seconds, minutes or hours, rounded up so the wait is never too short. A refusal with its own words, such as too many wrong passwords or a form that has had a lot of requests, keeps them.',
     checked:
-      'Seen on robis.me before the change, in the sandbox on a phone: starting another sandbox after several in the hour showed Too many requests. Try again shortly. Unit tests check the header read (a plain count only), the words in English and Spanish at each edge (none, 0, 1, 45, 60, 61, 3599, 3600 and 3601 seconds), and that a 429 with the shared code and Retry-After gets them while a route’s own 429 without Retry-After, the sign-in wait and a 409 keep the server’s words. The existing refusal tests still pass. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+      'Seen on robis.me before the change, in the sandbox on a phone: starting another sandbox after several in the hour showed Too many requests. Try again shortly. Unit tests check the header read (a plain count only), the words in English and Spanish at each edge (none, 0, 1, 45, 60, 61, 3599, 3600 and 3601 seconds), and that a 429 with the shared code and Retry-After gets them while a route’s own 429 without Retry-After, the sign-in wait and a 409 keep the server’s words. The existing refusal tests still pass. Lint, typecheck, knip and the docs link check pass. Seen on robis.me after the change, in the sandbox on a phone: with the minute’s ten time zone changes used, pressing Show my local time on the Account page said Too many requests. Try again in 51 seconds. and left the setting off.',
   },
   {
     date: '2027-01-01',
