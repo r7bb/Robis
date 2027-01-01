@@ -44,6 +44,8 @@ export const NOTIFICATION_CHANGES = [
   'survey_reminder',
   // The register of delegated authority: a delegation made to you or your seat.
   'delegation_to_you',
+  // A meeting's papers sent to the people asked, with how many they may read.
+  'papers_sent',
 ] as const;
 
 export type NotificationChange = (typeof NOTIFICATION_CHANGES)[number];

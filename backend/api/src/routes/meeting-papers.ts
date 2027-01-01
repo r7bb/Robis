@@ -17,6 +17,7 @@ import {
   setPapers,
 } from '../meetings/papers.ts';
 import { myPapersToRead } from '../meetings/papers-day.ts';
+import { sendPapers } from '../meetings/papers-sent.ts';
 import {
   auditActor,
   currentMembership,
@@ -36,7 +37,9 @@ const MY_PAPER_READS_PER_MINUTE = 30;
  * organization mode. Whoever may read the meeting reads its papers, each
  * only where its document is theirs to open, and marks them as read for
  * themselves, and keep their own notes on them that nobody else reads;
- * whoever may manage the meeting (its organiser, or an admin) sets them. A called-off meeting keeps its papers, read and set as ever.
+ * whoever may manage the meeting (its organiser, or an admin) sets them,
+ * and, as a person, sends them to the people asked once they are ready.
+ * A called-off meeting keeps its papers, read and set as ever.
  * A stranger finds no workspace (404). Your day lists, across every
  * workspace, the meetings coming up with papers still to read.
  */
@@ -63,12 +66,19 @@ export async function meetingPaperRoutes(app: FastifyInstance, opts: { db: Datab
     windowMs: 60_000,
   });
 
-  /** The meeting, and whether the asker may set its papers. */
+  /** The meeting, and whether the asker may set its papers and send them. */
   async function meetingFor(request: FastifyRequest, meetingId: string) {
     const { workspaceId, role } = currentMembership(request);
-    const userId = currentUser(request).id;
+    const user = currentUser(request);
     const meeting = await paperMeeting(db, workspaceId, meetingId);
-    return { workspaceId, userId, meeting, canEdit: canManageMeeting(meeting, userId, role) };
+    const canEdit = canManageMeeting(meeting, user.id, role);
+    return {
+      workspaceId,
+      userId: user.id,
+      meeting,
+      canEdit,
+      canSend: canEdit && user.kind !== 'agent',
+    };
   }
 
   /** The paper, shown to the asker, that a person (never an agent) marks for themselves. */
@@ -97,9 +107,17 @@ export async function meetingPaperRoutes(app: FastifyInstance, opts: { db: Datab
     contracts['meetingPapers.list'],
     { preHandler: reading },
     async (request, { params: { meetingId } }) => {
-      const { workspaceId, userId, meeting, canEdit } = await meetingFor(request, meetingId);
+      const { workspaceId, userId, meeting, canEdit, canSend } = await meetingFor(
+        request,
+        meetingId,
+      );
       const seesCommittee = committeesShownTo(currentMembership(request).role);
-      return papersOf(db, workspaceId, meeting.id, { id: userId, canEdit, seesCommittee });
+      return papersOf(db, workspaceId, meeting.id, {
+        id: userId,
+        canEdit,
+        canSend,
+        seesCommittee,
+      });
     },
   );
 
@@ -130,8 +148,39 @@ export async function meetingPaperRoutes(app: FastifyInstance, opts: { db: Datab
       return papersOf(db, workspaceId, meetingId, {
         id: userId,
         canEdit: true,
+        canSend: currentUser(request).kind !== 'agent',
         seesCommittee: committeesShownTo(role),
       });
+    },
+  );
+
+  serve(
+    app,
+    contracts['meetingPapers.send'],
+    { preHandler: writing },
+    async (request, { params: { meetingId } }) => {
+      const { workspaceId, role } = currentMembership(request);
+      const user = currentUser(request);
+      // An agent never sends them, whatever its role.
+      if (user.kind === 'agent') throw ApiError.forbidden('People send the papers, not agents');
+      const sent = await db.transaction(async (tx) => {
+        // Locked, so two sends queue and the second finds the first.
+        const meeting = await paperMeeting(tx, workspaceId, meetingId, { lock: true });
+        if (!canManageMeeting(meeting, user.id, role)) {
+          throw ApiError.forbidden('Only the meeting’s organiser or an admin sends its papers');
+        }
+        return sendPapers(
+          tx,
+          { ...auditActor(request), id: user.id },
+          {
+            workspaceId,
+            meeting,
+            now: new Date(),
+          },
+        );
+      });
+      await publishEvent(db, { type: 'meeting.changed', workspaceId, meetingId, actorId: user.id });
+      return sent;
     },
   );
 

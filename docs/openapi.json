@@ -58950,6 +58950,9 @@
                         "startsAt": {
                           "type": "string"
                         },
+                        "lastStartsAt": {
+                          "type": "string"
+                        },
                         "durationMinutes": {
                           "type": "integer",
                           "minimum": -9007199254740991,
@@ -58996,6 +58999,7 @@
                         "title",
                         "agenda",
                         "startsAt",
+                        "lastStartsAt",
                         "durationMinutes",
                         "canceled",
                         "committeeName",
@@ -59061,13 +59065,38 @@
                     },
                     "canEdit": {
                       "type": "boolean"
+                    },
+                    "canSend": {
+                      "type": "boolean"
+                    },
+                    "papersSentAt": {
+                      "anyOf": [
+                        {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "format": "date-time"
+                            },
+                            {
+                              "type": "string",
+                              "format": "date-time",
+                              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     }
                   },
                   "required": [
                     "meeting",
                     "papers",
                     "attendeeCount",
-                    "canEdit"
+                    "canEdit",
+                    "canSend",
+                    "papersSentAt"
                   ],
                   "additionalProperties": false
                 }
@@ -59148,6 +59177,9 @@
                         "startsAt": {
                           "type": "string"
                         },
+                        "lastStartsAt": {
+                          "type": "string"
+                        },
                         "durationMinutes": {
                           "type": "integer",
                           "minimum": -9007199254740991,
@@ -59194,6 +59226,7 @@
                         "title",
                         "agenda",
                         "startsAt",
+                        "lastStartsAt",
                         "durationMinutes",
                         "canceled",
                         "committeeName",
@@ -59259,13 +59292,102 @@
                     },
                     "canEdit": {
                       "type": "boolean"
+                    },
+                    "canSend": {
+                      "type": "boolean"
+                    },
+                    "papersSentAt": {
+                      "anyOf": [
+                        {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "format": "date-time"
+                            },
+                            {
+                              "type": "string",
+                              "format": "date-time",
+                              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     }
                   },
                   "required": [
                     "meeting",
                     "papers",
                     "attendeeCount",
-                    "canEdit"
+                    "canEdit",
+                    "canSend",
+                    "papersSentAt"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/workspaces/{workspaceId}/meetings/{meetingId}/papers/send": {
+      "post": {
+        "operationId": "meetingPapers.send",
+        "summary": "Tell the people asked to a meeting, who have not declined and are still in the workspace, that its papers are ready, in the inbox and by email, each with how many they may open; nobody who may open none is told. For its organiser or an admin, never an agent, while the meeting has papers, stands and has not started (for a weekly meeting, its last week); once every 24 hours. 409 no_recipients when nobody would be told, and then the wait does not start. The told count is everyone it was for, whatever their own notice settings.",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "meetingId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "papersSentAt": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                        }
+                      ]
+                    },
+                    "told": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "papersSentAt",
+                    "told"
                   ],
                   "additionalProperties": false
                 }
@@ -104373,6 +104495,11 @@
                               "pollId": {
                                 "type": "string"
                               },
+                              "papers": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
                               "resolutionId": {
                                 "type": "string"
                               },
@@ -104406,7 +104533,8 @@
                                   "risk_owner",
                                   "survey_open",
                                   "survey_reminder",
-                                  "delegation_to_you"
+                                  "delegation_to_you",
+                                  "papers_sent"
                                 ]
                               },
                               "threadId": {

@@ -90,6 +90,8 @@ type Item = {
     surveyId?: string;
     /** A delegation of authority (`title` what is delegated), made to you or your seat. */
     delegationId?: string;
+    /** A meeting's papers sent (`papers_sent`): how many of them the reader may open. */
+    papers?: number;
   };
 };
 
@@ -100,6 +102,7 @@ const MEETING_DID: Record<string, MessageKey> = {
   poll: 'note.meeting.poll',
   scheduled: 'note.meeting.scheduled',
   resolution_open: 'note.meeting.resolutionOpen',
+  papers_sent: 'note.meeting.papersSent',
 };
 
 /** A written resolution closing soon, or how one ended: Robis says so itself, nobody to name. */
@@ -117,8 +120,8 @@ function confirmNote(payload: Item['payload'], actor: string, say: Say) {
 }
 
 /**
- * A meeting's change, a poll, or a written resolution opened for your
- * seat; one closing soon, or how one ended, is said by Robis itself,
+ * A meeting's change, a poll, its papers sent, or a written resolution
+ * opened for your seat; one closing soon, or how one ended, is said by Robis itself,
  * nobody to name.
  */
 function meetingNote(payload: Item['payload'], actor: string, say: Say) {
@@ -128,7 +131,11 @@ function meetingNote(payload: Item['payload'], actor: string, say: Say) {
     actor,
     did: say(MEETING_DID[payload.change ?? 'changed'] ?? 'note.meeting.changed'),
     subject: payload.title ?? say('note.aMeeting'),
-    body: undefined,
+    // Papers sent: how many the reader may open, as they were when sent.
+    body:
+      payload.change === 'papers_sent' && typeof payload.papers === 'number'
+        ? say('note.meeting.papersToRead', { count: payload.papers })
+        : undefined,
   };
 }
 

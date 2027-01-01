@@ -5,7 +5,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { call } from '../../../lib/api.ts';
 import { withMyNote } from './papers-model.ts';
 
-type PapersAnswer = ResponseOf<(typeof contracts)['meetingPapers.list']>;
+export type PapersAnswer = ResponseOf<(typeof contracts)['meetingPapers.list']>;
 export type MeetingPaper = PapersAnswer['papers'][number];
 
 /**
@@ -35,6 +35,15 @@ export function useSetPapers(workspaceId: string, meetingId: string) {
         body: { documentIds },
       }),
     onSuccess: (answer) => queryClient.setQueryData(papersKey(workspaceId, meetingId), answer),
+  });
+}
+
+/** Send the papers to the people asked, then read the papers again for when they went. */
+export function useSendPapers(workspaceId: string, meetingId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => call(contracts['meetingPapers.send'], { params: { workspaceId, meetingId } }),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: papersKey(workspaceId, meetingId) }),
   });
 }
 

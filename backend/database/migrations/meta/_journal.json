@@ -1947,6 +1947,13 @@
       "when": 1798764484000,
       "tag": "0277_agenda_closed_session",
       "breakpoints": true
+    },
+    {
+      "idx": 278,
+      "version": "7",
+      "when": 1798768084000,
+      "tag": "0278_papers_sent",
+      "breakpoints": true
     }
   ]
 }

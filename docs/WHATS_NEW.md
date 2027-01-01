@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Send the papers** (2026-12-31). A meeting’s organiser or an admin can
+  Send the papers from its Papers panel: everyone asked who has not declined
+  hears they are ready, in the inbox and by email, with how many of them
+  they may open.
 - **Ask how a meeting went** (2026-12-31). Owners and admins can ask how a
   meeting went from its card once it has started: the new survey form opens
   filled in as a short review of that meeting, for those invited, to change

@@ -15,7 +15,7 @@ import {
   workspaceMembers,
   workspaces,
 } from '@robis/database';
-import { isUuid, MEETING_PAPERS_MAX } from '@robis/shared';
+import { isUuid, lastMeetingStart, MEETING_PAPERS_MAX } from '@robis/shared';
 import { and, asc, count, eq, inArray, sql } from 'drizzle-orm';
 import { ApiError } from '../errors.ts';
 import { noticeColumns, shortNoticeOf } from './notice-period.ts';
@@ -62,7 +62,9 @@ async function meetingSummary(db: Executor, workspaceId: string, meetingId: stri
       agenda: meetings.agenda,
       startsAt: meetings.startsAt,
       durationMinutes: meetings.durationMinutes,
+      repeatCount: meetings.repeatCount,
       canceled: sql<boolean>`${meetings.canceledAt} is not null`,
+      papersSentAt: meetings.papersSentAt,
       committeeName: committees.name,
       ...noticeColumns,
     })
@@ -75,9 +77,11 @@ async function meetingSummary(db: Executor, workspaceId: string, meetingId: stri
     .where(and(eq(meetings.id, meetingId), eq(meetings.workspaceId, workspaceId)));
   if (!row) throw ApiError.notFound('Meeting not found');
   return {
+    papersSentAt: row.papersSentAt,
     title: row.title,
     agenda: row.agenda,
     startsAt: row.startsAt.toISOString(),
+    lastStartsAt: lastMeetingStart({ ...row, timeZone: row.noticeTimeZone }).toISOString(),
     durationMinutes: row.durationMinutes,
     canceled: row.canceled,
     committeeName: row.committeeName,
@@ -180,9 +184,9 @@ export async function papersOf(
   db: Executor,
   workspaceId: string,
   meetingId: string,
-  viewer: { id: string; canEdit: boolean; seesCommittee: boolean },
+  viewer: { id: string; canEdit: boolean; canSend: boolean; seesCommittee: boolean },
 ) {
-  const [summary, papers, counts, mine, notes, attendees] = await Promise.all([
+  const [{ papersSentAt, ...summary }, papers, counts, mine, notes, attendees] = await Promise.all([
     meetingSummary(db, workspaceId, meetingId),
     visiblePapers(db, workspaceId, meetingId, viewer.id),
     readCounts(db, workspaceId, meetingId),
@@ -203,6 +207,8 @@ export async function papersOf(
     })),
     attendeeCount: attendees,
     canEdit: viewer.canEdit,
+    canSend: viewer.canSend,
+    papersSentAt,
   };
 }
 

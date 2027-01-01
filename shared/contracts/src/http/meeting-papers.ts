@@ -1,5 +1,10 @@
 import { z } from 'zod';
-import { MEETING_PAPERS_MAX, MY_PAPERS_AHEAD_DAYS, PAPER_NOTE_MAX } from '../meeting-papers.ts';
+import {
+  MEETING_PAPERS_MAX,
+  MY_PAPERS_AHEAD_DAYS,
+  PAPER_NOTE_MAX,
+  PAPERS_RESEND_HOURS,
+} from '../meeting-papers.ts';
 import { hasControlCharacters, uuid } from '../schemas.ts';
 import { workspaceParams } from './common.ts';
 import { contract, timestamp } from './contract.ts';
@@ -42,6 +47,8 @@ const papersAnswer = z.object({
     title: z.string(),
     agenda: z.string().nullable(),
     startsAt: z.string(),
+    /** The last week's start, for a weekly meeting; `startsAt` for a one-off. */
+    lastStartsAt: z.string(),
     durationMinutes: z.number().int(),
     canceled: z.boolean(),
     /** The board committee it is a meeting of; null for none. */
@@ -53,6 +60,10 @@ const papersAnswer = z.object({
   attendeeCount: z.number().int(),
   /** Whether you may set the meeting's papers. */
   canEdit: z.boolean(),
+  /** Whether you may send the papers to the people asked: as canEdit, but never an agent. */
+  canSend: z.boolean(),
+  /** When the papers were last sent to the people asked; null if never. */
+  papersSentAt: timestamp.nullable(),
 });
 
 /** A meeting coming up with papers you have yet to read, for Your day. */
@@ -96,6 +107,17 @@ export const meetingPaperContracts = {
         .refine((ids) => new Set(ids).size === ids.length, 'Name each paper once'),
     }),
     response: papersAnswer,
+  }),
+  'meetingPapers.send': contract({
+    method: 'POST',
+    path: '/workspaces/:workspaceId/meetings/:meetingId/papers/send',
+    summary: `Tell the people asked to a meeting, who have not declined and are still in the workspace, that its papers are ready, in the inbox and by email, each with how many they may open; nobody who may open none is told. For its organiser or an admin, never an agent, while the meeting has papers, stands and has not started (for a weekly meeting, its last week); once every ${PAPERS_RESEND_HOURS} hours. 409 no_recipients when nobody would be told, and then the wait does not start. The told count is everyone it was for, whatever their own notice settings.`,
+    params: meetingParams,
+    response: z.object({
+      papersSentAt: timestamp,
+      /** How many people were told. */
+      told: z.number().int(),
+    }),
   }),
   'meetingPapers.read': contract({
     method: 'POST',

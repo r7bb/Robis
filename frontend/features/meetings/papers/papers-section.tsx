@@ -8,6 +8,7 @@ import { documentHref } from '../../../lib/links.ts';
 import { EditPapers } from './edit-papers.tsx';
 import { PaperNoteEditor, PaperNoteToggle } from './paper-note.tsx';
 import { readLine } from './papers-model.ts';
+import { SendPapers } from './send-papers.tsx';
 import { type MeetingPaper, useMarkPaperRead, useMeetingPapers } from './use-papers.ts';
 
 const TOGGLE =
@@ -20,7 +21,8 @@ const SMALL_BUTTON =
  * A meeting's papers (a board pack), opened from its card as its notes
  * are: the documents to read before it, in order, each a link, with your
  * own mark as read, how many have read it, and your own notes on it that
- * nobody else sees. Its organiser or an admin adds, orders and removes them.
+ * nobody else sees. Its organiser or an admin adds, orders and removes them,
+ * and sends them to the people asked once they are ready.
  */
 export function MeetingPapers({
   workspaceId,
@@ -103,6 +105,9 @@ function PapersPanel({
           ))}
         </ol>
       )}
+      {answer.data ? (
+        <SendPapers workspaceId={workspaceId} meetingId={meetingId} answer={answer.data} />
+      ) : null}
       {papers.length > 0 ? (
         <Link
           href={`/workspaces/${workspaceId}/meetings/${meetingId}/pack`}

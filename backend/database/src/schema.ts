@@ -5387,6 +5387,11 @@ export const meetings = pgTable(
      * `meeting_notice_days`) is measured from.
      */
     noticeGivenAt: timestamp('notice_given_at', { withTimezone: true }).notNull().defaultNow(),
+    /**
+     * When its organiser (or an admin) last sent its papers to the people
+     * asked; null while never. Sending again waits a day from this.
+     */
+    papersSentAt: timestamp('papers_sent_at', { withTimezone: true }),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
     /** For search: the title weighs more than the agenda. */

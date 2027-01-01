@@ -164,6 +164,9 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **Send the papers.** A meeting’s organiser or an admin can Send the papers
+  from its Papers panel: everyone asked who has not declined hears they are
+  ready, in the inbox and by email, with how many of them they may open.
 - **Ask how a meeting went.** Owners and admins can ask how a meeting went
   from its card once it has started: the new survey form opens filled in as
   a short review of that meeting, for those invited, to change before it
@@ -172,10 +175,6 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
   meeting’s agenda can mark an item Closed session: members and up see its
   title and notes, and guests and agents see only that a closed item is on
   the agenda.
-- **Quorum at risk, before the meeting.** In organization mode, a meeting’s
-  card says when fewer voting seats have said yes than quorum needs, and the
-  organiser, owners and admins see it on Your day the day before and on the
-  day.
 
 <!-- latest:end -->
 

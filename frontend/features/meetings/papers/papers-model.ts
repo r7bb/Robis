@@ -1,3 +1,5 @@
+import { mayResendPapers, papersSendableAgainAt } from '@robis/shared';
+
 /**
  * A meeting's papers without React: the list an editor builds before
  * saving it, and how a paper's reads are put. Every change returns a new
@@ -89,4 +91,34 @@ export const NOTE_LEFT_SHOWN_FROM = 400;
 export function noteCharsLeft(length: number, max: number): number | null {
   const left = Math.max(0, max - length);
   return left <= NOTE_LEFT_SHOWN_FROM ? left : null;
+}
+
+/** What the Papers panel offers for sending the papers to the people asked. */
+export type SendState =
+  | { kind: 'hidden' }
+  | { kind: 'send'; again: boolean }
+  | { kind: 'wait'; until: Date };
+
+/** As much of the papers' answer as sending them turns on. */
+type SendableAnswer = {
+  canSend: boolean;
+  papers: readonly unknown[];
+  papersSentAt: string | null;
+  meeting: { canceled: boolean; lastStartsAt: string };
+};
+
+/**
+ * Send the papers, or Send them again once sent, for whoever may: only
+ * while the meeting has papers, stands and has not started. Within a day
+ * of the last sending, the time they may go again instead.
+ */
+export function sendState(answer: SendableAnswer, now: Date): SendState {
+  const started = Date.parse(answer.meeting.lastStartsAt) <= now.getTime();
+  if (!answer.canSend || answer.papers.length === 0 || answer.meeting.canceled || started) {
+    return { kind: 'hidden' };
+  }
+  const sentAt = answer.papersSentAt ? new Date(answer.papersSentAt) : null;
+  const until = papersSendableAgainAt(sentAt);
+  if (until && !mayResendPapers(sentAt, now)) return { kind: 'wait', until };
+  return { kind: 'send', again: sentAt !== null };
 }

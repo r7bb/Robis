@@ -497,6 +497,8 @@ export type NotificationLine = {
   shiftFrom?: string;
   shiftTo?: string;
   place?: string;
+  /** How many of a meeting's papers, just sent, its reader may open. */
+  papers?: string;
   link: string;
 };
 
@@ -551,6 +553,7 @@ function cleaned(item: Omit<NotificationLine, 'kind' | 'link'>, w: Words) {
     shiftFrom: oneLine(item.shiftFrom),
     shiftTo: oneLine(item.shiftTo),
     place: oneLine(item.place),
+    papers: oneLine(item.papers),
   };
 }
 
@@ -569,6 +572,12 @@ const titled = ({ c, w }: LineParts, fallback: WordKey) => c.title || w.t(fallba
 
 /** What was done to a meeting, said as the line says it; anything else is a change. */
 function meetingLine(p: LineParts): string {
+  if (p.c.change === 'papers_sent') {
+    const title = titled(p, 'line.aMeeting');
+    return p.c.papers
+      ? say(p, 'line.meeting.papersSent', { title, count: p.c.papers })
+      : say(p, 'line.meeting.papersSentNoCount', { title });
+  }
   const did = Object.hasOwn(MEETING_DID, p.c.change) ? MEETING_DID[p.c.change] : undefined;
   return say(p, did ?? 'line.meeting.changed', { title: titled(p, 'line.aMeeting') });
 }

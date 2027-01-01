@@ -154,7 +154,17 @@ agenda and list of papers, then each paper in full on a sheet of its own, to
 print or save as a PDF. Your day lists the meetings in the next week, in every
 workspace, that you are asked to and have not declined, with the papers you
 may open and have not marked as read; marking the last one read takes the
-meeting off.
+meeting off. Until the meeting starts (for a weekly meeting, its last
+week), its organiser or an admin, as a
+person and never an agent, can Send the papers: everyone asked who has not
+declined and is still in the workspace hears that they are ready, in the
+inbox and, as their settings for meetings say, by email, with how many of
+them they may open; someone who may open none is not told, and if that
+leaves nobody, nothing is sent and the wait does not start. The panel then
+shows when they were sent, and Send them again waits a day from then. A
+meeting called off cannot have them sent. The sending is on the audit
+trail with how many were told, and the export keeps papersSentAt with the
+meeting.
 
 **Notes on papers.** Each paper on a meeting has My notes, on the meeting
 card and under the paper in its pack: plain words of your own, up to 4,000

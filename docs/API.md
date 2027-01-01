@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-844 routes.
+845 routes.
 
 ## activity
 
@@ -3605,6 +3605,13 @@ Mark a paper as read by you. Already marked changes nothing.
 
 - Answers: 204
 - Name: `meetingPapers.read`
+
+### `POST /workspaces/{workspaceId}/meetings/{meetingId}/papers/send`
+
+Tell the people asked to a meeting, who have not declined and are still in the workspace, that its papers are ready, in the inbox and by email, each with how many they may open; nobody who may open none is told. For its organiser or an admin, never an agent, while the meeting has papers, stands and has not started (for a weekly meeting, its last week); once every 24 hours. 409 no_recipients when nobody would be told, and then the wait does not start. The told count is everyone it was for, whatever their own notice settings.
+
+- Answers: 200
+- Name: `meetingPapers.send`
 
 ### `POST /workspaces/{workspaceId}/meetings/{meetingId}/proxies`
 

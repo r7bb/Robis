@@ -543,7 +543,8 @@ the day they are next reviewed (termsReviewOn), then each place on a
 committee by person (type member), for members here today. A meeting of
 a committee carries its committeeId in meetings.jsonl; null for none.
 A meeting's noticeGivenAt in meetings.jsonl is when notice of it was
-given: when it was made, or last moved to a new start. The workspace in
+given: when it was made, or last moved to a new start. Its papersSentAt
+is when its papers were last sent to the people asked; null if never. The workspace in
 manifest.json carries meetingNoticeDays, the days of notice its rules ask
 a meeting to have; null for none.
 The register of delegated authority is in delegations.jsonl: each

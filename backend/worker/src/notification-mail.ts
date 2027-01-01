@@ -201,6 +201,8 @@ export function lineOf(webOrigin: string, row: Row): NotificationLine {
     shiftFrom: text('shiftFrom'),
     shiftTo: text('shiftTo'),
     place: text('place'),
+    // How many of a meeting's papers, just sent, the reader may open.
+    papers: typeof payload.papers === 'number' ? String(payload.papers) : undefined,
     link: linkOf(webOrigin, row, payload),
   };
 }

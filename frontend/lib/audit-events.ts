@@ -965,6 +965,7 @@ const PHRASES: Record<string, Phrase> = {
     ),
   'meeting.responded': meetingResponded,
   'meeting.papers_set': naming('audit.meeting.papersSet', 'title'),
+  'meeting.papers_sent': naming('audit.meeting.papersSent', 'title'),
   'meeting.agenda_set': naming('audit.meeting.agendaSet', 'title'),
   'meeting.agenda_step': (p, l) => named(l, AGENDA_STEP_KEYS[agendaStepOf(p)], text(p, 'title')),
   'meeting.agenda_pulled': naming('audit.meeting.agendaPulled', 'title'),
