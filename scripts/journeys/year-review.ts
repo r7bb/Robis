@@ -3,7 +3,8 @@
  * sending a message, your own profile offers "Your <year>", which opens
  * the slides; the right arrow moves through them, the work slide counts
  * the issue, the last slide offers the picture, and Escape closes it and
- * gives focus back to the button. Someone else's profile has no such
+ * gives focus back to the button. In January it is the year just finished,
+ * quiet for a new account, with today's issue left out. Someone else's profile has no such
  * button, and the palette's link (#year) opens the year at once. `YEAR_SHOTS=<dir>` also saves a screenshot of each slide.
  */
 
@@ -13,7 +14,12 @@ import type { Checks } from './checks.ts';
 import { api, join, leave, type Person, person } from './people.ts';
 
 const DIALOG = 'dialog[open][aria-labelledby]';
-const year = new Date().getFullYear();
+// The year the profile offers: this one, except in January, when it is the
+// year just finished (reviewYear in year-review-model.ts). Then the work
+// done here today falls in next year's review, and a minutes-old account
+// looks back on a quiet year: two slides and no picture.
+const january = new Date().getMonth() === 0;
+const year = january ? new Date().getFullYear() - 1 : new Date().getFullYear();
 
 async function shot(page: Page, name: string) {
   const dir = process.env.YEAR_SHOTS;
@@ -101,17 +107,26 @@ export async function yearReviewJourney(checks: Checks, ports: readonly [number,
       await shot(page, `${step + 2}-slide`);
       if (text.includes('Save as a picture')) break;
     }
-    checks.check(
-      'the work slide counts the finished issue',
-      seen.some((text) => /\b1\b[\s\S]*issue done/.test(text)),
-      seen.join(' | ').slice(0, 300),
-    );
-    checks.check(
-      'the last slide offers the picture',
-      seen.at(-1)?.includes('Save as a picture') ?? false,
-    );
+    if (january) {
+      checks.check(
+        'in January the year just finished is quiet, without today’s issue',
+        seen.some((text) => text.includes('A quiet year')) &&
+          !seen.some((text) => /issue done/.test(text)),
+        seen.join(' | ').slice(0, 300),
+      );
+    } else {
+      checks.check(
+        'the work slide counts the finished issue',
+        seen.some((text) => /\b1\b[\s\S]*issue done/.test(text)),
+        seen.join(' | ').slice(0, 300),
+      );
+      checks.check(
+        'the last slide offers the picture',
+        seen.at(-1)?.includes('Save as a picture') ?? false,
+      );
+      await savePicture(page);
+    }
 
-    await savePicture(page);
     await key(page, 'Escape');
     await page.waitFor(`!document.querySelector('${DIALOG}')`, 5000);
     const focused = await page.eval<string>('document.activeElement?.textContent ?? ""');
