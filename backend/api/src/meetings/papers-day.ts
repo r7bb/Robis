@@ -34,8 +34,17 @@ export type NextMeeting = Pick<
   'id' | 'title' | 'startsAt' | 'workspaceId' | 'workspaceName' | 'myResponse'
 >;
 
-/** A paper on one of those meetings that the reader may open, in its meeting's order. */
-export type PaperRow = { meetingId: string; documentId: string; title: string; readByMe: boolean };
+/**
+ * A paper on one of those meetings that the reader may open, in its
+ * meeting's order; `changed` when they read it but its words changed since.
+ */
+export type PaperRow = {
+  meetingId: string;
+  documentId: string;
+  title: string;
+  readByMe: boolean;
+  changed: boolean;
+};
 
 /**
  * Each meeting once, at its first start from `now` on, soonest first,
@@ -69,7 +78,7 @@ export function papersToRead(
       const visible = papers.filter((paper) => paper.meetingId === meeting.id);
       const unread = visible
         .filter((paper) => !paper.readByMe)
-        .map(({ documentId, title }) => ({ documentId, title }));
+        .map(({ documentId, title, changed }) => ({ documentId, title, changed }));
       if (unread.length === 0) return [];
       return [
         {
@@ -128,11 +137,10 @@ async function withReadState(db: Database, papers: readonly ReadPaper[]): Promis
     ...new Set(papers.filter((paper) => paper.readHash !== null).map((p) => p.documentId)),
   ];
   const versions = versioned.length > 0 ? await currentVersions(db, versioned) : new Map();
-  return papers.map(({ read, readHash, ...paper }) => ({
-    ...paper,
-    readByMe: paperReadState(read ? readHash : undefined, [], versions.get(paper.documentId))
-      .readByMe,
-  }));
+  return papers.map(({ read, readHash, ...paper }) => {
+    const state = paperReadState(read ? readHash : undefined, [], versions.get(paper.documentId));
+    return { ...paper, readByMe: state.readByMe, changed: state.changedSinceRead };
+  });
 }
 
 /** Your day's papers to read, for a person (an agent has none: the route answers that). */

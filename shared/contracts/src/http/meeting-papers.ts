@@ -6,6 +6,7 @@ import {
   PAPERS_RESEND_HOURS,
   SHARED_PAPER_NOTES_MAX,
 } from '../meeting-papers.ts';
+import { PAPERS_CHANGED_CHECKED } from '../papers-changed.ts';
 import { PAPERS_TO_SEND_AHEAD_DAYS } from '../papers-to-send.ts';
 import { hasControlCharacters, uuid } from '../schemas.ts';
 import { workspaceParams } from './common.ts';
@@ -112,8 +113,11 @@ const meetingToReadFor = z.object({
   title: z.string(),
   /** The next start: for a weekly meeting, its next week. */
   startsAt: timestamp,
-  /** The papers you may open and have not marked as read, in order. */
-  unread: z.array(z.object({ documentId: uuid, title: z.string() })),
+  /**
+   * The papers you may open and have not marked as read, in order;
+   * `changed` for one you had read whose words changed since.
+   */
+  unread: z.array(z.object({ documentId: uuid, title: z.string(), changed: z.boolean() })),
   /** How many papers on the meeting you may open, read or not. */
   total: z.number().int(),
 });
@@ -139,6 +143,22 @@ const meetingToSendFor = z.object({
   papersDueOn: z.string().nullable(),
 });
 
+/**
+ * A coming meeting whose papers you may send and were sent, with a paper
+ * you may open whose words changed since, for Your day. Counts only: no
+ * paper is named.
+ */
+const meetingChangedFor = z.object({
+  workspaceId: uuid,
+  workspaceName: z.string(),
+  meetingId: uuid,
+  meetingTitle: z.string(),
+  /** The next start: for a weekly meeting, its next week. */
+  startsAt: timestamp,
+  /** How many papers you may open changed since they were sent, or since people were told. */
+  changed: z.number().int(),
+});
+
 export const meetingPaperContracts = {
   'meetingPapers.mine': contract({
     method: 'GET',
@@ -151,6 +171,12 @@ export const meetingPaperContracts = {
     path: '/me/papers-to-send',
     summary: `Meetings whose papers you may send (their organiser, or an admin) and have not been sent, in every workspace you are in today, next starting within ${PAPERS_TO_SEND_AHEAD_DAYS} days, neither called off nor started (for a weekly meeting, its last week), that carry a paper or an agenda item still waiting for its paper; soonest first. Each with how many papers you may open, and how many items wait and are late, a closed session item counted only if you may read it in full and never named. An agent has none.`,
     response: z.object({ meetings: z.array(meetingToSendFor) }),
+  }),
+  'meetingPapers.changedMine': contract({
+    method: 'GET',
+    path: '/me/papers-changed',
+    summary: `Meetings whose papers you may send (their organiser, or an admin) and were sent, in every workspace you are in today, next starting within ${PAPERS_TO_SEND_AHEAD_DAYS} days, neither called off nor started (for a weekly meeting, its last week), with a paper you may open whose words changed since it was sent or since the people asked were last told it changed; soonest first. Only the ${PAPERS_CHANGED_CHECKED} soonest such meetings with a sent paper you may open are checked. Each with how many papers changed, never which. An agent has none.`,
+    response: z.object({ meetings: z.array(meetingChangedFor) }),
   }),
   'meetingPapers.list': contract({
     method: 'GET',

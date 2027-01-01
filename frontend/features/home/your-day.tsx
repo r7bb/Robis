@@ -12,6 +12,7 @@ import { DayReviews } from '../documents/day-reviews.tsx';
 import { DayInterests } from '../interests/day-interests.tsx';
 import { DayPapersDue } from '../meetings/agenda/day-papers-due.tsx';
 import { DayPapers } from '../meetings/papers/day-papers.tsx';
+import { DayPapersChanged } from '../meetings/papers/day-papers-changed.tsx';
 import { DayPapersToSend } from '../meetings/papers/day-papers-to-send.tsx';
 import { DayQuorumRisks } from '../meetings/quorum-risk.tsx';
 import { DayDates } from '../org-dates/day-dates.tsx';
@@ -105,6 +106,7 @@ export function YourDay({
       <DayInterests now={now} />
       <DayPapersDue now={now} />
       <DayPapersToSend now={now} />
+      <DayPapersChanged now={now} />
       <DayPapers now={now} />
       <DayQuorumRisks now={now} />
       <DayResolutions now={now} />

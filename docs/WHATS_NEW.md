@@ -6,6 +6,14 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Your day says which sent papers changed** (2027-01-01). Whoever may send
+  a meeting’s papers now finds a row on Your day when a paper changed after
+  the papers went out, such as 2 papers changed since you sent the papers
+  for Board, January.
+- **Your day says when a paper is back because it changed** (2027-01-01). A
+  meeting paper back on Your day because its words changed since you read it
+  is now named there as changed since you read it, so it does not look like
+  one you missed.
 - **Add the agenda’s papers to a meeting’s papers in one press**
   (2027-01-01). Editing a meeting’s papers now offers Add the agenda’s
   papers, which puts in the documents the agenda’s items rest on that are

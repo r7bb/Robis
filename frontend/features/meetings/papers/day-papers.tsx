@@ -25,7 +25,8 @@ export const meetingDay = (startsAt: string) =>
 /**
  * Papers to read on Your day: the meetings in the next week, in every
  * workspace, that carry papers you have not marked as read, below the
- * document reviews and in their style. Each row opens the meeting, where
+ * document reviews and in their style; a paper back because its words
+ * changed since you read it says so. Each row opens the meeting, where
  * marking a paper read takes it off here. Nothing at all when there are none.
  */
 export function DayPapers({ now }: { now: Date | null }) {
@@ -72,7 +73,13 @@ export function DayPapers({ now }: { now: Date | null }) {
                   })}
                 </span>
                 <span className="mt-0.5 block truncate text-xs text-muted">
-                  {meeting.unread.map((paper) => paper.title).join(', ')}
+                  {meeting.unread
+                    .map((paper) =>
+                      paper.changed
+                        ? t('meetingPapers.day.changedTitle', { title: paper.title })
+                        : paper.title,
+                    )
+                    .join(', ')}
                 </span>
               </span>
             </li>

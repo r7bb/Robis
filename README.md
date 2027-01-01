@@ -164,18 +164,18 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **Your day says which sent papers changed.** Whoever may send a meeting’s
+  papers now finds a row on Your day when a paper changed after the papers
+  went out, such as 2 papers changed since you sent the papers for Board,
+  January.
+- **Your day says when a paper is back because it changed.** A meeting paper
+  back on Your day because its words changed since you read it is now named
+  there as changed since you read it, so it does not look like one you
+  missed.
 - **Add the agenda’s papers to a meeting’s papers in one press.** Editing a
   meeting’s papers now offers Add the agenda’s papers, which puts in the
   documents the agenda’s items rest on that are not papers yet, in agenda
   order.
-- **Tell people a sent paper changed.** Once a meeting’s papers are sent,
-  whoever sent them sees Changed since sent on a paper whose words changed
-  after, and can tell everyone asked who may open it, once for each change.
-- **A meeting paper says when it changed since you read it.** When a meeting
-  paper’s words change after you marked it as read, it now says Changed
-  since you read it and shows as not read, so you can read it again and mark
-  it; until you do, your read leaves the count and the paper is back on Your
-  day’s papers to read.
 
 <!-- latest:end -->
 

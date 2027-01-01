@@ -9,6 +9,10 @@ import { translate, translatePlural } from '../../../lib/i18n/translate.ts';
 /** The id a meeting's papers are found by, in a link that opens them: `papers-<meeting id>`. */
 export const papersAnchor = (meetingId: string) => `papers-${meetingId}`;
 
+/** Where a Your day row opens a meeting's papers: on its workspace's meetings page. */
+export const papersHref = (meeting: { workspaceId: string; meetingId: string }) =>
+  `/workspaces/${meeting.workspaceId}/meetings#${papersAnchor(meeting.meetingId)}`;
+
 /** Whether the address's `#…` opens this meeting's papers. */
 export function papersOpensAt(hash: string, meetingId: string): boolean {
   return hash === `#${papersAnchor(meetingId)}`;

@@ -22,6 +22,9 @@ export const MY_MEETING_PAPERS_KEY = ['my-meeting-papers'] as const;
 /** Your day's papers to send, across every workspace. */
 export const MY_PAPERS_TO_SEND_KEY = ['my-papers-to-send'] as const;
 
+/** Your day's papers changed since they were sent, across every workspace. */
+export const MY_PAPERS_CHANGED_KEY = ['my-papers-changed'] as const;
+
 export function useMeetingPapers(workspaceId: string, meetingId: string) {
   return useQuery({
     queryKey: papersKey(workspaceId, meetingId),
@@ -41,14 +44,17 @@ export function useSetPapers(workspaceId: string, meetingId: string) {
     onSuccess: async (answer) => {
       queryClient.setQueryData(papersKey(workspaceId, meetingId), answer);
       // A paper added or taken off changes what Your day counts.
-      await queryClient.invalidateQueries({ queryKey: MY_PAPERS_TO_SEND_KEY });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: MY_PAPERS_TO_SEND_KEY }),
+        queryClient.invalidateQueries({ queryKey: MY_PAPERS_CHANGED_KEY }),
+      ]);
     },
   });
 }
 
 /**
  * Send the papers to the people asked, then read the papers again for when
- * they went, and Your day's papers to send with them.
+ * they went, and Your day's papers to send and changed papers with them.
  */
 export function useSendPapers(workspaceId: string, meetingId: string) {
   const queryClient = useQueryClient();
@@ -58,13 +64,14 @@ export function useSendPapers(workspaceId: string, meetingId: string) {
       Promise.all([
         queryClient.invalidateQueries({ queryKey: papersKey(workspaceId, meetingId) }),
         queryClient.invalidateQueries({ queryKey: MY_PAPERS_TO_SEND_KEY }),
+        queryClient.invalidateQueries({ queryKey: MY_PAPERS_CHANGED_KEY }),
       ]),
   });
 }
 
 /**
  * Tell the people asked that a sent paper changed, then read the papers
- * again, so its mark clears.
+ * again, so its mark clears, and Your day's changed papers with them.
  */
 export function useTellPaperChanged(workspaceId: string, meetingId: string) {
   const queryClient = useQueryClient();
@@ -73,7 +80,11 @@ export function useTellPaperChanged(workspaceId: string, meetingId: string) {
       call(contracts['meetingPapers.tellChanged'], {
         params: { workspaceId, meetingId, documentId },
       }),
-    onSettled: () => queryClient.invalidateQueries({ queryKey: papersKey(workspaceId, meetingId) }),
+    onSettled: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: papersKey(workspaceId, meetingId) }),
+        queryClient.invalidateQueries({ queryKey: MY_PAPERS_CHANGED_KEY }),
+      ]),
   });
 }
 

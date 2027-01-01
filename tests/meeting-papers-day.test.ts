@@ -28,7 +28,7 @@ type ToRead = {
   workspaceName: string;
   title: string;
   startsAt: string;
-  unread: { documentId: string; title: string }[];
+  unread: { documentId: string; title: string; changed: boolean }[];
   total: number;
 };
 
@@ -115,7 +115,7 @@ describe('papers to read on Your day', () => {
       meetingId: sooner,
       workspaceId: s.workspaceId,
       workspaceName: 'Harbour Trust',
-      unread: [{ documentId: s.docs.report, title: 'Chair’s report' }],
+      unread: [{ documentId: s.docs.report, title: 'Chair’s report', changed: false }],
       total: 1,
     });
     expect(listed[1]?.unread.map((p) => p.title)).toEqual(['Plan for the year', 'Accounts']);
@@ -146,7 +146,9 @@ describe('papers to read on Your day', () => {
 
     await writeText(s.docs.accounts, 'The accounts, with the auditor’s changes.');
     const back = await mine(s.ana);
-    expect(back[0]?.unread.map((p) => p.documentId)).toEqual([s.docs.accounts]);
+    expect(back[0]?.unread).toEqual([
+      { documentId: s.docs.accounts, title: 'Accounts', changed: true },
+    ]);
     expect(back[0]?.total).toBe(2);
 
     await markRead(s.ws, s.ana, board, s.docs.accounts);

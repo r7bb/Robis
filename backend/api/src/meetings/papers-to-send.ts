@@ -61,11 +61,15 @@ type Candidate = {
   role: Role;
 };
 
-/** Meetings coming up, standing and unsent, that this person organises or may manage as an admin. */
+/**
+ * Meetings coming up and standing, their papers sent or not as asked, that
+ * this person organises or may manage as an admin.
+ */
 function candidates(
   db: Database,
   user: Pick<AuthenticatedUser, 'id' | 'hasTwoFactor'>,
   now: Date,
+  sent: boolean,
 ): Promise<Candidate[]> {
   const until = new Date(now.getTime() + PAPERS_TO_SEND_AHEAD_DAYS * DAY_MS);
   return (
@@ -97,7 +101,7 @@ function candidates(
       .where(
         and(
           isNull(meetings.canceledAt),
-          isNull(meetings.papersSentAt),
+          sent ? isNotNull(meetings.papersSentAt) : isNull(meetings.papersSentAt),
           // Not started: for a weekly meeting, its last week has not.
           gt(meetings.lastStartsAt, now),
           lt(meetings.startsAt, until),
@@ -161,18 +165,33 @@ function waitingOn(meeting: Candidate, items: readonly Item[], now: Date) {
   return { waiting, late: late ? waiting : 0 };
 }
 
+/**
+ * The meetings in the week ahead whose papers this person may send, their
+ * papers sent or not as asked, each with its next start: for a weekly
+ * meeting, its next week. Also what Your day's changed papers start from.
+ */
+export async function sendableAhead(
+  db: Database,
+  user: Pick<AuthenticatedUser, 'id' | 'hasTwoFactor'>,
+  now: Date,
+  { sent }: { sent: boolean },
+) {
+  return (await candidates(db, user, now, sent)).flatMap((meeting) => {
+    // The rule sending itself applies, so nothing is offered that Send would refuse.
+    if (!canManageMeeting(meeting, user.id, meeting.role)) return [];
+    // Whether they were sent is asked above, so the start is read as if not.
+    const next = papersToSendStart({ ...meeting, canceled: false, papersSentAt: null }, now);
+    return next ? [{ meeting, next }] : [];
+  });
+}
+
 /** Your day's papers to send at `now`, for a person (an agent has none: the route answers that). */
 export async function myPapersToSend(
   db: Database,
   user: Pick<AuthenticatedUser, 'id' | 'hasTwoFactor'>,
   now: Date,
 ) {
-  const coming = (await candidates(db, user, now)).flatMap((meeting) => {
-    // The rule sending itself applies, so nothing is offered that Send would refuse.
-    if (!canManageMeeting(meeting, user.id, meeting.role)) return [];
-    const next = papersToSendStart({ ...meeting, canceled: false, papersSentAt: null }, now);
-    return next ? [{ meeting, next }] : [];
-  });
+  const coming = await sendableAhead(db, user, now, { sent: false });
   if (coming.length === 0) return [];
   const ids = coming.map(({ meeting }) => meeting.meetingId);
   const [papers, items] = await Promise.all([

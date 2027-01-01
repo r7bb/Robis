@@ -5,6 +5,7 @@ import {
   type PaperRow,
   papersToRead,
 } from '@robis/api/meeting-papers-day';
+import { translate } from '@robis/web/lib/i18n/translate.ts';
 
 /** Your day's papers to read, without the database: which start, and which papers. */
 
@@ -24,11 +25,17 @@ const occurrence = (
   myResponse,
 });
 
-const paper = (meetingId: string, documentId: string, readByMe = false): PaperRow => ({
+const paper = (
+  meetingId: string,
+  documentId: string,
+  readByMe = false,
+  changed = false,
+): PaperRow => ({
   meetingId,
   documentId,
   title: `Paper ${documentId}`,
   readByMe,
+  changed,
 });
 
 describe('nextMeetings', () => {
@@ -80,11 +87,20 @@ describe('papersToRead', () => {
         title: 'Meeting b',
         startsAt: upcoming[1]!.startsAt,
         unread: [
-          { documentId: 'b2', title: 'Paper b2' },
-          { documentId: 'b3', title: 'Paper b3' },
+          { documentId: 'b2', title: 'Paper b2', changed: false },
+          { documentId: 'b3', title: 'Paper b3', changed: false },
         ],
         total: 3,
       },
+    ]);
+  });
+
+  test('says which unread papers are back because their words changed since read', () => {
+    const upcoming = [occurrence('a', 1)];
+    const papers = [paper('a', 'a1', false, true), paper('a', 'a2'), paper('a', 'a3', true)];
+    expect(papersToRead(upcoming, papers, 10)[0]?.unread).toEqual([
+      { documentId: 'a1', title: 'Paper a1', changed: true },
+      { documentId: 'a2', title: 'Paper a2', changed: false },
     ]);
   });
 
@@ -93,5 +109,16 @@ describe('papersToRead', () => {
     const papers = [paper('c', 'c1'), paper('b', 'b1'), paper('a', 'a1')];
     expect(papersToRead(upcoming, papers, 2).map((m) => m.meetingId)).toEqual(['a', 'b']);
     expect(papersToRead(upcoming, [], 10)).toEqual([]);
+  });
+});
+
+describe('a changed paper on Your day', () => {
+  test('is named as changed since you read it, in English and Spanish', () => {
+    expect(translate('en', 'meetingPapers.day.changedTitle', { title: 'Accounts' })).toBe(
+      'Accounts (changed since you read it)',
+    );
+    expect(translate('es', 'meetingPapers.day.changedTitle', { title: 'Cuentas' })).toBe(
+      'Cuentas (cambió desde que lo leíste)',
+    );
   });
 });

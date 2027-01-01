@@ -9614,6 +9614,7 @@ export const es: Record<MessageKey, string> = {
   'meetingPapers.day.title.other': 'Lee {count} documentos para {meeting}',
   'meetingPapers.day.more.one': 'Te queda {count} documento por leer para {meeting}',
   'meetingPapers.day.more.other': 'Te quedan {count} documentos por leer para {meeting}',
+  'meetingPapers.day.changedTitle': '{title} (cambió desde que lo leíste)',
   'meetingPapers.day.when': '{day}, {workspace}',
   'papersDue.day.heading': 'Documentos por entregar',
   'papersDue.day.title': 'Añade tu documento para {item}',
@@ -9631,6 +9632,11 @@ export const es: Record<MessageKey, string> = {
   'papersToSend.day.stillDue.other': '{count} pendientes',
   'papersToSend.day.late.one': '{count} con retraso',
   'papersToSend.day.late.other': '{count} con retraso',
+  'papersChanged.day.heading': 'Documentos cambiados desde el envío',
+  'papersChanged.day.title.one':
+    '{count} documento ha cambiado desde que enviaste la documentación de {meeting}',
+  'papersChanged.day.title.other':
+    '{count} documentos han cambiado desde que enviaste la documentación de {meeting}',
   'meetingPack.title': 'Documentación de {meeting}',
   'meetingPack.back': 'Volver a las reuniones',
   'meetingPack.print': 'Imprimir o guardar como PDF',

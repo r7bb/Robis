@@ -151,7 +151,7 @@ people asked have read it; only people still in the workspace count, and
 who read what is never listed. A read is for the words as they were: once
 a paper's words change, whoever marked it read sees Changed since you read
 it, the button shows it as not read, their read leaves the count and the
-paper is back on Your day's papers to read, until they mark it again. A paper on a private board shows only to its
+paper is back on Your day's papers to read, named there as changed since they read it, until they mark it again. A paper on a private board shows only to its
 people, and an editor who cannot see it does not remove it by saving. Taking
 a paper off clears its reads. The workspace export keeps the papers with
 their counts. Print the papers opens the meeting's pack: its time,
@@ -196,7 +196,13 @@ send when nothing waits. The row opens the meeting's papers. It counts
 only the papers they may open and names no paper or item, so a closed
 session item is counted for those who read it in full and its title never
 shown. Sending the papers, or the meeting being called off or starting,
-takes it off.
+takes it off. Once they are sent, the same person finds the meeting there
+again while a paper they may open has changed since: 2 papers changed
+since you sent the papers for Board meeting, with its day and workspace,
+opening the meeting's papers, where Tell people it changed is. Telling
+people of each, or sending the papers again, takes it off. It counts and
+never names the papers, and to keep Your day quick it checks only the ten
+soonest such meetings with a sent paper they may open.
 
 **Notes on papers.** Each paper on a meeting has My notes, on the meeting
 card and under the paper in its pack: plain words of your own, up to 4,000

@@ -7,7 +7,7 @@ import Link from 'next/link';
 import { call } from '../../../lib/api.ts';
 import { useT } from '../../../lib/i18n/locale-context.tsx';
 import { meetingDay } from './day-papers.tsx';
-import { papersAnchor, papersToSendLine } from './papers-to-send-model.ts';
+import { papersHref, papersToSendLine } from './papers-to-send-model.ts';
 import { MY_PAPERS_TO_SEND_KEY } from './use-papers.ts';
 
 /** Papers and agendas change seldom, and saving either asks again: a few minutes at most. */
@@ -47,7 +47,7 @@ export function DayPapersToSend({ now }: { now: Date | null }) {
             />
             <span className="min-w-0 flex-1">
               <Link
-                href={`/workspaces/${meeting.workspaceId}/meetings#${papersAnchor(meeting.meetingId)}`}
+                href={papersHref(meeting)}
                 className="block min-h-6 truncate rounded text-sm leading-6 text-content after:absolute after:inset-0 after:rounded-lg focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-accent/60"
               >
                 {t('papersToSend.day.title', { meeting: meeting.meetingTitle })}

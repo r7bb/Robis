@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-849 routes.
+850 routes.
 
 ## activity
 
@@ -3230,6 +3230,13 @@ The yearly dates on your day, in every workspace you are in: those of the seats 
 - Query: `on` (required)
 - Answers: 200
 - Name: `orgDates.mine`
+
+### `GET /me/papers-changed`
+
+Meetings whose papers you may send (their organiser, or an admin) and were sent, in every workspace you are in today, next starting within 7 days, neither called off nor started (for a weekly meeting, its last week), with a paper you may open whose words changed since it was sent or since the people asked were last told it changed; soonest first. Only the 10 soonest such meetings with a sent paper you may open are checked. Each with how many papers changed, never which. An agent has none.
+
+- Answers: 200
+- Name: `meetingPapers.changedMine`
 
 ### `GET /me/papers-due`
 

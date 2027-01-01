@@ -94,6 +94,7 @@ export * from './org-dates.ts';
 export * from './organization.ts';
 export * from './origin.ts';
 export * from './own-paper.ts';
+export * from './papers-changed.ts';
 export * from './papers-due.ts';
 export * from './papers-to-send.ts';
 export * from './parent-close.ts';

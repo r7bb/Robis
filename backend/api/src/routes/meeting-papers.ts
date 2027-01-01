@@ -17,6 +17,7 @@ import {
   papersOf,
   setPapers,
 } from '../meetings/papers.ts';
+import { myPapersChanged } from '../meetings/papers-changed.ts';
 import { myPapersToRead } from '../meetings/papers-day.ts';
 import { sendPapers } from '../meetings/papers-sent.ts';
 import { myPapersToSend } from '../meetings/papers-to-send.ts';
@@ -46,7 +47,8 @@ const MY_PAPER_READS_PER_MINUTE = 30;
  * A called-off meeting keeps its papers, read and set as ever.
  * A stranger finds no workspace (404). Your day lists, across every
  * workspace, the meetings coming up with papers still to read, and, for
- * whoever may send them, the meetings whose papers are still to send.
+ * whoever may send them, the meetings whose papers are still to send and
+ * those whose sent papers changed since.
  */
 export async function meetingPaperRoutes(app: FastifyInstance, opts: { db: Database }) {
   const { db } = opts;
@@ -126,6 +128,28 @@ export async function meetingPaperRoutes(app: FastifyInstance, opts: { db: Datab
       // Agents send no papers, so they have none to send.
       if (user.kind === 'agent') return { meetings: [] };
       return { meetings: await myPapersToSend(db, user, new Date()) };
+    },
+  );
+
+  serve(
+    app,
+    contracts['meetingPapers.changedMine'],
+    {
+      preHandler: [
+        requireAuth,
+        requirePicture,
+        rateLimit({
+          name: 'my-papers-changed',
+          limit: MY_PAPER_READS_PER_MINUTE,
+          windowMs: 60_000,
+        }),
+      ],
+    },
+    async (request) => {
+      const user = currentUser(request);
+      // Agents tell nobody a paper changed, so they have none to tell.
+      if (user.kind === 'agent') return { meetings: [] };
+      return { meetings: await myPapersChanged(db, user, new Date()) };
     },
   );
 

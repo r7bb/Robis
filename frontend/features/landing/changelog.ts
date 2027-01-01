@@ -46,6 +46,46 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2027-01-01',
     area: 'Product',
+    title: 'Your day says which sent papers changed',
+    brief:
+      'Whoever may send a meeting’s papers now finds a row on Your day when a paper changed after the papers went out, such as 2 papers changed since you sent the papers for Board, January.',
+    summary:
+      'Once a meeting’s papers are sent, a paper rewritten after that showed Changed since sent only inside the meeting’s papers, so an organiser had to open each meeting to notice. Now Your day lists each meeting in the next week whose sent papers changed, with how many, its day and its workspace, and the row opens the meeting’s papers, where Tell people it changed is. Telling people, or sending the papers again, takes it off. It counts only papers you may open and names none.',
+    checked:
+      'Unit tests check which meetings are checked (those with a sent paper, soonest first, ten at most) and listed, where the row opens, and its words in English and Spanish for one and many. The database tests check the count once words change and not before, the row leaving after telling people and after sending again, an admin seeing it while a member, a guest and an agent do not, meetings never sent, over a week out, called off or started left out, a private board’s paper the organiser cannot open not counted, nothing for someone removed and nothing from another workspace. The existing papers to send, telling and sending tests still pass. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+    feature: {
+      name: 'Changed papers on Your day',
+      where: 'Home, Your day, beside Send the papers',
+      layers: [
+        'Screen: a row for each meeting whose sent papers changed, with how many, its day and workspace, opening the meeting’s papers.',
+        'Rules: only meetings whose papers you may send and were sent, in the week ahead, standing and not started; only papers you may open count.',
+        'Server: GET /me/papers-changed checks the ten soonest such meetings, reading each changed paper’s words once, and gives counts only.',
+      ],
+    },
+  },
+  {
+    date: '2027-01-01',
+    area: 'Product',
+    title: 'Your day says when a paper is back because it changed',
+    brief:
+      'A meeting paper back on Your day because its words changed since you read it is now named there as changed since you read it, so it does not look like one you missed.',
+    summary:
+      'When a paper’s words change after you mark it read, it comes back onto Your day’s papers to read. It used to look like any unread paper, so you could not tell a rewrite from one you had skipped. Now its title on the row says (changed since you read it), and marking it read again takes it off as before.',
+    checked:
+      'Unit tests check the changed flag carried through for a paper back because its words changed and not for one never read, and the words in English and Spanish. The database test checks a read paper coming back with changed set once its words change. The existing Your day tests still pass. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+    feature: {
+      name: 'Changed papers named on Your day',
+      where: 'Home, Your day, Read the papers',
+      layers: [
+        'Screen: the row’s list of titles says (changed since you read it) after a paper back for that reason.',
+        'Rules: changed only for a paper you read whose words changed since; a paper never read is not.',
+        'Server: GET /me/meeting-papers gives each unread paper changed, from the same versions the meeting’s papers use.',
+      ],
+    },
+  },
+  {
+    date: '2027-01-01',
+    area: 'Product',
     title: 'Add the agenda’s papers to a meeting’s papers in one press',
     brief:
       'Editing a meeting’s papers now offers Add the agenda’s papers, which puts in the documents the agenda’s items rest on that are not papers yet, in agenda order.',
@@ -72,7 +112,7 @@ export const CHANGELOG: readonly Entry[] = [
     summary:
       'A board portal lets the secretary republish a changed paper and choose whether to tell the directors. Robis now keeps each paper’s words as they were when the papers were sent. If a paper changes after that, whoever may send the papers, and nobody else, sees a quiet Changed since sent on it with Tell people it changed. After a confirm, everyone asked who has not declined, is still in the workspace and may open that paper hears in the inbox, and by email as their settings say, that the paper changed, naming the meeting and the paper. Someone who cannot open the paper is not told and never learns its title. Each version of the words is told once; the mark then clears until the words change again. A paper added after sending has no mark. If nobody could be told, nothing is kept and the mark stays. The audit trail records the meeting and how many were told, never the paper’s title or words.',
     checked:
-      'Unit tests check when a paper counts as changed since sent (changed, as sent, added after sending, not listed, words unknown), the key that tells of each version once, and the inbox, email and trail words in English and Spanish, with the button’s name beginning with its visible text. Database tests check the mark showing only after sending, only to whoever may send, and only once the words change; a paper whose words are as sent refused with paper_not_changed; telling before sending refused with papers_not_sent; a paper added after sending having no mark and being refused; each person asked told once with the meeting and the paper’s title, the mark clearing and a second tell refused; words changed again bringing the mark back and a new tell going out; the trail holding the meeting and a count and never the paper’s title or words; only people asked who may open a paper on a private board being told, and an organiser who cannot open it getting a 404; nobody to tell refused with no_recipients and the mark staying; a meeting called off or started refused; and a member who may not send, a stranger, and a paper not on the meeting refused. The existing papers, sending, changed since read, Your day, notes, export and agenda paper tests still pass. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+      'Unit tests check when a paper counts as changed since sent (changed, as sent, added after sending, not listed, words unknown), the key that tells of each version once, and the inbox, email and trail words in English and Spanish, with the button’s name beginning with its visible text. Database tests check the mark showing only after sending, only to whoever may send, and only once the words change; a paper whose words are as sent refused with paper_not_changed; telling before sending refused with papers_not_sent; a paper added after sending having no mark and being refused; each person asked told once with the meeting and the paper’s title, the mark clearing and a second tell refused; words changed again bringing the mark back and a new tell going out; the trail holding the meeting and a count and never the paper’s title or words; only people asked who may open a paper on a private board being told, and an organiser who cannot open it getting a 404; nobody to tell refused with no_recipients and the mark staying; a meeting called off or started refused; and a member who may not send, a stranger, and a paper not on the meeting refused. The existing papers, sending, changed since read, Your day, notes, export and agenda paper tests still pass. Lint, typecheck, knip and the docs link check pass. Seen in part on robis.me in the sandbox: the papers list carries the new mark, telling before the papers are sent is refused (409 papers_not_sent), a paper not on the meeting gives 404, and the panel shows no mark or button before sending. The sandbox has one person, so the papers cannot be sent there and the mark itself is checked by the database tests.',
     feature: {
       name: 'Changed since sent',
       where: 'Meetings, a meeting’s Papers',
