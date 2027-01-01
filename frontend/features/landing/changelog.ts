@@ -46,13 +46,24 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2027-01-01',
     area: 'Product',
+    title: 'A field refused is named in Spanish',
+    brief:
+      'With Spanish chosen, a form sent back now names the field in Spanish too, such as Fecha de vencimiento: es obligatorio, where it used to keep the English name Due on.',
+    summary:
+      'A check’s reason already read in Spanish, but the field it was about kept the name the server wrote, so a Spanish reader saw Due on or Time zone in front of Spanish words. The 27 fields that forms use most, such as title, due date, time zone, email and password, now have Spanish names, and a field inside a list says where it sits the same way, such as Título (en tareas 1). A field without a Spanish name yet keeps its English one, as before. The Spanish is a draft for a native speaker to read.',
+    checked:
+      'A test runs the server’s own check for each of the 27 fields and holds its Spanish name to the English name the server really writes, and to a key a check really uses. The check-words tests now expect the Spanish names, in lists too, and an unknown field kept in English. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+  },
+  {
+    date: '2027-01-01',
+    area: 'Product',
     title: 'Almost every refusal now speaks Spanish',
     brief:
       'With Spanish chosen, 142 more of Robis’s reasons for not doing something, such as This survey is closed or Accept the issue from triage first, now read in Spanish, which leaves almost none in English.',
     summary:
       'The refusals still in English were those whose code is sent with more than one sentence, such as closed, which says This survey is closed or This resolution closed at its closing time. Each of those 142 sentences is now kept with its Spanish under its code, and the existing test holds every one to words the server really sends with that code. Writing them out found one the wrong way round: choosing a span that did not end after it started said The span ends after it starts, and now says The span must end after it starts. The Spanish is a draft for a native speaker to read, like the rest.',
     checked:
-      'The catalogue test checks each of the 142 sentences against the API’s source for its code, that each has Spanish of its own, and that two sentences sent with one code each get their own Spanish. The existing refusal tests still pass. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+      'The catalogue test checks each of the 142 sentences against the API’s source for its code, that each has Spanish of its own, and that two sentences sent with one code each get their own Spanish. The existing refusal tests still pass. Lint, typecheck, knip and the docs link check pass. Seen on robis.me after the change, in the sandbox with Spanish chosen: saving a second board view named like the first said Ya existe una vista con ese nombre.',
   },
   {
     date: '2027-01-01',

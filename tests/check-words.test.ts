@@ -79,12 +79,12 @@ describe('the checks’ sentences', () => {
     }
   });
 
-  test('keeps the field’s name and the numbers, and says each problem in turn', () => {
+  test('names a known field in Spanish, keeps the rest and the numbers, and says each problem in turn', () => {
     const schema = z.object({ title: z.string().max(200), points: z.number() });
     const sent = serverWords(schema, { title: 'x'.repeat(201), points: 'x' });
     expect(sent).toBe('Title is too long: at most 200 characters. Points must be a number.');
     expect(checkWords('es', sent)).toBe(
-      'Title: demasiado largo, como máximo 200 caracteres. Points: debe ser un número.',
+      'Título: demasiado largo, como máximo 200 caracteres. Points: debe ser un número.',
     );
   });
 
@@ -93,11 +93,15 @@ describe('the checks’ sentences', () => {
     expect(checkWords('es', sent)).toBe('La solicitud: tiene campos que Robis no conoce: colour.');
   });
 
-  test('keeps a field inside a list as the server names it', () => {
+  test('says where a field sits in a list, naming a known list in Spanish', () => {
     const schema = z.object({ items: z.array(z.object({ title: z.string().max(2) })) });
     const sent = serverWords(schema, { items: [{ title: 'long' }] });
     expect(checkWords('es', sent)).toBe(
-      'Title (in items 1): demasiado largo, como máximo 2 caracteres.',
+      'Título (en items 1): demasiado largo, como máximo 2 caracteres.',
+    );
+    const known = z.object({ issues: z.array(z.object({ dueOn: z.string() })) });
+    expect(checkWords('es', serverWords(known, { issues: [{}] }))).toBe(
+      'Fecha de vencimiento (en tareas 1): es obligatorio.',
     );
   });
 
@@ -111,9 +115,29 @@ describe('the checks’ sentences', () => {
 
   test('is used for validation_failed in Spanish, and never in English', () => {
     const sent = 'Title is needed.';
-    expect(genericRefusalWords('es', 'validation_failed', sent)).toBe('Title: es obligatorio.');
+    expect(genericRefusalWords('es', 'validation_failed', sent)).toBe('Título: es obligatorio.');
     expect(genericRefusalWords('en', 'validation_failed', sent)).toBeNull();
     expect(genericRefusalWords('es', 'validation_failed', 'Something else')).toBeNull();
+  });
+});
+
+/**
+ * A field's Spanish name (`refusal.field.<key>`) is found by the English
+ * name the server writes for that key, so each English name must be
+ * exactly what `parse` says, and each key one a check really uses.
+ */
+const FIELDS = Object.entries(en)
+  .filter(([key]) => key.startsWith('refusal.field.'))
+  .map(([key, value]) => [key.slice('refusal.field.'.length), value] as const);
+
+describe('the fields’ names', () => {
+  test('there are some', () => {
+    expect(FIELDS.length).toBeGreaterThan(20);
+  });
+
+  test.each(FIELDS)('%s is named as the server names it, and used by a check', (key, name) => {
+    expect(serverWords(z.object({ [key]: z.string() }), {})).toBe(`${name} is needed.`);
+    expect(SOURCE).toContain(`${key}: z.`);
   });
 });
 

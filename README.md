@@ -164,6 +164,9 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **A field refused is named in Spanish.** With Spanish chosen, a form sent
+  back now names the field in Spanish too, such as Fecha de vencimiento: es
+  obligatorio, where it used to keep the English name Due on.
 - **Almost every refusal now speaks Spanish.** With Spanish chosen, 142 more
   of Robis’s reasons for not doing something, such as This survey is closed
   or Accept the issue from triage first, now read in Spanish, which leaves
@@ -172,10 +175,6 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
   chosen, a value a board’s own field will not take, such as Estimate: Give
   a number or Due: Pick a day, now reads in Spanish with the field’s name
   kept.
-- **A check’s own reason reads as a sentence, in Spanish too.** Reasons a
-  check writes itself, such as Name the agent or A day is YYYY-MM-DD, no
-  longer come with the field written as code in front (name: Name the
-  agent), and with Spanish chosen all 115 of them read in Spanish.
 
 <!-- latest:end -->
 

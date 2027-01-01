@@ -2,6 +2,13 @@
   {
     "date": "2027-01-01",
     "area": "Product",
+    "title": "A field refused is named in Spanish",
+    "brief": "With Spanish chosen, a form sent back now names the field in Spanish too, such as Fecha de vencimiento: es obligatorio, where it used to keep the English name Due on.",
+    "slug": "a-field-refused-is-named-in-spanish"
+  },
+  {
+    "date": "2027-01-01",
+    "area": "Product",
     "title": "Almost every refusal now speaks Spanish",
     "brief": "With Spanish chosen, 142 more of Robis’s reasons for not doing something, such as This survey is closed or Accept the issue from triage first, now read in Spanish, which leaves almost none in English.",
     "slug": "almost-every-refusal-now-speaks-spanish"
@@ -12,12 +19,5 @@
     "title": "A board field’s value refused says why in Spanish",
     "brief": "With Spanish chosen, a value a board’s own field will not take, such as Estimate: Give a number or Due: Pick a day, now reads in Spanish with the field’s name kept.",
     "slug": "a-board-fields-value-refused-says-why-in-spanish"
-  },
-  {
-    "date": "2027-01-01",
-    "area": "Product",
-    "title": "A check’s own reason reads as a sentence, in Spanish too",
-    "brief": "Reasons a check writes itself, such as Name the agent or A day is YYYY-MM-DD, no longer come with the field written as code in front (name: Name the agent), and with Spanish chosen all 115 of them read in Spanish.",
-    "slug": "a-checks-own-reason-reads-as-a-sentence-in-spanish-too"
   }
 ]

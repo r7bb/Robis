@@ -3,7 +3,8 @@
  * in the reader's language. The server writes one sentence per problem,
  * "<field> <problem>.", one after the other; each problem's English is kept
  * in the app's tables (`refusal.check.<which>`), so a sentence is read back
- * by its problem and said again with the field's name kept as sent. A
+ * by its problem and said again after the field's name, in the reader's
+ * language when the app knows it (`refusal.field.<key>`), else as sent. A
  * check's own message is a sentence of its own, kept whole by its words
  * (`refusal.own.<which>`). If any part is neither, the server's words are
  * kept whole. No React here.
@@ -62,12 +63,37 @@ function firstSentence(
   return null;
 }
 
+const FIELD_NAME = 'refusal.field.';
+
+/** A field's name in the reader's language when the app knows it ("Title"), else as the server wrote it. */
+function fieldName(locale: Locale, name: string): string {
+  if (name === en[THE_REQUEST]) return translate(locale, THE_REQUEST);
+  const wanted = name.toLowerCase();
+  const key = (Object.keys(en) as MessageKey[]).find(
+    (each) => each.startsWith(FIELD_NAME) && en[each].toLowerCase() === wanted,
+  );
+  return key ? translate(locale, key) : name;
+}
+
+/** "Title (in items 2)": the field's name, and where it sits in a list when it does. */
+function subject(locale: Locale, field: string): string {
+  const place = /^(?<name>.+?) \(in (?:(?<list>.+) )?(?<position>\d+)\)$/.exec(field)?.groups;
+  if (!place) return fieldName(locale, field);
+  const { name = '', list, position = '' } = place;
+  const where = list
+    ? translate(locale, 'refusal.where.list', {
+        list: fieldName(locale, list).toLocaleLowerCase(locale),
+        position,
+      })
+    : translate(locale, 'refusal.where.place', { position });
+  return `${fieldName(locale, name)} (${where})`;
+}
+
 function sentence(locale: Locale, problem: Problem, match: RegExpExecArray): string {
   if (problem.own) return `${translate(locale, problem.key)}.`;
   const { field = '', ...vars } = match.groups ?? {};
-  const name = field === en[THE_REQUEST] ? translate(locale, THE_REQUEST) : field;
   return translate(locale, SENTENCE, {
-    field: name,
+    field: subject(locale, field),
     problem: translate(locale, problem.key, vars),
   });
 }

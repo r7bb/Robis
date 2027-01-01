@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A field refused is named in Spanish** (2027-01-01). With Spanish chosen,
+  a form sent back now names the field in Spanish too, such as Fecha de
+  vencimiento: es obligatorio, where it used to keep the English name Due
+  on.
 - **Almost every refusal now speaks Spanish** (2027-01-01). With Spanish
   chosen, 142 more of Robis’s reasons for not doing something, such as This
   survey is closed or Accept the issue from triage first, now read in
