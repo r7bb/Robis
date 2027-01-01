@@ -2,12 +2,14 @@
 
 import { CheckCircleIcon, FileTextIcon, PrinterIcon } from '@phosphor-icons/react';
 import Link from 'next/link';
-import { useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { useT } from '../../../lib/i18n/locale-context.tsx';
 import { documentHref } from '../../../lib/links.ts';
+import { reveal } from '../../../lib/use-scroll-to-hash.ts';
 import { EditPapers } from './edit-papers.tsx';
 import { PaperNoteEditor, PaperNoteToggle } from './paper-note.tsx';
 import { readLine } from './papers-model.ts';
+import { papersAnchor, papersOpensAt } from './papers-to-send-model.ts';
 import { SendPapers } from './send-papers.tsx';
 import { SharedNotesList, SharedNotesToggle } from './shared-notes.tsx';
 import { type MeetingPaper, useMarkPaperRead, useMeetingPapers } from './use-papers.ts';
@@ -23,7 +25,9 @@ const SMALL_BUTTON =
  * are: the documents to read before it, in order, each a link, with your
  * own mark as read, how many have read it, and your own notes on it that
  * nobody else sees. Its organiser or an admin adds, orders and removes them,
- * and sends them to the people asked once they are ready.
+ * and sends them to the people asked once they are ready. A link to
+ * `#papers-<meeting id>` (Your day's papers to send) opens them at once and
+ * brings them into view.
  */
 export function MeetingPapers({
   workspaceId,
@@ -33,38 +37,62 @@ export function MeetingPapers({
   meetingId: string;
 }) {
   const { t } = useT();
-  const [open, setOpen] = useState(false);
+  // The card mounts once the meetings have loaded, in the browser only.
+  const [fromLink] = useState(
+    () => typeof window !== 'undefined' && papersOpensAt(window.location.hash, meetingId),
+  );
+  const [open, setOpen] = useState(fromLink);
   if (!open) {
     return (
-      <button type="button" onClick={() => setOpen(true)} className={TOGGLE}>
+      <button
+        type="button"
+        id={papersAnchor(meetingId)}
+        onClick={() => setOpen(true)}
+        className={TOGGLE}
+      >
         {t('meetingPapers.section')}
       </button>
     );
   }
   return (
-    <PapersPanel workspaceId={workspaceId} meetingId={meetingId} onClose={() => setOpen(false)} />
+    <PapersPanel
+      workspaceId={workspaceId}
+      meetingId={meetingId}
+      fromLink={fromLink}
+      onClose={() => setOpen(false)}
+    />
   );
 }
 
 function PapersPanel({
   workspaceId,
   meetingId,
+  fromLink,
   onClose,
 }: {
   workspaceId: string;
   meetingId: string;
+  /** Opened by a link to it: brought into view once. */
+  fromLink: boolean;
   onClose: () => void;
 }) {
   const { t } = useT();
   const headingId = useId();
+  const box = useRef<HTMLElement>(null);
   const answer = useMeetingPapers(workspaceId, meetingId);
   const mark = useMarkPaperRead(workspaceId, meetingId);
   const papers = answer.data?.papers ?? [];
 
+  useEffect(() => {
+    if (fromLink && box.current) reveal(box.current);
+  }, [fromLink]);
+
   return (
     <section
+      id={papersAnchor(meetingId)}
+      ref={box}
       aria-labelledby={headingId}
-      className="mt-3 basis-full space-y-2 rounded-lg border border-line/70 bg-surface p-3"
+      className="mt-3 basis-full scroll-mt-24 space-y-2 rounded-lg border border-line/70 bg-surface p-3"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 id={headingId} className="text-xs font-medium text-muted">

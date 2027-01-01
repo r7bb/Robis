@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-847 routes.
+848 routes.
 
 ## activity
 
@@ -3237,6 +3237,13 @@ The agenda items you present that still wait for their paper, in every workspace
 
 - Answers: 200
 - Name: `meetingAgenda.papersDueMine`
+
+### `GET /me/papers-to-send`
+
+Meetings whose papers you may send (their organiser, or an admin) and have not been sent, in every workspace you are in today, next starting within 7 days, neither called off nor started (for a weekly meeting, its last week), that carry a paper or an agenda item still waiting for its paper; soonest first. Each with how many papers you may open, and how many items wait and are late, a closed session item counted only if you may read it in full and never named. An agent has none.
+
+- Answers: 200
+- Name: `meetingPapers.toSendMine`
 
 ### `DELETE /me/push-pause`
 

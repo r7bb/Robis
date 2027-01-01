@@ -164,6 +164,10 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **Your day says which meetings’ papers to send.** Whoever may send a
+  meeting’s papers now finds each meeting in the week ahead whose papers are
+  still to chase or send on Your day, with how many papers it has and how
+  many are still due or late.
 - **A presenter adds their own paper.** The person who brings an agenda item
   can now link its paper themselves, change it or take it off, straight from
   the agenda card or from Your day, and the organiser hears when they do.
@@ -171,9 +175,6 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
   now set the day its papers are due: each item still waiting for its paper
   is marked Paper due, then Paper late, its presenter finds it on Your day
   from a week before, and is reminded the day before.
-- **A printed meeting pack names who it is for.** Every printed sheet of a
-  meeting’s pack now names who it was printed for and the day, in its bottom
-  margin, so a copy left behind says whose it was.
 
 <!-- latest:end -->
 

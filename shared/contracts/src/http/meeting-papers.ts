@@ -6,6 +6,7 @@ import {
   PAPERS_RESEND_HOURS,
   SHARED_PAPER_NOTES_MAX,
 } from '../meeting-papers.ts';
+import { PAPERS_TO_SEND_AHEAD_DAYS } from '../papers-to-send.ts';
 import { hasControlCharacters, uuid } from '../schemas.ts';
 import { workspaceParams } from './common.ts';
 import { contract, timestamp } from './contract.ts';
@@ -101,12 +102,39 @@ const meetingToReadFor = z.object({
   total: z.number().int(),
 });
 
+/**
+ * A coming meeting whose papers you may send and have not, with something
+ * to chase or send, for Your day. Counts only: no paper or item is named.
+ */
+const meetingToSendFor = z.object({
+  workspaceId: uuid,
+  workspaceName: z.string(),
+  meetingId: uuid,
+  meetingTitle: z.string(),
+  /** The next start: for a weekly meeting, its next week. */
+  startsAt: timestamp,
+  /** How many papers on the meeting you may open. */
+  papers: z.number().int(),
+  /** How many agenda items still wait for their paper, closed session items among them. */
+  waiting: z.number().int(),
+  /** How many of those are past the papers deadline. */
+  late: z.number().int(),
+  /** The papers deadline, in the meeting's time zone; null for none. */
+  papersDueOn: z.string().nullable(),
+});
+
 export const meetingPaperContracts = {
   'meetingPapers.mine': contract({
     method: 'GET',
     path: '/me/meeting-papers',
     summary: `Meetings you are asked to and have not declined, in every workspace you are in, starting within ${MY_PAPERS_AHEAD_DAYS} days, that carry papers you may open and have not marked as read; soonest first. Called-off meetings are left out. An agent has none.`,
     response: z.object({ meetings: z.array(meetingToReadFor) }),
+  }),
+  'meetingPapers.toSendMine': contract({
+    method: 'GET',
+    path: '/me/papers-to-send',
+    summary: `Meetings whose papers you may send (their organiser, or an admin) and have not been sent, in every workspace you are in today, next starting within ${PAPERS_TO_SEND_AHEAD_DAYS} days, neither called off nor started (for a weekly meeting, its last week), that carry a paper or an agenda item still waiting for its paper; soonest first. Each with how many papers you may open, and how many items wait and are late, a closed session item counted only if you may read it in full and never named. An agent has none.`,
+    response: z.object({ meetings: z.array(meetingToSendFor) }),
   }),
   'meetingPapers.list': contract({
     method: 'GET',

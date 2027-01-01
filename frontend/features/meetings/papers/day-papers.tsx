@@ -13,7 +13,7 @@ import { MY_MEETING_PAPERS_KEY } from './use-papers.ts';
 const MY_PAPERS_STALE_MS = 5 * 60_000;
 
 /** A meeting's next start as the row says it: "Thu 2 Jan, 14:00". */
-const meetingDay = (startsAt: string) =>
+export const meetingDay = (startsAt: string) =>
   dateFormat({
     weekday: 'short',
     day: 'numeric',

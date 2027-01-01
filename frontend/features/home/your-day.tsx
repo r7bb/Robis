@@ -12,6 +12,7 @@ import { DayReviews } from '../documents/day-reviews.tsx';
 import { DayInterests } from '../interests/day-interests.tsx';
 import { DayPapersDue } from '../meetings/agenda/day-papers-due.tsx';
 import { DayPapers } from '../meetings/papers/day-papers.tsx';
+import { DayPapersToSend } from '../meetings/papers/day-papers-to-send.tsx';
 import { DayQuorumRisks } from '../meetings/quorum-risk.tsx';
 import { DayDates } from '../org-dates/day-dates.tsx';
 import { localDay } from '../org-dates/org-date-model.ts';
@@ -50,7 +51,8 @@ type Slot = DaySlot<AssignedIssue>;
  * review, the delegations due for review where you keep the register
  * (owners and admins), the registers of interests you are due to confirm
  * (never, a year or more ago, or changed since), the papers you present
- * still to hand in, the papers to read before meetings, and the written
+ * still to hand in, the meetings whose papers you may send and have not,
+ * the papers to read before meetings, and the written
  * resolutions waiting on your seat.
  */
 export function YourDay({
@@ -102,6 +104,7 @@ export function YourDay({
       <DayDelegations now={now} />
       <DayInterests now={now} />
       <DayPapersDue now={now} />
+      <DayPapersToSend now={now} />
       <DayPapers now={now} />
       <DayQuorumRisks now={now} />
       <DayResolutions now={now} />

@@ -3,6 +3,7 @@
 import { type AgendaStep, type BodyOf, contracts, type ResponseOf } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { call } from '../../../lib/api.ts';
+import { MY_PAPERS_TO_SEND_KEY } from '../papers/use-papers.ts';
 
 export type AgendaAnswer = ResponseOf<(typeof contracts)['meetingAgenda.list']>;
 export type AgendaItem = AgendaAnswer['items'][number];
@@ -51,7 +52,10 @@ export function useSetAgenda(workspaceId: string, meetingId: string) {
     onSuccess: async (answer) => {
       queryClient.setQueryData(agendaKey(workspaceId, meetingId), answer);
       // A paper linked, or the deadline moved, changes what Your day lists.
-      await queryClient.invalidateQueries({ queryKey: MY_PAPERS_DUE_KEY });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: MY_PAPERS_DUE_KEY }),
+        queryClient.invalidateQueries({ queryKey: MY_PAPERS_TO_SEND_KEY }),
+      ]);
     },
   });
 }
@@ -71,7 +75,10 @@ export function useSetOwnPaper(workspaceId: string, meetingId: string, itemId: s
       }),
     onSuccess: async (answer) => {
       queryClient.setQueryData(agendaKey(workspaceId, meetingId), answer);
-      await queryClient.invalidateQueries({ queryKey: MY_PAPERS_DUE_KEY });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: MY_PAPERS_DUE_KEY }),
+        queryClient.invalidateQueries({ queryKey: MY_PAPERS_TO_SEND_KEY }),
+      ]);
     },
   });
 }

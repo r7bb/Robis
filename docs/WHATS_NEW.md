@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Your day says which meetings’ papers to send** (2027-01-01). Whoever may
+  send a meeting’s papers now finds each meeting in the week ahead whose
+  papers are still to chase or send on Your day, with how many papers it has
+  and how many are still due or late.
 - **A presenter adds their own paper** (2027-01-01). The person who brings
   an agenda item can now link its paper themselves, change it or take it
   off, straight from the agenda card or from Your day, and the organiser

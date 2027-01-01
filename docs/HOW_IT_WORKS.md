@@ -169,7 +169,17 @@ leaves nobody, nothing is sent and the wait does not start. The panel then
 shows when they were sent, and Send them again waits a day from then. A
 meeting called off cannot have them sent. The sending is on the audit
 trail with how many were told, and the export keeps papersSentAt with the
-meeting.
+meeting. Whoever may send a meeting's papers, as a person, finds it on
+their Your day from a week before it starts while its papers have not
+been sent, if it has a paper on it or an agenda item still waiting for
+its paper: Send the papers for Board meeting, with its day, its
+workspace and a line such as 3 papers, 1 still due, or 2 late in a
+warning tone once the papers deadline has passed, or 3 papers ready to
+send when nothing waits. The row opens the meeting's papers. It counts
+only the papers they may open and names no paper or item, so a closed
+session item is counted for those who read it in full and its title never
+shown. Sending the papers, or the meeting being called off or starting,
+takes it off.
 
 **Notes on papers.** Each paper on a meeting has My notes, on the meeting
 card and under the paper in its pack: plain words of your own, up to 4,000

@@ -19,6 +19,9 @@ const papersKey = (workspaceId: string, meetingId: string) =>
 /** Your day's papers to read, across every workspace. */
 export const MY_MEETING_PAPERS_KEY = ['my-meeting-papers'] as const;
 
+/** Your day's papers to send, across every workspace. */
+export const MY_PAPERS_TO_SEND_KEY = ['my-papers-to-send'] as const;
+
 export function useMeetingPapers(workspaceId: string, meetingId: string) {
   return useQuery({
     queryKey: papersKey(workspaceId, meetingId),
@@ -35,16 +38,27 @@ export function useSetPapers(workspaceId: string, meetingId: string) {
         params: { workspaceId, meetingId },
         body: { documentIds },
       }),
-    onSuccess: (answer) => queryClient.setQueryData(papersKey(workspaceId, meetingId), answer),
+    onSuccess: async (answer) => {
+      queryClient.setQueryData(papersKey(workspaceId, meetingId), answer);
+      // A paper added or taken off changes what Your day counts.
+      await queryClient.invalidateQueries({ queryKey: MY_PAPERS_TO_SEND_KEY });
+    },
   });
 }
 
-/** Send the papers to the people asked, then read the papers again for when they went. */
+/**
+ * Send the papers to the people asked, then read the papers again for when
+ * they went, and Your day's papers to send with them.
+ */
 export function useSendPapers(workspaceId: string, meetingId: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: () => call(contracts['meetingPapers.send'], { params: { workspaceId, meetingId } }),
-    onSettled: () => queryClient.invalidateQueries({ queryKey: papersKey(workspaceId, meetingId) }),
+    onSettled: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: papersKey(workspaceId, meetingId) }),
+        queryClient.invalidateQueries({ queryKey: MY_PAPERS_TO_SEND_KEY }),
+      ]),
   });
 }
 

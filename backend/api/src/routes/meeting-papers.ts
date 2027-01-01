@@ -18,6 +18,7 @@ import {
 } from '../meetings/papers.ts';
 import { myPapersToRead } from '../meetings/papers-day.ts';
 import { sendPapers } from '../meetings/papers-sent.ts';
+import { myPapersToSend } from '../meetings/papers-to-send.ts';
 import {
   auditActor,
   currentMembership,
@@ -42,7 +43,8 @@ const MY_PAPER_READS_PER_MINUTE = 30;
  * and, as a person, sends them to the people asked once they are ready.
  * A called-off meeting keeps its papers, read and set as ever.
  * A stranger finds no workspace (404). Your day lists, across every
- * workspace, the meetings coming up with papers still to read.
+ * workspace, the meetings coming up with papers still to read, and, for
+ * whoever may send them, the meetings whose papers are still to send.
  */
 export async function meetingPaperRoutes(app: FastifyInstance, opts: { db: Database }) {
   const { db } = opts;
@@ -100,6 +102,28 @@ export async function meetingPaperRoutes(app: FastifyInstance, opts: { db: Datab
       const user = currentUser(request);
       if (user.kind === 'agent') return { meetings: [] };
       return { meetings: await myPapersToRead(db, user, new Date()) };
+    },
+  );
+
+  serve(
+    app,
+    contracts['meetingPapers.toSendMine'],
+    {
+      preHandler: [
+        requireAuth,
+        requirePicture,
+        rateLimit({
+          name: 'my-papers-to-send',
+          limit: MY_PAPER_READS_PER_MINUTE,
+          windowMs: 60_000,
+        }),
+      ],
+    },
+    async (request) => {
+      const user = currentUser(request);
+      // Agents send no papers, so they have none to send.
+      if (user.kind === 'agent') return { meetings: [] };
+      return { meetings: await myPapersToSend(db, user, new Date()) };
     },
   );
 
