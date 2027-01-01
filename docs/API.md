@@ -3247,7 +3247,7 @@ The agenda items you present that still wait for their paper, in every workspace
 
 ### `GET /me/papers-to-send`
 
-Meetings whose papers you may send (their organiser, or an admin) and have not been sent, in every workspace you are in today, next starting within 7 days, neither called off nor started (for a weekly meeting, its last week), that carry a paper or an agenda item still waiting for its paper; soonest first. Each with how many papers you may open, and how many items wait and are late, a closed session item counted only if you may read it in full and never named. An agent has none.
+Meetings whose papers you may send (their organiser, or an admin) and have not been sent, in every workspace you are in today, next starting within 7 days, neither called off nor started (for a weekly meeting, its last week), that carry a paper or an agenda item still waiting for its paper; soonest first. Each with how many papers you may open, and how many items wait and are late, a closed session item counted only if you may read it in full and never named, and how many people sending them would tell now (asked, not declined, a person in the workspace today, not you, and able to open at least one paper, that part left out while it has none). An agent has none.
 
 - Answers: 200
 - Name: `meetingPapers.toSendMine`

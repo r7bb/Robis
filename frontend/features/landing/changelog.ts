@@ -46,13 +46,35 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2027-01-01',
     area: 'Product',
+    title: 'Your day says when nobody is asked to hear of the papers',
+    brief:
+      'A meeting on Your day whose papers would reach nobody now says Nobody would get them yet, and opens the meeting, where people are asked, instead of offering a Send that would be refused.',
+    summary:
+      'Your day’s Send the papers row showed for a meeting with nobody else asked, and pressing Send then failed. Each meeting on that row now carries how many people sending would tell right now, by the same rule as sending: asked, not declined, a person in the workspace today, not the sender, and able to open at least one paper (left out while it has none). At 0 the row keeps its title, its line says so instead of the papers ready or still due, in a plain tone, and it opens the meeting card, where Edit asks people to it.',
+    checked:
+      'Tests check the line and the link with nobody to tell and with someone, in English and Spanish, and that the nobody line wins over items waiting or late. Database tests check the count leaves out the sender, someone who declined, someone removed from the workspace, an agent and someone who may open none of the papers, that it is 0 with nobody else asked (and sending is then refused), and that a meeting with no paper yet still counts those asked. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+  },
+  {
+    date: '2027-01-01',
+    area: 'Product',
+    title: 'The sidebar’s More link says More pages',
+    brief:
+      'The sidebar link to the rest of a workspace’s pages now reads More pages, so it says where it goes when read on its own, as a screen reader or a search engine reads links.',
+    summary:
+      'A Lighthouse check of the meetings page on a phone found one link whose words alone did not say where it went: More, the sidebar link to the workspace’s other pages. It now reads More pages, and Más páginas in Spanish; the page it opens has the same title.',
+    checked:
+      'Seen on robis.me in the sandbox on a phone: Lighthouse scored the meetings page 100 for accessibility and flagged only this link for SEO. A unit test checks the words in English and Spanish, and the sidebar tests still pass. Lint, typecheck, knip and the docs link check pass. The new words are not yet seen on robis.me.',
+  },
+  {
+    date: '2027-01-01',
+    area: 'Product',
     title: 'Your day says which sent papers changed',
     brief:
       'Whoever may send a meeting’s papers now finds a row on Your day when a paper changed after the papers went out, such as 2 papers changed since you sent the papers for Board, January.',
     summary:
       'Once a meeting’s papers are sent, a paper rewritten after that showed Changed since sent only inside the meeting’s papers, so an organiser had to open each meeting to notice. Now Your day lists each meeting in the next week whose sent papers changed, with how many, its day and its workspace, and the row opens the meeting’s papers, where Tell people it changed is. Telling people, or sending the papers again, takes it off. It counts only papers you may open and names none.',
     checked:
-      'Unit tests check which meetings are checked (those with a sent paper, soonest first, ten at most) and listed, where the row opens, and its words in English and Spanish for one and many. The database tests check the count once words change and not before, the row leaving after telling people and after sending again, an admin seeing it while a member, a guest and an agent do not, meetings never sent, over a week out, called off or started left out, a private board’s paper the organiser cannot open not counted, nothing for someone removed and nothing from another workspace. The existing papers to send, telling and sending tests still pass. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+      'Unit tests check which meetings are checked (those with a sent paper, soonest first, ten at most) and listed, where the row opens, and its words in English and Spanish for one and many. The database tests check the count once words change and not before, the row leaving after telling people and after sending again, an admin seeing it while a member, a guest and an agent do not, meetings never sent, over a week out, called off or started left out, a private board’s paper the organiser cannot open not counted, nothing for someone removed and nothing from another workspace. The existing papers to send, telling and sending tests still pass. Lint, typecheck, knip and the docs link check pass. Seen in part on robis.me in the sandbox: the route answers with no meetings while the papers are not sent. The sandbox has one person, so the papers cannot be sent there and the row itself is checked by the database tests.',
     feature: {
       name: 'Changed papers on Your day',
       where: 'Home, Your day, beside Send the papers',
@@ -72,7 +94,7 @@ export const CHANGELOG: readonly Entry[] = [
     summary:
       'When a paper’s words change after you mark it read, it comes back onto Your day’s papers to read. It used to look like any unread paper, so you could not tell a rewrite from one you had skipped. Now its title on the row says (changed since you read it), and marking it read again takes it off as before.',
     checked:
-      'Unit tests check the changed flag carried through for a paper back because its words changed and not for one never read, and the words in English and Spanish. The database test checks a read paper coming back with changed set once its words change. The existing Your day tests still pass. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+      'Unit tests check the changed flag carried through for a paper back because its words changed and not for one never read, and the words in English and Spanish. The database test checks a read paper coming back with changed set once its words change. The existing Your day tests still pass. Lint, typecheck, knip and the docs link check pass. Seen on robis.me in the sandbox on a phone: after typing a line into a paper marked read, Your day listed Read 1 paper for Board, January with Relaunch plan (changed since you read it).',
     feature: {
       name: 'Changed papers named on Your day',
       where: 'Home, Your day, Read the papers',

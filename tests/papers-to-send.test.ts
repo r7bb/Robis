@@ -1,7 +1,7 @@
 import { afterAll, beforeEach, describe, expect, test } from 'bun:test';
-import { meetings } from '@robis/database';
+import { meetingAttendees, meetings } from '@robis/database';
 import { dayAfter, dayBefore, seatToday } from '@robis/shared';
-import { eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import {
   type Actor,
   closeHarness,
@@ -20,7 +20,8 @@ import { board, type Trust } from './resolutions-setup.ts';
  * and how many items wait and are late. Never for someone who may not
  * send them, an agent, or someone who left; never another workspace's
  * meetings; a closed session item is counted but never named, and a paper
- * the organiser may not open is not counted.
+ * the organiser may not open is not counted. Each says how many people
+ * sending would tell now, as sending decides.
  */
 
 beforeEach(resetDatabase);
@@ -48,6 +49,7 @@ type Row = {
   waiting: number;
   late: number;
   papersDueOn: string | null;
+  recipients: number;
 };
 
 type Who = Actor | { authorization: string };
@@ -118,6 +120,7 @@ describe('the organiser’s papers to send', () => {
         waiting: 0,
         late: 0,
         papersDueOn: null,
+        recipients: 2,
       },
     ]);
     const sent = await request(`${m.url}/papers/send`, { method: 'POST', actor: s.ana });
@@ -266,5 +269,108 @@ describe('the organiser’s papers to send', () => {
       ],
     });
     expect(await toSend(s.ana)).toEqual([]);
+  });
+});
+
+describe('how many sending would tell', () => {
+  async function decline(meetingId: string, who: Actor) {
+    const { ownerDb } = await getHarness();
+    await ownerDb
+      .update(meetingAttendees)
+      .set({ response: 'no' })
+      .where(and(eq(meetingAttendees.meetingId, meetingId), eq(meetingAttendees.userId, who.id)));
+  }
+
+  test('counts people asked who may open a paper, not the sender, nor one who declined, left or is an agent', async () => {
+    const s = await board();
+    const bot = await request(`${s.ws}/agents`, {
+      method: 'POST',
+      actor: s.owner,
+      payload: { name: 'Papers bot', role: 'MEMBER' },
+    });
+    expect(bot.statusCode).toBe(201);
+    const botId = bot.json().agent.id as string;
+    const hush = await request(`${s.ws}/projects`, {
+      method: 'POST',
+      actor: s.owner,
+      payload: { name: 'Hush', key: 'HUSH', private: true },
+    });
+    expect(hush.statusCode).toBe(201);
+    const projectId = hush.json().project.id as string;
+    // Eve is asked too, but is not on the private board its only paper is on.
+    for (const one of [s.ana, s.ben, s.cy, s.dee, s.adm]) {
+      const added = await request(`${s.ws}/projects/${projectId}/people`, {
+        method: 'POST',
+        actor: s.owner,
+        payload: { userId: one.id },
+      });
+      expect(added.statusCode).toBeLessThan(300);
+    }
+    const made = await request(`${s.ws}/meetings`, {
+      method: 'POST',
+      actor: s.ana,
+      payload: {
+        title: 'Pay review',
+        startsAt: new Date(Date.now() + 3 * DAY_MS),
+        attendeeIds: [s.ben.id, s.cy.id, s.dee.id, s.eve.id, s.adm.id, botId],
+      },
+    });
+    expect(made.statusCode).toBe(201);
+    const id = made.json().meeting.id as string;
+    const url = `${s.ws}/meetings/${id}`;
+    const { ownerDb } = await getHarness();
+    const asked = await ownerDb
+      .select({ userId: meetingAttendees.userId })
+      .from(meetingAttendees)
+      .where(eq(meetingAttendees.meetingId, id));
+    expect(asked.map((row) => row.userId)).toContain(botId);
+    await papers(url, s.ana, [await document(s, 'Salaries', { projectId })]);
+    // Ben, Cy, Dee and Adm: not Ana, who would send them, Eve or the agent.
+    expect(await toSend(s.ana)).toMatchObject([{ meetingId: id, papers: 1, recipients: 4 }]);
+
+    await decline(id, s.cy);
+    const removed = await request(`${s.ws}/members/${s.dee.id}`, {
+      method: 'DELETE',
+      actor: s.owner,
+    });
+    expect(removed.statusCode).toBeLessThan(300);
+    expect(await toSend(s.ana)).toMatchObject([{ meetingId: id, recipients: 2 }]);
+    // The owner sending them would tell Ana, who organises it, too.
+    expect(await toSend(s.owner)).toMatchObject([{ meetingId: id, recipients: 3 }]);
+
+    const sent = await request(`${url}/papers/send`, { method: 'POST', actor: s.ana });
+    expect(sent.statusCode).toBe(200);
+    expect(sent.json().told).toBe(2);
+  });
+
+  test('none while nobody else is asked, and sending is refused', async () => {
+    const s = await board();
+    const made = await request(`${s.ws}/meetings`, {
+      method: 'POST',
+      actor: s.ana,
+      payload: { title: 'Board, January', startsAt: new Date(Date.now() + 3 * DAY_MS) },
+    });
+    expect(made.statusCode).toBe(201);
+    const id = made.json().meeting.id as string;
+    const url = `${s.ws}/meetings/${id}`;
+    await papers(url, s.ana, [await document(s, 'Accounts')]);
+    expect(await toSend(s.ana)).toMatchObject([{ meetingId: id, papers: 1, recipients: 0 }]);
+    const sent = await request(`${url}/papers/send`, { method: 'POST', actor: s.ana });
+    expect([sent.statusCode, sent.json().error]).toEqual([409, 'no_recipients']);
+  });
+
+  test('with no paper on it yet, counts who would hear once theirs is', async () => {
+    const s = await board();
+    const m = await meeting(s);
+    await agenda(m.url, s.ana, {
+      papersDueOn: dayFromToday(2),
+      items: [{ title: 'Chair’s report', presenterId: s.ben.id }],
+    });
+    expect(await toSend(s.ana)).toMatchObject([
+      { meetingId: m.id, papers: 0, waiting: 1, recipients: 2 },
+    ]);
+    await decline(m.id, s.ben);
+    await decline(m.id, s.cy);
+    expect(await toSend(s.ana)).toMatchObject([{ meetingId: m.id, waiting: 1, recipients: 0 }]);
   });
 });

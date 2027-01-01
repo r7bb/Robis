@@ -49,7 +49,7 @@ export const es: Record<MessageKey, string> = {
     'Los propietarios y administradores cambian estos ajustes. Las demás pestañas están abiertas para ti.',
   'sidebar.group.plan': 'Planificar',
   'sidebar.group.know': 'Saber',
-  'nav.more': 'Más',
+  'nav.more': 'Más páginas',
   'more.lead':
     'El resto de este espacio de trabajo, cada cosa en su propia página. Planificar es lo que el equipo piensa hacer y Saber, lo que ya ha pasado.',
   'more.about.initiatives': 'Objetivos que abarcan varios tableros y cuánto lleva cada uno.',
@@ -9625,6 +9625,7 @@ export const es: Record<MessageKey, string> = {
   'papersToSend.day.when': '{day}, {workspace}',
   'papersToSend.day.papers.one': '{count} documento',
   'papersToSend.day.papers.other': '{count} documentos',
+  'papersToSend.day.nobody': 'Aún no la recibiría nadie',
   'papersToSend.day.noPapers': 'Aún sin documentos',
   'papersToSend.day.ready.one': '{count} documento listo para enviar',
   'papersToSend.day.ready.other': '{count} documentos listos para enviar',

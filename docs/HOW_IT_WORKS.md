@@ -192,7 +192,11 @@ been sent, if it has a paper on it or an agenda item still waiting for
 its paper: Send the papers for Board meeting, with its day, its
 workspace and a line such as 3 papers, 1 still due, or 2 late in a
 warning tone once the papers deadline has passed, or 3 papers ready to
-send when nothing waits. The row opens the meeting's papers. It counts
+send when nothing waits. The row opens the meeting's papers. While
+sending would tell nobody (nobody else is asked, or everyone asked has
+declined, left or may open none of its papers), the line says Nobody else
+is asked who would get them yet instead, whatever waits, and the row
+opens the meeting, where people are asked, not its papers. It counts
 only the papers they may open and names no paper or item, so a closed
 session item is counted for those who read it in full and its title never
 shown. Sending the papers, or the meeting being called off or starting,

@@ -141,6 +141,12 @@ const meetingToSendFor = z.object({
   late: z.number().int(),
   /** The papers deadline, in the meeting's time zone; null for none. */
   papersDueOn: z.string().nullable(),
+  /**
+   * How many people sending the papers would tell now: asked, not declined,
+   * a person in the workspace today, not you, and able to open at least one
+   * paper (left out while it has none). 0 when nobody would be told.
+   */
+  recipients: z.number().int(),
 });
 
 /**
@@ -169,7 +175,7 @@ export const meetingPaperContracts = {
   'meetingPapers.toSendMine': contract({
     method: 'GET',
     path: '/me/papers-to-send',
-    summary: `Meetings whose papers you may send (their organiser, or an admin) and have not been sent, in every workspace you are in today, next starting within ${PAPERS_TO_SEND_AHEAD_DAYS} days, neither called off nor started (for a weekly meeting, its last week), that carry a paper or an agenda item still waiting for its paper; soonest first. Each with how many papers you may open, and how many items wait and are late, a closed session item counted only if you may read it in full and never named. An agent has none.`,
+    summary: `Meetings whose papers you may send (their organiser, or an admin) and have not been sent, in every workspace you are in today, next starting within ${PAPERS_TO_SEND_AHEAD_DAYS} days, neither called off nor started (for a weekly meeting, its last week), that carry a paper or an agenda item still waiting for its paper; soonest first. Each with how many papers you may open, and how many items wait and are late, a closed session item counted only if you may read it in full and never named, and how many people sending them would tell now (asked, not declined, a person in the workspace today, not you, and able to open at least one paper, that part left out while it has none). An agent has none.`,
     response: z.object({ meetings: z.array(meetingToSendFor) }),
   }),
   'meetingPapers.changedMine': contract({

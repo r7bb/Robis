@@ -4,6 +4,7 @@ import {
   documents,
   documentVisibleTo,
   meetingAgendaItems,
+  meetingAttendees,
   meetingPapers,
   meetings,
   memberNow,
@@ -16,13 +17,15 @@ import {
   PAPERS_TO_SEND_AHEAD_DAYS,
   paperLate,
   papersToSendStart,
+  papersToTell,
   ROLES,
   type Role,
   readsClosedSession,
   waitsForPaper,
 } from '@robis/shared';
-import { and, asc, count, eq, gt, inArray, isNotNull, isNull, lt, or } from 'drizzle-orm';
+import { and, asc, count, eq, gt, inArray, isNotNull, isNull, lt, or, sql } from 'drizzle-orm';
 import { canManageMeeting } from '../routes/meetings.ts';
+import { askedPeople } from './papers-sent.ts';
 
 /**
  * Papers to send on Your day, the organiser's side of a meeting's papers:
@@ -33,7 +36,9 @@ import { canManageMeeting } from '../routes/meetings.ts';
  * something to chase or send: a paper on it, or an agenda item still
  * waiting for its paper. Counts only, so no paper or item is named: papers
  * count only where the reader may open them, and a closed session item
- * waits only for a reader who may read it in full.
+ * waits only for a reader who may read it in full. Each listed meeting
+ * also says how many people sending its papers would tell right now, as
+ * sending decides, so a meeting nobody would hear of them for says so.
  */
 
 /** The most meetings Your day lists. */
@@ -185,6 +190,75 @@ export async function sendableAhead(
   });
 }
 
+/** How many papers each meeting has, whoever may open them. */
+async function papersOn(db: Database, meetingIds: readonly string[]) {
+  const rows = await db
+    .select({ meetingId: meetingPapers.meetingId, n: count() })
+    .from(meetingPapers)
+    .where(inArray(meetingPapers.meetingId, [...meetingIds]))
+    .groupBy(meetingPapers.meetingId);
+  return new Map(rows.map((row) => [row.meetingId, row.n]));
+}
+
+/** How many of a meeting's papers each person asked to it may open, by `meeting:person`. */
+async function papersEachMayOpen(
+  db: Database,
+  meetingIds: readonly string[],
+  userIds: readonly string[],
+) {
+  if (userIds.length === 0) return new Map<string, number>();
+  const rows = await db
+    .select({ meetingId: meetingAttendees.meetingId, userId: meetingAttendees.userId, n: count() })
+    .from(meetingAttendees)
+    .innerJoin(meetingPapers, eq(meetingPapers.meetingId, meetingAttendees.meetingId))
+    .innerJoin(
+      documents,
+      and(
+        eq(documents.id, meetingPapers.documentId),
+        eq(documents.workspaceId, meetingPapers.workspaceId),
+      ),
+    )
+    .where(
+      and(
+        inArray(meetingAttendees.meetingId, [...meetingIds]),
+        inArray(meetingAttendees.userId, [...userIds]),
+        // Each row read as the person asked, as sending counts their papers.
+        documentVisibleTo(sql`${meetingAttendees.userId}`),
+      ),
+    )
+    .groupBy(meetingAttendees.meetingId, meetingAttendees.userId);
+  return new Map(rows.map((row) => [`${row.meetingId}:${row.userId}`, row.n]));
+}
+
+/**
+ * How many people sending each meeting's papers would tell right now, as
+ * sending decides: asked, not declined, a person in the workspace today,
+ * not the sender, and able to open at least one of its papers. A meeting
+ * with no paper on it yet leaves that last part out, since every paper is
+ * still to come: it counts who would hear once theirs is on.
+ */
+async function recipientsOf(
+  db: Database,
+  shown: readonly { workspaceId: string; meetingId: string }[],
+  senderId: string,
+) {
+  const ids = shown.map((meeting) => meeting.meetingId);
+  const asked = await Promise.all(
+    shown.map((meeting) => askedPeople(db, meeting.workspaceId, meeting.meetingId)),
+  );
+  const people = [...new Set(asked.flat().map((one) => one.userId))];
+  const [onIt, opens] = await Promise.all([papersOn(db, ids), papersEachMayOpen(db, ids, people)]);
+  return shown.map(({ meetingId }, index) => {
+    const hasPapers = (onIt.get(meetingId) ?? 0) > 0;
+    const readers = (asked[index] ?? []).map((one) => ({
+      ...one,
+      // No paper yet: nobody is left out for the papers they may open.
+      papers: hasPapers ? (opens.get(`${meetingId}:${one.userId}`) ?? 0) : 1,
+    }));
+    return papersToTell(readers, senderId).length;
+  });
+}
+
 /** Your day's papers to send at `now`, for a person (an agent has none: the route answers that). */
 export async function myPapersToSend(
   db: Database,
@@ -198,7 +272,7 @@ export async function myPapersToSend(
     papersCounted(db, ids, user.id),
     itemsWithoutPaper(db, ids),
   ]);
-  return coming
+  const shown = coming
     .map(({ meeting, next }) => ({
       workspaceId: meeting.workspaceId,
       workspaceName: meeting.workspaceName,
@@ -215,4 +289,8 @@ export async function myPapersToSend(
         a.startsAt.getTime() - b.startsAt.getTime() || a.meetingId.localeCompare(b.meetingId),
     )
     .slice(0, MY_PAPERS_TO_SEND_SHOWN);
+  if (shown.length === 0) return [];
+  // Only for the meetings listed: at most a few, each asked who would be told.
+  const recipients = await recipientsOf(db, shown, user.id);
+  return shown.map((row, index) => ({ ...row, recipients: recipients[index] ?? 0 }));
 }

@@ -6,6 +6,14 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Your day says when nobody is asked to hear of the papers** (2027-01-01).
+  A meeting on Your day whose papers would reach nobody now says Nobody
+  would get them yet, and opens the meeting, where people are asked, instead
+  of offering a Send that would be refused.
+- **The sidebar’s More link says More pages** (2027-01-01). The sidebar link
+  to the rest of a workspace’s pages now reads More pages, so it says where
+  it goes when read on its own, as a screen reader or a search engine reads
+  links.
 - **Your day says which sent papers changed** (2027-01-01). Whoever may send
   a meeting’s papers now finds a row on Your day when a paper changed after
   the papers went out, such as 2 papers changed since you sent the papers

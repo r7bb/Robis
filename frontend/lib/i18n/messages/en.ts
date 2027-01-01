@@ -51,7 +51,7 @@ export const en = {
     'Owners and admins change these settings. The other tabs here are open to you.',
   'sidebar.group.plan': 'Plan',
   'sidebar.group.know': 'Know',
-  'nav.more': 'More',
+  'nav.more': 'More pages',
   'more.lead':
     'The rest of this workspace, each on its own page. Plan is for what the team means to do, Know for what has already happened.',
   'more.about.initiatives': 'Goals that span several boards, and how far along each one is.',
@@ -9489,6 +9489,7 @@ export const en = {
   'papersToSend.day.when': '{day}, {workspace}',
   'papersToSend.day.papers.one': '{count} paper',
   'papersToSend.day.papers.other': '{count} papers',
+  'papersToSend.day.nobody': 'Nobody would get them yet',
   'papersToSend.day.noPapers': 'No papers yet',
   'papersToSend.day.ready.one': '{count} paper ready to send',
   'papersToSend.day.ready.other': '{count} papers ready to send',

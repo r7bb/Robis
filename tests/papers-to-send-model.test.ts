@@ -9,14 +9,16 @@ import {
 import {
   papersAnchor,
   papersOpensAt,
+  papersToSendHref,
   papersToSendLine,
+  papersToSendWarns,
 } from '@robis/web/features/meetings/papers/papers-to-send-model.ts';
 import { translate } from '@robis/web/lib/i18n/translate.ts';
 
 /**
  * The organiser's papers nudge on Your day, without a database: which
  * coming meetings it lists and from when, where its link opens, and what
- * its row says in English and Spanish.
+ * its row says in English and Spanish, also while nobody would be told.
  */
 
 const now = new Date('2027-01-05T12:00:00Z');
@@ -93,6 +95,15 @@ describe('where its link opens', () => {
     expect(papersOpensAt('#agenda-m1', 'm1')).toBe(false);
     expect(papersOpensAt('', 'm1')).toBe(false);
   });
+
+  test.each([
+    [2, '/workspaces/w1/meetings#papers-m1'],
+    [1, '/workspaces/w1/meetings#papers-m1'],
+    [0, '/workspaces/w1/meetings#meeting-m1'],
+  ])('with %p to tell, at %s', (recipients, expected) => {
+    const row = { workspaceId: 'w1', meetingId: 'm1', papers: 2, waiting: 0, late: 0 };
+    expect(papersToSendHref({ ...row, recipients })).toBe(expected);
+  });
 });
 
 describe('what the row says', () => {
@@ -119,13 +130,33 @@ describe('what the row says', () => {
     ['es', { papers: 2, waiting: 1, late: 1 }, '2 documentos, 1 con retraso'],
     ['es', { papers: 0, waiting: 1, late: 0 }, 'Aún sin documentos, 1 pendiente'],
   ] as const)('%s %o: %s', (locale, counts, expected) => {
-    expect(papersToSendLine(counts, locale)).toBe(expected);
+    expect(papersToSendLine({ ...counts, recipients: 2 }, locale)).toBe(expected);
+  });
+
+  test.each([
+    ['en', { papers: 2, waiting: 0, late: 0 }, 'Nobody would get them yet'],
+    ['en', { papers: 1, waiting: 2, late: 1 }, 'Nobody would get them yet'],
+    ['en', { papers: 0, waiting: 3, late: 3 }, 'Nobody would get them yet'],
+    ['es', { papers: 2, waiting: 0, late: 0 }, 'Aún no la recibiría nadie'],
+    ['es', { papers: 1, waiting: 2, late: 1 }, 'Aún no la recibiría nadie'],
+  ] as const)('%s %o with nobody to tell: %s', (locale, counts, expected) => {
+    expect(papersToSendLine({ ...counts, recipients: 0 }, locale)).toBe(expected);
+  });
+
+  test.each([
+    [{ papers: 1, waiting: 2, late: 1, recipients: 2 }, true],
+    [{ papers: 1, waiting: 2, late: 0, recipients: 2 }, false],
+    [{ papers: 1, waiting: 2, late: 1, recipients: 0 }, false],
+  ])('%o warns: %p', (counts, expected) => {
+    expect(papersToSendWarns(counts)).toBe(expected);
   });
 
   test('never a dash or a middle dot', () => {
     for (const locale of ['en', 'es'] as const) {
-      const line = papersToSendLine({ papers: 3, waiting: 2, late: 1 }, locale);
-      expect(line).not.toMatch(/[\u2013\u2014\u00b7]/);
+      for (const recipients of [0, 2]) {
+        const line = papersToSendLine({ papers: 3, waiting: 2, late: 1, recipients }, locale);
+        expect(line).not.toMatch(/[\u2013\u2014\u00b7]/);
+      }
     }
   });
 });

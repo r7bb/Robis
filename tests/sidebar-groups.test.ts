@@ -112,6 +112,12 @@ describe('the main pages', () => {
 });
 
 describe('More', () => {
+  test('its link says where it goes, not only More', async () => {
+    const { translate } = await import('@robis/web/lib/i18n/translate.ts');
+    expect(translate('en', 'nav.more')).toBe('More pages');
+    expect(translate('es', 'nav.more')).toBe('Más páginas');
+  });
+
   test('lists Plan, then Know, each in the order the owner chose', () => {
     expect(MORE_SECTIONS.map((section) => [section.id, section.name])).toEqual([
       ['plan', 'sidebar.group.plan'],
