@@ -282,7 +282,23 @@ closed session item shows the mark only to those who read it in full.
 The line Papers due Fri 8 Jan sits under the items. From a week before
 the deadline, each presenter's Your day lists their own items still
 waiting, such as Add your paper for Budget, with the meeting and the day,
-and opens the meeting's agenda; linking the document takes it off. The
+and opens the meeting's agenda at that item's document search; linking
+the document takes it off. A presenter does not wait for the organiser:
+under each item they bring, the agenda card offers Add your paper, or
+Change paper and Take it off once one is linked, with the same search the
+agenda editor uses and the meeting's papers first. Only a published
+document of the workspace they can open is offered and accepted, and one
+linked that they cannot open stays unless they name another. The
+organiser or an admin may do the same on any item, never an agent, and a
+guest only on an open item they present. Nobody may once the meeting is
+called off or has started (for a weekly meeting, its last week). The
+item's document is its own link: the meeting's papers list stays as the
+organiser set it. When someone other than the organiser adds a paper, the
+organiser gets one meeting notice, Ana added a paper for Board meeting:
+Budget, once for the item and by their meeting notice settings; for
+a closed item it names only the meeting. The trail records each link and
+removal with the meeting and the item, never the document, and never a
+closed item's title. The
 day before the deadline, in the meeting's time zone, each presenter whose
 item still waits gets one meeting notice, Your paper for Board meeting is
 due tomorrow: Budget, in the inbox and by email as their meeting notice

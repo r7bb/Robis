@@ -8,7 +8,7 @@ import { useT } from '../../../lib/i18n/locale-context.tsx';
 import { documentHref } from '../../../lib/links.ts';
 import { formatTime } from '../../../lib/time.ts';
 import { ActionsArisingDisclosure } from './actions-arising.tsx';
-import { agendaAnchor, consentGroups, type NumberedItem } from './agenda-model.ts';
+import { agendaAnchor, agendaOpensAt, consentGroups, type NumberedItem } from './agenda-model.ts';
 import { PURPOSE_LABEL, PURPOSE_PILL } from './agenda-purpose.ts';
 import {
   PaceLine,
@@ -21,6 +21,7 @@ import {
 import { ClosedMark, ItemTitle, useItemTitleText } from './closed-session.tsx';
 import { ConsentGroup, ConsentMark } from './consent-agenda.tsx';
 import { EditAgenda } from './edit-agenda.tsx';
+import { OwnPaper } from './own-paper.tsx';
 import { PaperDueMark, PapersDueLine } from './paper-due.tsx';
 import { type AgendaAnswer, type AgendaItem, useMeetingAgenda } from './use-agenda.ts';
 
@@ -39,8 +40,9 @@ const LINK =
  * items come first, grouped, until one is taken out for discussion. A
  * closed session item shows a lock, or "Closed session item" alone to a
  * reader the server gives no title. With a papers deadline, an item still
- * waiting for its paper is marked due, then late. A link to
- * `#agenda-<meeting id>` (Your day's papers to hand in) opens it at once.
+ * waiting for its paper is marked due, then late, and its presenter adds
+ * it there themselves. A link to `#agenda-<meeting id>`, or to one item's
+ * paper (Your day's papers to hand in), opens it at once.
  */
 export function MeetingAgenda({
   workspaceId,
@@ -55,7 +57,7 @@ export function MeetingAgenda({
   const { t } = useT();
   // The card mounts once the meetings have loaded, in the browser only.
   const [open, setOpen] = useState(
-    () => typeof window !== 'undefined' && window.location.hash === `#${agendaAnchor(meetingId)}`,
+    () => typeof window !== 'undefined' && agendaOpensAt(window.location.hash, meetingId),
   );
   if (!open) {
     return (
@@ -233,6 +235,7 @@ function ItemRows({
         <AgendaRow
           key={item.id}
           workspaceId={workspaceId}
+          meetingId={meetingId}
           number={number}
           item={item}
           running={running?.index === number - 1 ? running : null}
@@ -263,18 +266,21 @@ export function RunLine({ total, length }: { total: number; length: number }) {
 
 /**
  * One item: its start, number and title, then what it is for, its minutes,
- * presenter and document. The item running now stands out with its clock;
+ * presenter and document, and for its presenter the way to add their
+ * paper. The item running now stands out with its clock;
  * a finished one is muted, with the minutes it took. `children` goes
  * last: what the consent agenda adds.
  */
 function AgendaRow({
   workspaceId,
+  meetingId,
   number,
   item,
   running,
   children,
 }: {
   workspaceId: string;
+  meetingId: string;
   number: number;
   item: AgendaItem;
   running: RunningProgress | null;
@@ -299,6 +305,9 @@ function AgendaRow({
           </p>
         ) : null}
         <ItemDetails workspaceId={workspaceId} item={item} took={took} />
+        {item.ownPaper ? (
+          <OwnPaper workspaceId={workspaceId} meetingId={meetingId} item={item} />
+        ) : null}
         {item.notes ? (
           <p className="mt-1 whitespace-pre-wrap break-words text-xs text-muted">{item.notes}</p>
         ) : null}

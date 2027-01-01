@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-846 routes.
+847 routes.
 
 ## activity
 
@@ -3456,6 +3456,14 @@ Set a meeting’s agenda, in order, at most 30 items, replacing the one before: 
 - Body: `papersDueOn`, `items` (required)
 - Answers: 200
 - Name: `meetingAgenda.set`
+
+### `PUT /workspaces/{workspaceId}/meetings/{meetingId}/agenda/{itemId}/paper`
+
+Link the document an agenda item rests on, change it, or take it off (`documentId` null): for the item’s presenter, and for whoever sets the agenda (its organiser or an admin); never an agent (403), anyone else (403 not_presenter), or someone who may not read a closed session item in full (403 closed_needs_member, whoever presents it). Not for a meeting called off (409 meeting_canceled) or started, for a weekly meeting its last week (409 meeting_started). The document must be a published one of the workspace you may open (400 agenda_document_not_found, agenda_document_is_draft); one linked that you may not open stays unless you name another (403 agenda_document_hidden). The meeting’s papers list is left as it is. The same document again changes nothing. When it is not the organiser who adds it, the organiser hears once for each document, a closed item named only by its meeting. An item of another meeting, or none, is a 404. Answers with the agenda as it now stands.
+
+- Body: `documentId` (required)
+- Answers: 200
+- Name: `meetingAgenda.setPaper`
 
 ### `POST /workspaces/{workspaceId}/meetings/{meetingId}/agenda/{itemId}/pull`
 

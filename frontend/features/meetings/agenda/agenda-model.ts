@@ -166,3 +166,26 @@ export function consentGroups(items: readonly AgendaItem[]): {
 
 /** The id a meeting's agenda is found by, in a link that opens it: `agenda-<meeting id>`. */
 export const agendaAnchor = (meetingId: string) => `agenda-${meetingId}`;
+
+/**
+ * The id of an item's own paper picker, in a link that opens the agenda
+ * there (Your day's papers to hand in): `agenda-<meeting id>-paper-<item id>`.
+ */
+export const ownPaperAnchor = (meetingId: string, itemId: string) =>
+  `${agendaAnchor(meetingId)}-paper-${itemId}`;
+
+/** Whether the address's `#…` opens this meeting's agenda: at the agenda, or at one item's paper. */
+export function agendaOpensAt(hash: string, meetingId: string): boolean {
+  const agenda = `#${agendaAnchor(meetingId)}`;
+  return hash === agenda || hash.startsWith(`${agenda}-paper-`);
+}
+
+/** Whether the address's `#…` opens this item's own paper picker. */
+export function ownPaperOpensAt(hash: string, meetingId: string, itemId: string): boolean {
+  return hash === `#${ownPaperAnchor(meetingId, itemId)}`;
+}
+
+/** What a presenter's button does: add their paper, or change the one they can see linked. */
+export function ownPaperAction(item: Pick<AgendaItem, 'document'>): 'add' | 'change' {
+  return item.document ? 'change' : 'add';
+}

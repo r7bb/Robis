@@ -61799,6 +61799,9 @@
                                 "type": "null"
                               }
                             ]
+                          },
+                          "ownPaper": {
+                            "type": "boolean"
                           }
                         },
                         "required": [
@@ -61816,7 +61819,8 @@
                           "endedAt",
                           "consent",
                           "pulled",
-                          "paperDue"
+                          "paperDue",
+                          "ownPaper"
                         ],
                         "additionalProperties": false
                       }
@@ -62278,6 +62282,9 @@
                                 "type": "null"
                               }
                             ]
+                          },
+                          "ownPaper": {
+                            "type": "boolean"
                           }
                         },
                         "required": [
@@ -62295,7 +62302,415 @@
                           "endedAt",
                           "consent",
                           "pulled",
-                          "paperDue"
+                          "paperDue",
+                          "ownPaper"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "canEdit": {
+                      "type": "boolean"
+                    },
+                    "totalMinutes": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "meetingMinutes": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "running": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "itemId": {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            },
+                            "startedAt": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "itemId",
+                            "startedAt"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "consent": {
+                      "type": "object",
+                      "properties": {
+                        "items": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "pulled": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "motionId": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "motionState": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "enum": [
+                                "moved",
+                                "seconded",
+                                "debating",
+                                "voting",
+                                "adopted",
+                                "failed",
+                                "withdrawn"
+                              ]
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "mayPull": {
+                          "type": "boolean"
+                        },
+                        "mayMove": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "items",
+                        "pulled",
+                        "motionId",
+                        "motionState",
+                        "mayPull",
+                        "mayMove"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "papersDueOn": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "papersDueLatestOn": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "canEdit",
+                    "totalMinutes",
+                    "meetingMinutes",
+                    "running",
+                    "consent",
+                    "papersDueOn",
+                    "papersDueLatestOn"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/workspaces/{workspaceId}/meetings/{meetingId}/agenda/{itemId}/paper": {
+      "put": {
+        "operationId": "meetingAgenda.setPaper",
+        "summary": "Link the document an agenda item rests on, change it, or take it off (`documentId` null): for the item’s presenter, and for whoever sets the agenda (its organiser or an admin); never an agent (403), anyone else (403 not_presenter), or someone who may not read a closed session item in full (403 closed_needs_member, whoever presents it). Not for a meeting called off (409 meeting_canceled) or started, for a weekly meeting its last week (409 meeting_started). The document must be a published one of the workspace you may open (400 agenda_document_not_found, agenda_document_is_draft); one linked that you may not open stays unless you name another (403 agenda_document_hidden). The meeting’s papers list is left as it is. The same document again changes nothing. When it is not the organiser who adds it, the organiser hears once for each document, a closed item named only by its meeting. An item of another meeting, or none, is a 404. Answers with the agenda as it now stands.",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "meetingId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "itemId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "documentId": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "documentId"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "position": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "title": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "purpose": {
+                            "type": "string",
+                            "enum": [
+                              "decision",
+                              "discussion",
+                              "information"
+                            ]
+                          },
+                          "minutes": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "presenter": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "name"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "document": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                  },
+                                  "title": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "title"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "notes": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "closed": {
+                            "type": "boolean"
+                          },
+                          "startsAt": {
+                            "type": "string"
+                          },
+                          "startedAt": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "endedAt": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "consent": {
+                            "type": "boolean"
+                          },
+                          "pulled": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "by": {
+                                    "anyOf": [
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "id": {
+                                            "type": "string",
+                                            "format": "uuid",
+                                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                          },
+                                          "name": {
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": [
+                                          "id",
+                                          "name"
+                                        ],
+                                        "additionalProperties": false
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "at": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "by",
+                                  "at"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "paperDue": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "dueOn": {
+                                    "type": "string"
+                                  },
+                                  "late": {
+                                    "type": "boolean"
+                                  }
+                                },
+                                "required": [
+                                  "dueOn",
+                                  "late"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "ownPaper": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "position",
+                          "title",
+                          "purpose",
+                          "minutes",
+                          "presenter",
+                          "document",
+                          "notes",
+                          "closed",
+                          "startsAt",
+                          "startedAt",
+                          "endedAt",
+                          "consent",
+                          "pulled",
+                          "paperDue",
+                          "ownPaper"
                         ],
                         "additionalProperties": false
                       }
@@ -62745,6 +63160,9 @@
                                 "type": "null"
                               }
                             ]
+                          },
+                          "ownPaper": {
+                            "type": "boolean"
                           }
                         },
                         "required": [
@@ -62762,7 +63180,8 @@
                           "endedAt",
                           "consent",
                           "pulled",
-                          "paperDue"
+                          "paperDue",
+                          "ownPaper"
                         ],
                         "additionalProperties": false
                       }
@@ -63120,6 +63539,9 @@
                                 "type": "null"
                               }
                             ]
+                          },
+                          "ownPaper": {
+                            "type": "boolean"
                           }
                         },
                         "required": [
@@ -63137,7 +63559,8 @@
                           "endedAt",
                           "consent",
                           "pulled",
-                          "paperDue"
+                          "paperDue",
+                          "ownPaper"
                         ],
                         "additionalProperties": false
                       }
@@ -63505,6 +63928,9 @@
                                 "type": "null"
                               }
                             ]
+                          },
+                          "ownPaper": {
+                            "type": "boolean"
                           }
                         },
                         "required": [
@@ -63522,7 +63948,8 @@
                           "endedAt",
                           "consent",
                           "pulled",
-                          "paperDue"
+                          "paperDue",
+                          "ownPaper"
                         ],
                         "additionalProperties": false
                       }
@@ -104898,7 +105325,8 @@
                                   "survey_reminder",
                                   "delegation_to_you",
                                   "papers_sent",
-                                  "paper_due"
+                                  "paper_due",
+                                  "paper_added"
                                 ]
                               },
                               "threadId": {

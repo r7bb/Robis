@@ -46,6 +46,26 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2027-01-01',
     area: 'Product',
+    title: 'A presenter adds their own paper',
+    brief:
+      'The person who brings an agenda item can now link its paper themselves, change it or take it off, straight from the agenda card or from Your day, and the organiser hears when they do.',
+    summary:
+      'A presenter reminded that their paper is due could not add it: only the organiser could change the agenda. Now, under each item you bring, the agenda card offers Add your paper, or Change paper and Take it off once one is linked, opening the same document search as Edit agenda with the meeting’s papers first. Your day’s Add your paper for Budget opens the agenda straight at that search. Linking a paper takes off the Paper due mark and the Your day row. Only a published document of the workspace you can open is offered and accepted, and the organiser or an admin may do the same on any item. A guest may only on an open item they present, an agent never, and nobody once the meeting is called off or has started. The item’s paper is its own link, so the meeting’s papers list stays as the organiser set it. When someone other than the organiser adds a paper, the organiser gets one meeting notice, Ana added a paper for Board meeting: Budget, by their meeting notice settings; a closed item’s notice names only the meeting. The trail records each change without the document’s name.',
+    checked:
+      'Unit tests check who may set an item’s paper (the presenter, the organiser or an admin, a guest on an open item; not another member, an item nobody presents, an agent, a guest on a closed item whoever presents it, a cancelled meeting or a started one, with a weekly meeting’s first week not counting), what the card offers and to whom, the notice key, the button words and that each label begins with them, where Your day’s link opens, and the words in English and Spanish on the buttons, the inbox, the email and the trail. Database tests check a presenter linking, changing and taking off their paper; the Paper due mark and their Your day row going once linked; the same document again changing nothing; the meeting’s papers list left alone; the organiser and an admin allowed; another member, an agent and a guest on a closed item refused, the guest without learning its title; a document on a private board, another workspace’s and a draft refused, and a hidden one kept; a cancelled or started meeting refused; an item of another meeting, a made up one and another workspace’s meeting not found; the organiser told once when a presenter adds it and not when they add it themselves, a closed item’s notice without its title; the trail without the document or a closed item’s title; the route waiting for the meeting’s lock as an agenda save does, and an agenda save at the same moment keeping every item’s id. The existing agenda, papers deadline, papers and notice tests still pass. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+    feature: {
+      name: 'Add your paper',
+      where: 'Meetings, a meeting’s Agenda, under an item you present; Your day, Papers to hand in',
+      layers: [
+        'Screen: Add your paper, or Change paper and Take it off, under your own items on the agenda card, opening the document search with the meeting’s papers first; Your day’s row opens it directly.',
+        'Rules: the presenter, the organiser or an admin; never an agent; a guest only on an open item; not once the meeting is called off or started; only a published document you can open.',
+        'Server: one item changes under the meeting’s lock, the same one an agenda save takes; the organiser hears once for each item someone else adds a paper to; the trail never names the document.',
+      ],
+    },
+  },
+  {
+    date: '2027-01-01',
+    area: 'Product',
     title: 'A papers deadline for meetings',
     brief:
       'Whoever sets a meeting’s agenda can now set the day its papers are due: each item still waiting for its paper is marked Paper due, then Paper late, its presenter finds it on Your day from a week before, and is reminded the day before.',

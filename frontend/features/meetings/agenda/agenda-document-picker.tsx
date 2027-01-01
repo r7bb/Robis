@@ -73,8 +73,11 @@ export function AgendaDocumentPicker({
   );
 }
 
-/** Find a published document by its title: the meeting's papers first, then the rest. */
-function DocumentSearch({
+/**
+ * Find a published document by its title: the meeting's papers first, then
+ * the rest. The agenda editor's picker, and a presenter's own paper.
+ */
+export function DocumentSearch({
   workspaceId,
   papers,
   onPick,

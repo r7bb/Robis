@@ -976,6 +976,13 @@ const PHRASES: Record<string, Phrase> = {
     ),
   'meeting.agenda_step': (p, l) => named(l, AGENDA_STEP_KEYS[agendaStepOf(p)], text(p, 'title')),
   'meeting.agenda_pulled': naming('audit.meeting.agendaPulled', 'title'),
+  // A paper linked to an agenda item (`linked`) or taken off; never which, nor the item.
+  'meeting.agenda_paper_set': (p, l) =>
+    named(
+      l,
+      p.linked === false ? 'audit.meeting.agendaPaperRemoved' : 'audit.meeting.agendaPaperSet',
+      text(p, 'title'),
+    ),
   'time_poll.created': naming('audit.timePoll.created', 'title'),
   'time_poll.scheduled': naming('audit.timePoll.scheduled', 'title'),
   'time_poll.closed': naming('audit.timePoll.closed', 'title'),

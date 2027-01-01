@@ -39,6 +39,7 @@ type Item = {
   startsAt: string;
   consent: boolean;
   closed: boolean;
+  ownPaper: boolean;
 };
 type Agenda = { items: Item[]; running: { itemId: string } | null };
 type Who = Actor | { authorization: string };
@@ -122,6 +123,8 @@ describe('marking an item closed', () => {
         notes: null,
         presenter: null,
         document: null,
+        // Ana presents it, so she may add its paper; they may not.
+        ownPaper: false,
       });
       expect(items.map((item) => item.title)).toEqual(['Welcome', null, 'Budget']);
     }

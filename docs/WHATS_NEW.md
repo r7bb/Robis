@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A presenter adds their own paper** (2027-01-01). The person who brings
+  an agenda item can now link its paper themselves, change it or take it
+  off, straight from the agenda card or from Your day, and the organiser
+  hears when they do.
 - **A papers deadline for meetings** (2027-01-01). Whoever sets a meeting’s
   agenda can now set the day its papers are due: each item still waiting for
   its paper is marked Paper due, then Paper late, its presenter finds it on

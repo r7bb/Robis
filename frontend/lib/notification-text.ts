@@ -95,7 +95,11 @@ type Item = {
     delegationId?: string;
     /** A meeting's papers sent (`papers_sent`): how many of them the reader may open. */
     papers?: number;
-    /** The agenda item whose paper is due tomorrow (`paper_due`): `body` is its title. */
+    /**
+     * The agenda item whose paper is due tomorrow (`paper_due`), or whose
+     * paper its presenter added (`paper_added`): `body` is its title, none
+     * for a closed session item.
+     */
     itemId?: string;
   };
 };
@@ -108,6 +112,7 @@ const MEETING_DID: Record<string, MessageKey> = {
   scheduled: 'note.meeting.scheduled',
   resolution_open: 'note.meeting.resolutionOpen',
   papers_sent: 'note.meeting.papersSent',
+  paper_added: 'note.meeting.paperAdded',
 };
 
 /** A written resolution closing soon, or how one ended: Robis says so itself, nobody to name. */
@@ -122,6 +127,18 @@ const RESOLUTION_BY_ROBIS: Record<string, MessageKey> = {
 function confirmNote(payload: Item['payload'], actor: string, say: Say) {
   const did = payload.change === 'confirm_reminder' ? 'note.confirmReminder' : 'note.confirmAsked';
   return { actor, did: say(did), subject: payload.title ?? say('note.aDocument'), body: undefined };
+}
+
+/**
+ * What a meeting's note says under it: for papers sent, how many the
+ * reader may open, as they were when sent; for a paper added, the item
+ * (none for a closed session item).
+ */
+function meetingBody(payload: Item['payload'], say: Say): string | undefined {
+  if (payload.change === 'papers_sent' && typeof payload.papers === 'number') {
+    return say('note.meeting.papersToRead', { count: payload.papers });
+  }
+  return payload.change === 'paper_added' ? payload.body : undefined;
 }
 
 /**
@@ -145,11 +162,7 @@ function meetingNote(payload: Item['payload'], actor: string, say: Say) {
     actor,
     did: say(MEETING_DID[payload.change ?? 'changed'] ?? 'note.meeting.changed'),
     subject: payload.title ?? say('note.aMeeting'),
-    // Papers sent: how many the reader may open, as they were when sent.
-    body:
-      payload.change === 'papers_sent' && typeof payload.papers === 'number'
-        ? say('note.meeting.papersToRead', { count: payload.papers })
-        : undefined,
+    body: meetingBody(payload, say),
   };
 }
 

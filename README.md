@@ -164,6 +164,9 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **A presenter adds their own paper.** The person who brings an agenda item
+  can now link its paper themselves, change it or take it off, straight from
+  the agenda card or from Your day, and the organiser hears when they do.
 - **A papers deadline for meetings.** Whoever sets a meeting’s agenda can
   now set the day its papers are due: each item still waiting for its paper
   is marked Paper due, then Paper late, its presenter finds it on Your day
@@ -171,10 +174,6 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 - **A printed meeting pack names who it is for.** Every printed sheet of a
   meeting’s pack now names who it was printed for and the day, in its bottom
   margin, so a copy left behind says whose it was.
-- **Share a note on a meeting paper.** A note of yours on a meeting paper
-  can now be shared with the others reading the same paper: tick Share with
-  the others reading this paper and Save, and it shows under Shared notes
-  for everyone who may open that paper.
 
 <!-- latest:end -->
 

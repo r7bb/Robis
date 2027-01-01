@@ -15,6 +15,7 @@ import {
   type AgendaPurpose,
   agendaTimes,
   closedAgendaRefusal,
+  offersOwnPaper,
   paperDueOf,
   shownAgendaItem,
 } from '@robis/shared';
@@ -37,7 +38,8 @@ import { papersDueMeeting, papersDueSummary } from './papers-due.ts';
  * organization mode an item may instead be discussed in closed session:
  * only members and up read its title, notes, presenter and document.
  * With a papers deadline (`papers-due.ts`), an item still waiting for its
- * paper is marked due, then late.
+ * paper is marked due, then late. Its presenter may link that paper
+ * themselves (`agenda-paper.ts`).
  */
 
 /** One item as a save asks for it. */
@@ -149,13 +151,14 @@ function itemOf(row: ItemRow, startsAt: string) {
 /**
  * A meeting's agenda as the viewer reads it at `now`: a closed session
  * item in full only for one who `readsClosed` (members and up, never an
- * agent), and its paper's deadline only then too.
+ * agent), and its paper's deadline only then too; each item the viewer
+ * presents says whether they may add its paper themselves.
  */
 export async function agendaOf(
   db: Executor,
   workspaceId: string,
   meetingId: string,
-  viewer: { id: string; canEdit: boolean; readsClosed: boolean } & ConsentViewer,
+  viewer: { id: string; agent: boolean; canEdit: boolean; readsClosed: boolean } & ConsentViewer,
   now: Date = new Date(),
 ) {
   const [clock, rows, motion, due] = await Promise.all([
@@ -172,6 +175,7 @@ export async function agendaOf(
         {
           ...itemOf(row, timing.starts[index] ?? clock.startsAt.toISOString()),
           paperDue: paperDueOf(due, row, viewer.readsClosed, now),
+          ownPaper: offersOwnPaper(viewer, row, due, now),
         },
         viewer.readsClosed,
       ),

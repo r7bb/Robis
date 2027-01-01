@@ -56,6 +56,26 @@ export function useSetAgenda(workspaceId: string, meetingId: string) {
   });
 }
 
+/**
+ * Link, change or take off (null) an item's paper as its presenter: the
+ * answer is the agenda as it now stands, put straight in the cache, and
+ * Your day asks again, as the item may no longer wait for its paper.
+ */
+export function useSetOwnPaper(workspaceId: string, meetingId: string, itemId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (documentId: string | null) =>
+      call(contracts['meetingAgenda.setPaper'], {
+        params: { workspaceId, meetingId, itemId },
+        body: { documentId },
+      }),
+    onSuccess: async (answer) => {
+      queryClient.setQueryData(agendaKey(workspaceId, meetingId), answer);
+      await queryClient.invalidateQueries({ queryKey: MY_PAPERS_DUE_KEY });
+    },
+  });
+}
+
 /** Run the agenda one step (start, next, finish, reset): the answer goes straight in the cache. */
 export function useAgendaStep(workspaceId: string, meetingId: string) {
   const queryClient = useQueryClient();

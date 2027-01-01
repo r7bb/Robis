@@ -11,6 +11,7 @@ import { ApiError } from '../errors.ts';
 import { actionsArising } from '../meetings/actions-arising.ts';
 import { agendaOf, setAgenda } from '../meetings/agenda.ts';
 import { consentViewer, moveConsentAgenda, pullItem } from '../meetings/agenda-consent.ts';
+import { setItemPaper } from '../meetings/agenda-paper.ts';
 import { previousAgenda } from '../meetings/agenda-previous.ts';
 import { lockRunMeeting, stepAgenda } from '../meetings/agenda-run.ts';
 import { paperMeeting } from '../meetings/papers.ts';
@@ -48,7 +49,9 @@ const MY_PAPERS_DUE_READS_PER_MINUTE = 30;
  * an agent gets it with no title, notes, presenter or document. Whoever
  * sets the agenda sets the meeting's papers deadline with it; Your day
  * lists, across every workspace, the items you present still waiting for
- * their paper. A stranger finds no workspace (404).
+ * their paper; an item's presenter (or whoever sets the agenda) links,
+ * changes or takes off that paper on its own, under the same lock as a
+ * save. A stranger finds no workspace (404).
  */
 export async function meetingAgendaRoutes(app: FastifyInstance, opts: { db: Database }) {
   const { db } = opts;
@@ -72,6 +75,7 @@ export async function meetingAgendaRoutes(app: FastifyInstance, opts: { db: Data
     const readsClosed = readsClosedSession({ role, agent });
     return agendaOf(db, workspaceId, meetingId, {
       id: user.id,
+      agent,
       canEdit: mayEdit,
       readsClosed,
       ...may,
@@ -167,6 +171,34 @@ export async function meetingAgendaRoutes(app: FastifyInstance, opts: { db: Data
       });
       await tell(request, meeting.id);
       return answer(request, meeting.id, true);
+    },
+  );
+
+  serve(
+    app,
+    contracts['meetingAgenda.setPaper'],
+    { preHandler: [...reading, limited] },
+    async (request, { params: { meetingId, itemId }, body: { documentId } }) => {
+      const { workspaceId, role } = currentMembership(request);
+      const user = currentUser(request);
+      const agent = user.kind === 'agent';
+      const { id, changed } = await db.transaction(async (tx) => {
+        // The same lock an agenda save takes, so the two queue.
+        const locked = await paperMeeting(tx, workspaceId, meetingId, { lock: true });
+        const asker = {
+          agent,
+          manages: !agent && canManageMeeting(locked, user.id, role),
+          readsClosed: readsClosedSession({ role, agent }),
+        };
+        const done = await setItemPaper(
+          tx,
+          { ...auditActor(request), id: user.id },
+          { workspaceId, meeting: locked, itemId, documentId, asker, now: new Date() },
+        );
+        return { id: locked.id, changed: done };
+      });
+      if (changed) await tell(request, id);
+      return answer(request, id);
     },
   );
 

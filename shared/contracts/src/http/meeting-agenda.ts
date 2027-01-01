@@ -22,7 +22,8 @@ import { contract } from './contract.ts';
  * gets it with no title, notes, presenter or document. A meeting may have
  * a papers deadline, set with the agenda: each item waiting for its paper
  * (a presenter, no document) is marked due, then late, and its presenter
- * is reminded the day before and finds it on Your day. Ids in paths stay
+ * is reminded the day before and finds it on Your day, and may link it
+ * themselves. Ids in paths stay
  * plain strings: one that is not here is a 404.
  */
 
@@ -68,6 +69,12 @@ const agendaItem = z.object({
    * meeting's time zone; else null, as for a closed item you may not read.
    */
   paperDue: z.object({ dueOn: z.string(), late: z.boolean() }).nullable(),
+  /**
+   * Whether you present it and may add, change or take off its paper
+   * yourself: never for an agent, a closed item you may not read, or a
+   * meeting called off or started.
+   */
+  ownPaper: z.boolean(),
 });
 
 /** The consent agenda as it stands, and what the reader may do with it. */
@@ -186,6 +193,18 @@ export const meetingAgendaContracts = {
           const ids = items.flatMap((item) => (item.id ? [item.id] : []));
           return new Set(ids).size === ids.length;
         }, 'Name each item once'),
+    }),
+    response: agendaAnswer,
+  }),
+  'meetingAgenda.setPaper': contract({
+    method: 'PUT',
+    path: '/workspaces/:workspaceId/meetings/:meetingId/agenda/:itemId/paper',
+    summary:
+      'Link the document an agenda item rests on, change it, or take it off (`documentId` null): for the item’s presenter, and for whoever sets the agenda (its organiser or an admin); never an agent (403), anyone else (403 not_presenter), or someone who may not read a closed session item in full (403 closed_needs_member, whoever presents it). Not for a meeting called off (409 meeting_canceled) or started, for a weekly meeting its last week (409 meeting_started). The document must be a published one of the workspace you may open (400 agenda_document_not_found, agenda_document_is_draft); one linked that you may not open stays unless you name another (403 agenda_document_hidden). The meeting’s papers list is left as it is. The same document again changes nothing. When it is not the organiser who adds it, the organiser hears once for each document, a closed item named only by its meeting. An item of another meeting, or none, is a 404. Answers with the agenda as it now stands.',
+    params: meetingParams.extend({ itemId: z.string() }),
+    body: z.object({
+      /** The document to link; null takes it off. */
+      documentId: uuid.nullable(),
     }),
     response: agendaAnswer,
   }),
