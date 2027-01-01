@@ -45,6 +45,17 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2027-01-01',
+    area: 'Product',
+    title: 'Trying Robis reads in Spanish',
+    brief:
+      'With Spanish chosen, the page for trying Robis without an account is now in Spanish too, from what a sandbox holds to the age and terms question and the start button.',
+    summary:
+      'The Spanish sign-in page offers Prueba Robis primero, but the page it led to was still all in English. Its 19 pieces of text, including what a sandbox holds, when it is removed, the note for someone already signed in and what a visitor brought from the landing’s demos, now come from the message files with Spanish of their own. The age and terms question uses the same words as signing up, so its two links sit where Spanish grammar puts them. The English reads as before. The Spanish is a draft for a native speaker to read, and the terms wording stays a draft for lawyer review.',
+    checked:
+      'A new test checks that each of the page’s 19 texts has Spanish of its own, that none of its English is left written into the form, that the age and terms question reads in Spanish with both links, and that a carried plan or issue is told in Spanish while keeping what the visitor wrote. The signed-in note’s test now reads the message files. Not yet seen on robis.me.',
+  },
+  {
+    date: '2027-01-01',
     area: 'Security',
     title: 'Erasing a deleted account no longer fails at random',
     brief:
@@ -52,7 +63,7 @@ export const CHANGELOG: readonly Entry[] = [
     summary:
       'The guard that keeps the audit trail append-only asked whether a deleted row’s workspace was gone in the same expression it used for every change. After a few runs, Postgres may keep one general plan for that expression, and running that plan checked that the caller could read workspaces even when only clearing personal fields. The role that clears them may not read workspaces, so a test of account deletion failed now and then, and a real erasure could have too. The guard now asks about the workspace only for a delete, and the account trail’s guard was changed the same way. What each guard allows is unchanged.',
     checked:
-      'Seen first in CI, then reproduced in a throwaway Postgres 17: the old guard refused the eraser’s update with a forced general plan, and the new one let it through. Two new tests force that plan: one lets the eraser clear the personal fields, and one shows any other change to an event is still refused. Not yet seen on robis.me.',
+      'Seen first in CI, then reproduced in a throwaway Postgres 17: the old guard refused the eraser’s update with a forced general plan, and the new one let it through. Two new tests force that plan: one lets the eraser clear the personal fields, and one shows any other change to an event is still refused. The changed guards went onto robis.me with the deploy, and its migration step finished without error.',
   },
   {
     date: '2027-01-01',
@@ -74,7 +85,7 @@ export const CHANGELOG: readonly Entry[] = [
     summary:
       'A check’s reason already read in Spanish, but the field it was about kept the name the server wrote, so a Spanish reader saw Due on or Time zone in front of Spanish words. The 27 fields that forms use most, such as title, due date, time zone, email and password, now have Spanish names, and a field inside a list says where it sits the same way, such as Título (en tareas 1). A field without a Spanish name yet keeps its English one, as before. The Spanish is a draft for a native speaker to read.',
     checked:
-      'A test runs the server’s own check for each of the 27 fields and holds its Spanish name to the English name the server really writes, and to a key a check really uses. The check-words tests now expect the Spanish names, in lists too, and an unknown field kept in English. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+      'A test runs the server’s own check for each of the 27 fields and holds its Spanish name to the English name the server really writes, and to a key a check really uses. The check-words tests now expect the Spanish names, in lists too, and an unknown field kept in English. Lint, typecheck, knip and the docs link check pass. Seen on robis.me after the change, on the sign-in page with Spanish chosen: an email the server refuses now says Correo: debe ser una dirección de correo., where it said Email: before.',
   },
   {
     date: '2027-01-01',

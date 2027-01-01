@@ -7,7 +7,9 @@ import { useRouter } from 'next/navigation';
 import { type FormEvent, useEffect, useState } from 'react';
 import { AuthButton, AuthError, AuthLink } from '../../components/auth-shell.tsx';
 import { FrontDoor } from '../../components/front-door/front-door.tsx';
+import { agreeWords } from '../../lib/agree-words.ts';
 import { ApiError, call } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { getSyncEngine } from '../../lib/sync.ts';
 import { type Carried, carriedDestination, carriedNote, readCarried } from './carried.ts';
 import { noteSandbox } from './sandbox-cookie.ts';
@@ -22,6 +24,7 @@ const LINK = 'whitespace-nowrap text-content underline underline-offset-2';
  * wording is a draft pending legal review, like the pages it links to.
  */
 export function TryForm() {
+  const { t, locale } = useT();
   const router = useRouter();
   const queryClient = useQueryClient();
   const offered = useQuery({
@@ -41,6 +44,8 @@ export function TryForm() {
   // What a landing demo sent along, read after the first paint since only the browser has the #.
   const [carried, setCarried] = useState<Carried | null>(null);
   useEffect(() => setCarried(readCarried(window.location.hash)), []);
+
+  const agree = agreeWords(MINIMUM_AGE, locale);
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
@@ -62,23 +67,17 @@ export function TryForm() {
       noteSandbox(true);
       router.replace(carriedDestination(made.workspaceId, made.projectId, carried));
     } catch (cause) {
-      setError(
-        cause instanceof ApiError
-          ? cause.message
-          : 'Could not reach Robis. Check your connection and try again.',
-      );
+      setError(cause instanceof ApiError ? cause.message : t('login.unreachable'));
       setStarting(false);
     }
   }
 
   if (offered.data && !offered.data.sandbox) {
     return (
-      <FrontDoor door="try" subtitle="Try Robis without an account.">
-        <p className="mt-6 text-sm text-muted">
-          Trying Robis without an account is not offered on this server.
-        </p>
+      <FrontDoor door="try" subtitle={t('try.subtitle')}>
+        <p className="mt-6 text-sm text-muted">{t('try.notOffered')}</p>
         <p className="mt-4 text-sm">
-          <AuthLink href="/login">Sign in or create an account</AuthLink>
+          <AuthLink href="/login">{t('try.signInOrCreate')}</AuthLink>
         </p>
       </FrontDoor>
     );
@@ -87,26 +86,25 @@ export function TryForm() {
   return (
     <FrontDoor
       door="try"
-      subtitle="Try Robis without an account."
+      subtitle={t('try.subtitle')}
       footer={
         <>
-          Have an account? <AuthLink href="/login">Sign in</AuthLink>
+          {t('try.haveAccount')} <AuthLink href="/login">{t('try.signIn')}</AuthLink>
         </>
       }
     >
       <ul className="mt-6 space-y-2 text-sm text-muted">
-        {SANDBOX_HOLDS.map((line) => (
-          <li key={line} className="flex gap-2">
+        {SANDBOX_HOLDS.map((key) => (
+          <li key={key} className="flex gap-2">
             <span aria-hidden="true" className="mt-2 h-1 w-1 shrink-0 rounded-full bg-accent" />
-            <span>{line}</span>
+            <span>{t(key)}</span>
           </li>
         ))}
       </ul>
       {carried ? <CarriedNote carried={carried} /> : null}
       {session.data?.signedIn ? <SignedInNote /> : null}
       <p className="mt-4 text-sm text-muted">
-        After {SANDBOX_HOURS} hours the sandbox and everything in it is removed. You can end it
-        sooner, and some things, such as inviting people, need a real account.
+        {t('try.removed', { hours: String(SANDBOX_HOURS) })}
       </p>
       <form onSubmit={onSubmit} className="mt-6 space-y-4">
         <label className="flex items-start gap-2 text-sm text-muted">
@@ -116,7 +114,7 @@ export function TryForm() {
             onChange={(event) => setConfirmed(event.target.checked)}
             // Not the native `required`: an unticked required box counts as
             // invalid from the first paint, so it was read as an error before
-            // anyone touched it. Start trying stays disabled until it is
+            // anyone touched it. The start button stays disabled until it is
             // ticked, so the form is never sent without it.
             aria-required="true"
             className="mt-0.5 h-4 w-4 accent-[rgb(var(--accent))]"
@@ -124,20 +122,20 @@ export function TryForm() {
           {/* The spaces sit inside the words, not in whitespace-only text
               between the links, which some name readers drop ("thetermsand"). */}
           <span>
-            {`I am at least ${MINIMUM_AGE}, and I agree to the `}
+            {agree.before}
             <Link href="/terms" className={LINK}>
-              terms
+              {agree.terms}
             </Link>
-            {' and the '}
+            {agree.between}
             <Link href="/privacy" className={LINK}>
-              privacy notice
+              {agree.privacy}
             </Link>
-            .
+            {agree.after}
           </span>
         </label>
         {error && <AuthError message={error} />}
         <AuthButton disabled={!confirmed || starting}>
-          {starting ? 'Setting it up…' : 'Start trying'}
+          {starting ? t('try.starting') : t('try.start')}
         </AuthButton>
       </form>
     </FrontDoor>
@@ -146,7 +144,8 @@ export function TryForm() {
 
 /** What the visitor brought from the landing, and where the sandbox will open with it. */
 function CarriedNote({ carried }: { carried: Carried }) {
-  const note = carriedNote(carried);
+  const { locale } = useT();
+  const note = carriedNote(carried, locale);
   return (
     <div className="mt-4 rounded-xl border border-line bg-raised px-4 py-3 text-sm">
       <p className="font-medium text-content">{note.heading}</p>
@@ -161,16 +160,14 @@ function CarriedNote({ carried }: { carried: Carried }) {
  * one signs this browser out of theirs. Said before they start, with the way
  * back to their own workspaces instead.
  */
-const SIGNED_IN_NOTE =
-  'You are signed in. Trying starts a separate sandbox and signs you out of your account on this browser; sign in again afterwards to get back.';
-
 function SignedInNote() {
+  const { t } = useT();
   return (
     <p
       data-try-signed-in=""
       className="mt-4 rounded-lg border border-line bg-raised p-3 text-sm text-muted"
     >
-      {SIGNED_IN_NOTE} <AuthLink href="/workspaces">Open your workspaces</AuthLink>
+      {t('try.signedIn')} <AuthLink href="/workspaces">{t('try.openWorkspaces')}</AuthLink>
     </p>
   );
 }

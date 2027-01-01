@@ -1,0 +1,66 @@
+import { describe, expect, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { MINIMUM_AGE } from '@robis/shared';
+import { carriedNote } from '@robis/web/features/sandbox/carried.ts';
+import { SANDBOX_HOLDS } from '@robis/web/features/sandbox/sandbox-model.ts';
+import { agreeWords } from '@robis/web/lib/agree-words.ts';
+import { en } from '@robis/web/lib/i18n/messages/en.ts';
+import { es } from '@robis/web/lib/i18n/messages/es.ts';
+
+/**
+ * The try page, where the Spanish sign-in page's "Prueba Robis primero"
+ * leads, speaks the visitor's language: every word it shows comes from the
+ * message files, and each has Spanish of its own.
+ */
+
+const TRY_KEYS = Object.keys(en).filter((key) => key.startsWith('try.')) as (keyof typeof en)[];
+const FORM = readFileSync(
+  join(import.meta.dir, '..', 'frontend/features/sandbox/try-form.tsx'),
+  'utf8',
+);
+
+describe('the try page’s words', () => {
+  test('there are some, and the holds are among them', () => {
+    expect(TRY_KEYS.length).toBeGreaterThan(15);
+    for (const key of SANDBOX_HOLDS) expect(TRY_KEYS).toContain(key);
+  });
+
+  test.each(TRY_KEYS)('%s has Spanish of its own', (key) => {
+    expect(es[key]).toBeTruthy();
+    expect(es[key]).not.toBe(en[key]);
+  });
+
+  test('none of its English is written into the form itself', () => {
+    const shown = TRY_KEYS.map((key) => en[key]).filter((words) => !words.includes('{'));
+    expect(shown.filter((words) => FORM.includes(words))).toEqual([]);
+    expect(FORM).not.toContain('I am at least');
+  });
+
+  test('the age and terms question reads in Spanish, with its two links', () => {
+    const agree = agreeWords(MINIMUM_AGE, 'es');
+    expect(agree.terms).toBe(es['legal.terms']);
+    expect(agree.privacy).toBe(es['legal.privacy']);
+    expect(`${agree.before}${agree.terms}${agree.between}${agree.privacy}${agree.after}`).toContain(
+      String(MINIMUM_AGE),
+    );
+  });
+});
+
+describe('what a visitor brought from the landing', () => {
+  test.each([
+    [{ kind: 'plan', text: 'a shop' }, 'try.carried.planHeading', 'try.carried.planNext'],
+    [{ kind: 'issue', title: 'Login page' }, 'try.carried.issueHeading', 'try.carried.issueNext'],
+  ] as const)('is told in Spanish, keeping what they wrote: %p', (carried, heading, next) => {
+    const note = carriedNote(carried, 'es');
+    expect(note.heading).toBe(es[heading]);
+    expect(note.next).toBe(es[next]);
+    expect(note.body).toBe(carried.kind === 'plan' ? carried.text : carried.title);
+  });
+
+  test('is told in English by default, as before', () => {
+    expect(carriedNote({ kind: 'issue', title: 'Login page' }).heading).toBe(
+      'Your issue comes with you',
+    );
+  });
+});

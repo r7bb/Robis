@@ -690,6 +690,32 @@ export const es: Record<MessageKey, string> = {
   'sandbox.createAccount': 'Crear una cuenta',
   'sandbox.endNow': 'Terminar ahora',
   'sandbox.couldNotEnd': 'No se pudo terminar ahora mismo',
+  'try.subtitle': 'Prueba Robis sin una cuenta.',
+  'try.notOffered': 'Este servidor no ofrece probar Robis sin una cuenta.',
+  'try.signInOrCreate': 'Inicia sesión o crea una cuenta',
+  'try.haveAccount': '¿Tienes una cuenta?',
+  'try.signIn': 'Inicia sesión',
+  'try.holdDemo':
+    'Un espacio de trabajo de demostración ya en uso: un tablero, un ciclo, una versión, un documento, un canal y una reunión',
+  'try.holdYours':
+    'Todo lo que cambies es tuyo para probar: mover tarjetas, escribir, chatear, planificar',
+  'try.holdPrivate': 'Nada llega a nadie más, y no se pide ningún correo ni contraseña',
+  'try.removed':
+    'Pasadas {hours} horas, el espacio de prueba y todo lo que contiene se borra. Puedes terminarlo antes, y algunas cosas, como invitar a personas, necesitan una cuenta real.',
+  'try.start': 'Empezar a probar',
+  'try.starting': 'Preparándolo…',
+  'try.signedIn':
+    'Has iniciado sesión. Probar abre un espacio de prueba aparte y cierra la sesión de tu cuenta en este navegador; vuelve a iniciar sesión después para regresar.',
+  'try.openWorkspaces': 'Abrir tus espacios de trabajo',
+  'try.carried.planHeading': 'Tu plan viene contigo',
+  'try.carried.planNext':
+    'El planificador se abre con él, listo para asignar y poner en el tablero.',
+  'try.carried.ruleHeading': 'Tu regla viene contigo',
+  'try.carried.ruleNext':
+    'La página de reglas se abre con ella ya puesta, para probarla con las dos últimas semanas del tablero de demostración.',
+  'try.carried.issueHeading': 'Tu tarea viene contigo',
+  'try.carried.issueNext':
+    'El tablero se abre con ella en el campo de nueva tarea, donde el buscador de duplicados la compara con las tareas del propio tablero de demostración.',
   'home.waitOnYou.one': 'tarea te espera, y',
   'home.waitOnYou.other': 'tareas te esperan, y',
   'home.openAcross': 'abiertas en tus espacios de trabajo.',

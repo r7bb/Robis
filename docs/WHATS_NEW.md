@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Trying Robis reads in Spanish** (2027-01-01). With Spanish chosen, the
+  page for trying Robis without an account is now in Spanish too, from what
+  a sandbox holds to the age and terms question and the start button.
 - **Erasing a deleted account no longer fails at random** (2027-01-01).
   Clearing a deleted account’s details from the audit trail could sometimes
   fail with a permission error. The check that keeps the trail unchanged now

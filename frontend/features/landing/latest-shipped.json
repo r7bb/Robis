@@ -1,6 +1,13 @@
 [
   {
     "date": "2027-01-01",
+    "area": "Product",
+    "title": "Trying Robis reads in Spanish",
+    "brief": "With Spanish chosen, the page for trying Robis without an account is now in Spanish too, from what a sandbox holds to the age and terms question and the start button.",
+    "slug": "trying-robis-reads-in-spanish"
+  },
+  {
+    "date": "2027-01-01",
     "area": "Security",
     "title": "Erasing a deleted account no longer fails at random",
     "brief": "Clearing a deleted account’s details from the audit trail could sometimes fail with a permission error. The check that keeps the trail unchanged now only looks where it needs to, so the clearing goes through.",
@@ -12,12 +19,5 @@
     "title": "Thirty more fields named in Spanish",
     "brief": "With Spanish chosen, 30 more fields a form can send back, such as Agenda, Summary, Website and Duration minutes, are now named in Spanish in the reason, which makes 57.",
     "slug": "thirty-more-fields-named-in-spanish"
-  },
-  {
-    "date": "2027-01-01",
-    "area": "Product",
-    "title": "A field refused is named in Spanish",
-    "brief": "With Spanish chosen, a form sent back now names the field in Spanish too, such as Fecha de vencimiento: es obligatorio, where it used to keep the English name Due on.",
-    "slug": "a-field-refused-is-named-in-spanish"
   }
 ]

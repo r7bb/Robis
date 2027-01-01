@@ -1,3 +1,5 @@
+import type { Locale } from '../../lib/i18n/locales.ts';
+import { translate } from '../../lib/i18n/translate.ts';
 import { boardHref } from '../../lib/links.ts';
 import type { Draft } from '../automations/rule-draft.ts';
 import { carriedTitle } from './carried-issue.ts';
@@ -43,25 +45,28 @@ export function carriedDestination(
 }
 
 /** What the try page says about what was carried: a heading, the thing itself, and what happens. */
-export function carriedNote(carried: Carried): { heading: string; body: string; next: string } {
+export function carriedNote(
+  carried: Carried,
+  locale: Locale = 'en',
+): { heading: string; body: string; next: string } {
   switch (carried.kind) {
     case 'plan':
       return {
-        heading: 'Your plan comes with you',
+        heading: translate(locale, 'try.carried.planHeading'),
         body: carried.text,
-        next: 'The planner opens with it, ready to assign and put on the board.',
+        next: translate(locale, 'try.carried.planNext'),
       };
     case 'rule':
       return {
-        heading: 'Your rule comes with you',
+        heading: translate(locale, 'try.carried.ruleHeading'),
         body: carriedRuleSentence(carried.rule),
-        next: 'The rules page opens with it filled in, to try on the demo board’s last two weeks.',
+        next: translate(locale, 'try.carried.ruleNext'),
       };
     case 'issue':
       return {
-        heading: 'Your issue comes with you',
+        heading: translate(locale, 'try.carried.issueHeading'),
         body: carried.title,
-        next: 'The board opens with it in the new issue field, where the duplicate finder checks it against the demo board’s own issues.',
+        next: translate(locale, 'try.carried.issueNext'),
       };
   }
 }

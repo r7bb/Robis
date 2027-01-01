@@ -686,6 +686,30 @@ export const en = {
   'sandbox.createAccount': 'Create an account',
   'sandbox.endNow': 'End it now',
   'sandbox.couldNotEnd': 'Could not end it just now',
+  'try.subtitle': 'Try Robis without an account.',
+  'try.notOffered': 'Trying Robis without an account is not offered on this server.',
+  'try.signInOrCreate': 'Sign in or create an account',
+  'try.haveAccount': 'Have an account?',
+  'try.signIn': 'Sign in',
+  'try.holdDemo':
+    'A demo workspace already in use: a board, a cycle, a release, a document, a channel and a meeting',
+  'try.holdYours': 'Everything you change is yours to try: move cards, write, chat, plan',
+  'try.holdPrivate': 'Nothing reaches anyone else, and no address or password is asked for',
+  'try.removed':
+    'After {hours} hours the sandbox and everything in it is removed. You can end it sooner, and some things, such as inviting people, need a real account.',
+  'try.start': 'Start trying',
+  'try.starting': 'Setting it up…',
+  'try.signedIn':
+    'You are signed in. Trying starts a separate sandbox and signs you out of your account on this browser; sign in again afterwards to get back.',
+  'try.openWorkspaces': 'Open your workspaces',
+  'try.carried.planHeading': 'Your plan comes with you',
+  'try.carried.planNext': 'The planner opens with it, ready to assign and put on the board.',
+  'try.carried.ruleHeading': 'Your rule comes with you',
+  'try.carried.ruleNext':
+    'The rules page opens with it filled in, to try on the demo board’s last two weeks.',
+  'try.carried.issueHeading': 'Your issue comes with you',
+  'try.carried.issueNext':
+    'The board opens with it in the new issue field, where the duplicate finder checks it against the demo board’s own issues.',
   'home.waitOnYou.one': 'issue waits on you, and',
   'home.waitOnYou.other': 'issues wait on you, and',
   'home.openAcross': 'open across your workspaces.',

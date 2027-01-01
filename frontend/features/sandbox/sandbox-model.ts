@@ -23,8 +23,4 @@ export function endsAt(until: Date, now: Date): string {
 }
 
 /** What a sandbox comes with, in order, for the page that starts one. */
-export const SANDBOX_HOLDS = [
-  'A demo workspace already in use: a board, a cycle, a release, a document, a channel and a meeting',
-  'Everything you change is yours to try: move cards, write, chat, plan',
-  'Nothing reaches anyone else, and no address or password is asked for',
-] as const;
+export const SANDBOX_HOLDS = ['try.holdDemo', 'try.holdYours', 'try.holdPrivate'] as const;

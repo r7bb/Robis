@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { en } from '@robis/web/lib/i18n/messages/en.ts';
 
 /*
  * Try it first is the header's button for everyone now, signed in or not
@@ -19,13 +20,16 @@ describe('trying while signed in', () => {
   });
 
   test('says it signs them out here, and offers their workspaces instead', () => {
-    const note = form.slice(form.indexOf('const SIGNED_IN_NOTE'));
-    expect(note).toContain('signs you out of your account on this browser');
-    expect(note).toContain('<AuthLink href="/workspaces">Open your workspaces</AuthLink>');
-    expect(note).not.toMatch(/[\u2013\u2014]/);
+    const note = form.slice(form.indexOf('function SignedInNote'));
+    expect(note).toContain(
+      "{t('try.signedIn')} <AuthLink href=\"/workspaces\">{t('try.openWorkspaces')}</AuthLink>",
+    );
+    expect(en['try.signedIn']).toContain('signs you out of your account on this browser');
+    expect(en['try.openWorkspaces']).toBe('Open your workspaces');
+    expect(en['try.signedIn']).not.toMatch(/[\u2013\u2014]/);
   });
 
-  test('the note comes before the form, so it is read before Start trying', () => {
+  test('the note comes before the form, so it is read before the start button', () => {
     expect(form.indexOf('<SignedInNote />')).toBeLessThan(form.indexOf('<form onSubmit'));
   });
 });
