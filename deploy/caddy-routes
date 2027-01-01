@@ -25,8 +25,24 @@ handle /mcp/* {
 # nothing, set only when none came back (E3). Not the service worker: a
 # worker's policy comes from its own response, and this one would stop it
 # fetching anything.
+#
+# Pages go out as the app wrote them: no-transform on every HTML response
+# tells a proxy in front (Cloudflare, for the tunnel) not to change them, so
+# nothing is injected into a page, such as Cloudflare's Web Analytics
+# beacon, which would send each visit to an analytics service the privacy
+# notice does not name. Added to the app's own Cache-Control, or alone where
+# it sent none.
 handle {
 	@unpoliced not path /sw.js
 	header @unpoliced ?Content-Security-Policy "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+	# Deferred steps run last-written first: the append, then the default.
+	header {
+		match header Content-Type text/html*
+		?Cache-Control "no-transform"
+	}
+	header {
+		match header Content-Type text/html*
+		>Cache-Control "^(.+)$" "$1, no-transform"
+	}
 	reverse_proxy web:3000
 }

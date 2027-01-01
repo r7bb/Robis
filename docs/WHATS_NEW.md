@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Pages are no longer changed on the way to you** (2027-01-01). Robis now
+  asks the network in front of it not to change its pages, which stops
+  Cloudflare adding its Web Analytics script to every page of robis.me.
 - **Two hundred more refusals speak Spanish** (2027-01-01). With Spanish
   chosen, 209 more of the reasons Robis gives for not doing something, such
   as That user is already a member or Settle the open amendment first, now

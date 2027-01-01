@@ -164,16 +164,15 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **Pages are no longer changed on the way to you.** Robis now asks the
+  network in front of it not to change its pages, which stops Cloudflare
+  adding its Web Analytics script to every page of robis.me.
 - **Two hundred more refusals speak Spanish.** With Spanish chosen, 209 more
   of the reasons Robis gives for not doing something, such as That user is
   already a member or Settle the open amendment first, now read in Spanish.
 - **A page that could not open says why in its browser tab.** When an issue,
   document, board or profile cannot be opened, the browser tab now says why,
   such as Issue not found · Robis, instead of Robis alone.
-- **Everyday refusals speak Spanish.** With Spanish chosen, being asked to
-  sign in, not being allowed, something not found, a clash with someone
-  else’s change, a failure on the server and too many requests now read in
-  Spanish instead of the server’s English.
 
 <!-- latest:end -->
 

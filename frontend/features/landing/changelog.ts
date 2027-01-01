@@ -46,13 +46,24 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2027-01-01',
     area: 'Product',
+    title: 'Pages are no longer changed on the way to you',
+    brief:
+      'Robis now asks the network in front of it not to change its pages, which stops Cloudflare adding its Web Analytics script to every page of robis.me.',
+    summary:
+      'A performance check of the landing page on robis.me found a script the app never sends: Cloudflare, which carries the site’s traffic, was adding its Web Analytics beacon to every page, so each visit was also reported to an analytics service the privacy notice does not name. The edge proxy now marks every page no-transform, which tells a proxy in front not to change it, and Cloudflare then adds nothing. Scripts and other files keep their own caching as before. Cloudflare still carries the traffic, as it always has.',
+    checked:
+      'Seen on robis.me before the change, on a phone profile: the landing page loaded static.cloudflareinsights.com/beacon.min.js and sent to /cdn-cgi/rum, and the trace counted Cloudflare as a third party. Run in the real Caddy image with a stand-in app: an app page’s Cache-Control gained no-transform once, an HTML answer with none got no-transform alone, and a script kept its own. All four Caddyfiles were validated; the tunnel and local ones pass, and the two for other servers stop only on a certificate file and a setting they need there. A test keeps the rule in place. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+  },
+  {
+    date: '2027-01-01',
+    area: 'Product',
     title: 'Two hundred more refusals speak Spanish',
     brief:
       'With Spanish chosen, 209 more of the reasons Robis gives for not doing something, such as That user is already a member or Settle the open amendment first, now read in Spanish.',
     summary:
       'After the everyday refusals, those with a reason of their own still came in the server’s English. Each of 209 of them always says the same sentence, so the app now keeps that sentence and its Spanish by the refusal’s code, and a reader using Spanish gets the Spanish. A test reads the server’s code and checks that every kept sentence is exactly what the server sends, and that the code is used nowhere else where its words could differ, so a reworded refusal cannot show stale Spanish. Refusals whose words change with what was refused, such as naming a limit or a title, still come in English. The Spanish is a draft for a native speaker to read, like the rest.',
     checked:
-      'A test reads every refusal in the API’s source and checks the 209 entries against it: the same words, no other words with the same code, and the code used nowhere else. It checks each has Spanish different from the English, and that a Spanish reader gets it while an English reader and an unknown code keep the server’s words. The existing refusal tests still pass. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+      'A test reads every refusal in the API’s source and checks the 209 entries against it: the same words, no other words with the same code, and the code used nowhere else. It checks each has Spanish different from the English, and that a Spanish reader gets it while an English reader and an unknown code keep the server’s words. The existing refusal tests still pass. Lint, typecheck, knip and the docs link check pass. Seen on robis.me after the change, in the sandbox on a phone with Spanish chosen: adding a second label named Bug on the Labels page said Ya existe una etiqueta con ese nombre.',
   },
   {
     date: '2027-01-01',

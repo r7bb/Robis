@@ -659,6 +659,14 @@ What changes and what does not:
 - **Plain http goes to https.** Cloudflare answers `http://` on the domain
   too; the edge sends any request that came that way to the same address
   over HTTPS before serving anything.
+- **Pages reach visitors unchanged.** A domain on Cloudflare may have Web
+  Analytics turned on, which adds Cloudflare's beacon script to every page
+  and reports each visit to it. The edge marks every HTML page
+  `Cache-Control: ... no-transform` (`deploy/caddy-routes`), so Cloudflare
+  changes nothing and the beacon is never added. To use Cloudflare's
+  analytics anyway, take that rule out and name the beacon in the privacy
+  notice first, since the notice says visits are not sent to an analytics
+  service.
 
 #### Backups from your own computer
 
