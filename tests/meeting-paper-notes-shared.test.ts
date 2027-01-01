@@ -209,12 +209,12 @@ describe('sharing a note', () => {
     const s = await board();
     const first = await write(s, s.ana, s.docs.accounts, { text: SHARED });
     const shared = await write(s, s.ana, s.docs.accounts, { shared: true });
-    expect(shared.json()).toEqual({ ...first.json(), shared: true });
+    expect(shared.json() as unknown).toEqual({ ...(first.json() as object), shared: true });
     expect((await sharedSeen(s, s.ben)).Accounts).toEqual([`Ana: ${SHARED}`]);
 
     const newer = await write(s, s.ana, s.docs.accounts, { text: `${SHARED}, newer` });
     const off = await write(s, s.ana, s.docs.accounts, { shared: false });
-    expect(off.json()).toEqual({ ...newer.json(), shared: false });
+    expect(off.json() as unknown).toEqual({ ...(newer.json() as object), shared: false });
     expect((await sharedSeen(s, s.ben)).Accounts).toEqual([]);
   });
 

@@ -298,7 +298,7 @@ function MeetingCard({
               type="button"
               onClick={() => onRespond(option.value)}
               aria-pressed={mine === option.value}
-              className={`rounded px-2 py-0.5 text-[0.6875rem] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft ${
+              className={`inline-flex min-h-6 items-center rounded px-2 py-0.5 text-[0.6875rem] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft ${
                 mine === option.value
                   ? 'bg-accent/20 font-medium text-accent-soft'
                   : 'text-faint hover:text-content'
