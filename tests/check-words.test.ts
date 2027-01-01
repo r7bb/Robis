@@ -97,7 +97,7 @@ describe('the checks’ sentences', () => {
     const schema = z.object({ items: z.array(z.object({ title: z.string().max(2) })) });
     const sent = serverWords(schema, { items: [{ title: 'long' }] });
     expect(checkWords('es', sent)).toBe(
-      'Título (en items 1): demasiado largo, como máximo 2 caracteres.',
+      'Título (en elementos 1): demasiado largo, como máximo 2 caracteres.',
     );
     const known = z.object({ issues: z.array(z.object({ dueOn: z.string() })) });
     expect(checkWords('es', serverWords(known, { issues: [{}] }))).toBe(

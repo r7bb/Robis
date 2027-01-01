@@ -6,6 +6,13 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Erasing a deleted account no longer fails at random** (2027-01-01).
+  Clearing a deleted account’s details from the audit trail could sometimes
+  fail with a permission error. The check that keeps the trail unchanged now
+  only looks where it needs to, so the clearing goes through.
+- **Thirty more fields named in Spanish** (2027-01-01). With Spanish chosen,
+  30 more fields a form can send back, such as Agenda, Summary, Website and
+  Duration minutes, are now named in Spanish in the reason, which makes 57.
 - **A field refused is named in Spanish** (2027-01-01). With Spanish chosen,
   a form sent back now names the field in Spanish too, such as Fecha de
   vencimiento: es obligatorio, where it used to keep the English name Due

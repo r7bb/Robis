@@ -45,6 +45,28 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2027-01-01',
+    area: 'Security',
+    title: 'Erasing a deleted account no longer fails at random',
+    brief:
+      'Clearing a deleted account’s details from the audit trail could sometimes fail with a permission error. The check that keeps the trail unchanged now only looks where it needs to, so the clearing goes through.',
+    summary:
+      'The guard that keeps the audit trail append-only asked whether a deleted row’s workspace was gone in the same expression it used for every change. After a few runs, Postgres may keep one general plan for that expression, and running that plan checked that the caller could read workspaces even when only clearing personal fields. The role that clears them may not read workspaces, so a test of account deletion failed now and then, and a real erasure could have too. The guard now asks about the workspace only for a delete, and the account trail’s guard was changed the same way. What each guard allows is unchanged.',
+    checked:
+      'Seen first in CI, then reproduced in a throwaway Postgres 17: the old guard refused the eraser’s update with a forced general plan, and the new one let it through. Two new tests force that plan: one lets the eraser clear the personal fields, and one shows any other change to an event is still refused. Not yet seen on robis.me.',
+  },
+  {
+    date: '2027-01-01',
+    area: 'Product',
+    title: 'Thirty more fields named in Spanish',
+    brief:
+      'With Spanish chosen, 30 more fields a form can send back, such as Agenda, Summary, Website and Duration minutes, are now named in Spanish in the reason, which makes 57.',
+    summary:
+      'The first 27 Spanish field names covered the fields forms use most. These 30 come next by how often the checks use them: words people type, such as summary, answer, agenda, topic, location and website, and choices such as kind, state, position, day, from and to. Items in a list now reads elementos, so a field in a list reads Título (en elementos 1). The Spanish is a draft for a native speaker to read.',
+    checked:
+      'The same test runs the server’s own check for each of the 30 new fields and holds each Spanish name to the English name the server writes and to a key a check uses. The check-words and catalogue tests pass. Not yet seen on robis.me.',
+  },
+  {
+    date: '2027-01-01',
     area: 'Product',
     title: 'A field refused is named in Spanish',
     brief:

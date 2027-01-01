@@ -1,6 +1,6 @@
 import { afterAll, beforeEach, describe, expect, test } from 'bun:test';
 import { createHash } from 'node:crypto';
-import { eraseSubject, erasures } from '@robis/database';
+import { eraseAuditPersonalData, eraseSubject, erasures } from '@robis/database';
 import { sql } from 'drizzle-orm';
 import {
   addMember,
@@ -74,5 +74,37 @@ describe('an erasure', () => {
       sql`select count(*)::int as n from audit_events where personal_subject_id = ${member.id}`,
     )) as unknown as { n: number }[];
     expect(left[0]!.n).toBe(0);
+  });
+});
+
+describe('the trail’s guard', () => {
+  /*
+   * After a few runs Postgres may keep a generic plan for the guard's
+   * test, which once named workspaces even on an UPDATE, and the eraser
+   * may not read workspaces. Forcing that plan here fails the old guard.
+   */
+  test('lets the eraser blank personal fields once Postgres keeps a generic plan', async () => {
+    const member = await memberWithHistory();
+    const { eraserDb } = await getHarness();
+    const erased = await eraserDb.transaction(async (tx) => {
+      await tx.execute(sql`set local plan_cache_mode = force_generic_plan`);
+      return eraseAuditPersonalData(tx, member.id);
+    });
+    expect(erased).toBeGreaterThan(0);
+  });
+
+  test('still refuses any other change to an event, with a generic plan too', async () => {
+    await memberWithHistory();
+    const { ownerDb } = await getHarness();
+    let error = '';
+    try {
+      await ownerDb.transaction(async (tx) => {
+        await tx.execute(sql`set local plan_cache_mode = force_generic_plan`);
+        await tx.execute(sql`update audit_events set event_type = event_type || '.changed'`);
+      });
+    } catch (caught) {
+      error = databaseMessage(caught);
+    }
+    expect(error).toMatch(/append-only/);
   });
 });
