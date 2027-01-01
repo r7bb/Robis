@@ -13,8 +13,8 @@ import { type SurveyValues, surveyHref } from '../surveys/survey-model.ts';
 import { meetingReviewValues } from './meeting-review-model.ts';
 import type { Meeting } from './types.ts';
 
-/** The workspace a meeting is in and its members today, to ask how it went. */
-export type HowItWent = { workspaceId: string; members: readonly Member[] };
+/** The workspace a meeting is in, its members today and the start asked about. */
+export type HowItWent = { workspaceId: string; members: readonly Member[]; heldAt: string };
 
 /**
  * Ask how it went, on a meeting that has started or ended, for owners and
@@ -38,6 +38,7 @@ function AskButton({
   workspaceId,
   meeting,
   members,
+  heldAt,
 }: HowItWent & {
   meeting: Meeting;
 }) {
@@ -47,10 +48,7 @@ function AskButton({
   const [values, setValues] = useState<SurveyValues | null>(null);
   const begin = () =>
     setValues(
-      meetingReviewValues(
-        { meeting, members, day: reviewedDay(meeting.nextStartsAt), now: new Date() },
-        t,
-      ),
+      meetingReviewValues({ meeting, members, day: reviewedDay(heldAt), now: new Date() }, t),
     );
   return (
     <>

@@ -280,8 +280,8 @@ members; never guests or agents) and the last day to answer, or starts from
 Board self-evaluation, 8 statements and 2 written questions, or Meeting
 review, 4 statements and 1 written question, in English or Spanish. On a
 meeting that has started or ended, Ask how it went opens the same form for
-owners and admins as a review of that meeting: titled for it, introduced
-with its day, asking those invited who are members, admins or owners now
+owners and admins as a review of that meeting (for a weekly meeting, its
+latest week begun): titled for it, introduced with its day, asking those invited who are members, admins or owners now
 (every member when none are) and closing a week on, all of it theirs to
 change before it opens. Who is asked is fixed when it opens; each is told in the inbox and
 by email, and Your day lists Answer the survey until they do. Each person

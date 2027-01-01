@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { SURVEY_TITLE_MAX } from '@robis/shared';
 import {
-  mayAskHowItWent,
+  howItWentStart,
   meetingReviewValues,
   reviewPeople,
   reviewTitle,
@@ -29,22 +29,39 @@ const NOW = new Date(2026, 11, 31, 15, 0);
 const STARTED = '2026-12-31T09:00:00.000Z';
 const LATER = '2027-01-07T09:00:00.000Z';
 
+const once = (startsAt: string, canceledAt: string | null = null) => ({
+  startsAt,
+  durationMinutes: 60,
+  timeZone: 'Europe/London',
+  repeatCount: null,
+  canceledAt,
+});
+
 describe('who is offered Ask how it went', () => {
   test.each([
-    ['OWNER', STARTED, null, true],
-    ['ADMIN', STARTED, null, true],
-    ['MEMBER', STARTED, null, false],
-    ['GUEST', STARTED, null, false],
-    ['OWNER', LATER, null, false],
-    ['ADMIN', STARTED, '2026-12-30T10:00:00.000Z', false],
-  ] as const)('%s, starting %s, called off %p: %p', (role, nextStartsAt, canceledAt, offered) => {
-    expect(mayAskHowItWent({ nextStartsAt, canceledAt }, role, NOW)).toBe(offered);
+    ['OWNER', STARTED, null, STARTED],
+    ['ADMIN', STARTED, null, STARTED],
+    ['MEMBER', STARTED, null, null],
+    ['GUEST', STARTED, null, null],
+    ['OWNER', LATER, null, null],
+    ['ADMIN', STARTED, '2026-12-30T10:00:00.000Z', null],
+  ] as const)('%s, starting %s, called off %p: %p', (role, startsAt, canceledAt, asked) => {
+    expect(howItWentStart(once(startsAt, canceledAt), role, NOW)).toBe(asked);
   });
 
   test('from the moment it starts', () => {
-    const meeting = { nextStartsAt: NOW.toISOString(), canceledAt: null };
-    expect(mayAskHowItWent(meeting, 'OWNER', NOW)).toBe(true);
-    expect(mayAskHowItWent(meeting, 'OWNER', new Date(NOW.getTime() - 1))).toBe(false);
+    const meeting = once(NOW.toISOString());
+    expect(howItWentStart(meeting, 'OWNER', NOW)).toBe(NOW.toISOString());
+    expect(howItWentStart(meeting, 'OWNER', new Date(NOW.getTime() - 1))).toBeNull();
+  });
+
+  test('a weekly meeting asks about the latest week begun, though its card shows the next', () => {
+    const weekly = { ...once('2026-12-10T09:00:00.000Z'), repeatCount: 6 };
+    expect(howItWentStart(weekly, 'OWNER', NOW)).toBe('2026-12-31T09:00:00.000Z');
+    const beforeItRan = new Date('2026-12-31T08:00:00.000Z');
+    expect(howItWentStart(weekly, 'OWNER', beforeItRan)).toBe('2026-12-24T09:00:00.000Z');
+    const afterTheLast = new Date('2027-03-01T09:00:00.000Z');
+    expect(howItWentStart(weekly, 'OWNER', afterTheLast)).toBe('2027-01-14T09:00:00.000Z');
   });
 });
 

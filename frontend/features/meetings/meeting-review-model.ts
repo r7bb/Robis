@@ -1,4 +1,4 @@
-import { can, type Role, SURVEY_TITLE_MAX } from '@robis/shared';
+import { can, occurrences, type Role, SURVEY_TITLE_MAX } from '@robis/shared';
 import type { Member } from '../../lib/api.ts';
 import type { MessageKey } from '../../lib/i18n/messages/en.ts';
 import type { Vars } from '../../lib/i18n/translate.ts';
@@ -24,17 +24,25 @@ const ELLIPSIS = '…';
 const ASKED_ROLES: ReadonlySet<Role> = new Set<Role>(['OWNER', 'ADMIN', 'MEMBER']);
 
 /**
- * Offered to owners and admins (who open surveys) on a meeting that was
- * not called off, once the occurrence its card shows has started.
+ * The start of the meeting to ask about: offered to owners and admins
+ * (who open surveys) on a meeting that was not called off, once it has
+ * started. For a weekly meeting it is the latest week that has started,
+ * though the card already shows the next one. Null where not offered.
  */
-export function mayAskHowItWent(
-  meeting: Pick<Meeting, 'canceledAt' | 'nextStartsAt'>,
+export function howItWentStart(
+  meeting: Pick<
+    Meeting,
+    'canceledAt' | 'startsAt' | 'durationMinutes' | 'timeZone' | 'repeatCount'
+  >,
   role: Role,
   now: Date,
-): boolean {
-  if (meeting.canceledAt) return false;
-  if (!can(role, 'survey:manage')) return false;
-  return new Date(meeting.nextStartsAt).getTime() <= now.getTime();
+): string | null {
+  if (meeting.canceledAt) return null;
+  if (!can(role, 'survey:manage')) return null;
+  const started = occurrences({ ...meeting, startsAt: new Date(meeting.startsAt) }).filter(
+    (start) => start.getTime() <= now.getTime(),
+  );
+  return started.at(-1)?.toISOString() ?? null;
 }
 
 /**

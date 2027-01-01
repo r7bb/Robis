@@ -1,4 +1,5 @@
 import { expect } from 'bun:test';
+import { dayBefore, seatToday } from '@robis/shared';
 import {
   type Actor,
   addMember,
@@ -13,7 +14,16 @@ import {
  * Treasurer Ben, Secretary Cy), a seat that does not vote (Archivist
  * Dee), the meeting's organiser with no seat, the owner, a guest, an agent
  * and a stranger, and a meeting an hour ahead. Proxies start turned off.
+ * Terms start a week ago, so a meeting moved to have begun earlier today
+ * still falls inside them just after midnight.
  */
+
+/** A week ago, in the seat calendar. */
+function weekAgo() {
+  let day = seatToday();
+  for (let i = 0; i < 7; i += 1) day = dayBefore(day);
+  return day;
+}
 
 const HOUR = 3_600_000;
 
@@ -64,7 +74,7 @@ async function addSeat(ws: string, owner: Actor, name: string, voting: boolean, 
   const term = await request(`${ws}/seats/${seat.id}/terms`, {
     method: 'POST',
     actor: owner,
-    payload: { userId: holder.id },
+    payload: { userId: holder.id, startsOn: weekAgo() },
   });
   expect(term.statusCode).toBe(201);
   return { ...seat, termId: (term.json().term as { id: string }).id };

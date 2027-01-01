@@ -22,7 +22,7 @@ import { meetingBadge } from './meeting-badge.ts';
 import { MeetingCommittee } from './meeting-committee.tsx';
 import { MeetingNotes } from './meeting-notes.tsx';
 import { MeetingNotice } from './meeting-notice.tsx';
-import { mayAskHowItWent } from './meeting-review-model.ts';
+import { howItWentStart } from './meeting-review-model.ts';
 import { MeetingMinutes } from './minutes/minutes-section.tsx';
 import { MeetingMotions } from './motions/motions-section.tsx';
 import { MeetingPapers } from './papers/papers-section.tsx';
@@ -407,6 +407,11 @@ export function MeetingsPanel({
   const voting =
     offered && (seats.data?.seats ?? []).some((seat) => seat.voting && !seat.archivedAt);
   const motions = voting ? { members, mayManageQuorum: can(role, 'seat:manage') } : null;
+  /** Ask how it went, on a meeting with a week already begun: null elsewhere. */
+  const reviewOf = (meeting: Meeting): HowItWent | null => {
+    const heldAt = howItWentStart(meeting, role, new Date());
+    return heldAt ? { workspaceId, members, heldAt } : null;
+  };
   const noticeDays = useMeetingNoticeDays(workspaceId);
 
   const meetings = upcoming.data?.meetings ?? [];
@@ -461,9 +466,7 @@ export function MeetingsPanel({
                 motions={motions}
                 publicRecordOn={upcoming.data?.publicRecordOn ?? false}
                 committees={committees}
-                review={
-                  mayAskHowItWent(meeting, role, new Date()) ? { workspaceId, members } : null
-                }
+                review={reviewOf(meeting)}
                 onRespond={(response) => respond.mutate({ meetingId: meeting.id, response })}
                 onCancel={() => cancel.mutate(meeting.id)}
               />
