@@ -3593,7 +3593,7 @@ Put a meeting’s notice on the workspace’s public record, or take it off: its
 
 ### `GET /workspaces/{workspaceId}/meetings/{meetingId}/papers`
 
-A meeting’s papers in order, each with whether you have read it and how many have, your own note and the notes others shared on it, leaving out any document you may not open.
+A meeting’s papers in order, each with whether you have read it and how many have (for its words as they are now), whether its words changed since you read it, your own note and the notes others shared on it, leaving out any document you may not open.
 
 - Answers: 200
 - Name: `meetingPapers.list`
@@ -3623,7 +3623,7 @@ Take back your mark that a paper was read. Not marked changes nothing.
 
 ### `POST /workspaces/{workspaceId}/meetings/{meetingId}/papers/{documentId}/read`
 
-Mark a paper as read by you. Already marked changes nothing.
+Mark a paper as read by you, for its words as they are now. Already marked for the same words changes nothing; marked before its words changed, it is read again for the new words.
 
 - Answers: 204
 - Name: `meetingPapers.read`

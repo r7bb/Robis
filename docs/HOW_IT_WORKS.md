@@ -146,7 +146,10 @@ workspace's published documents by title, orders and removes them, and
 saves them at once. Everyone who reads the meeting sees the papers whose
 documents they may open, each a link with Mark as read, and how many of the
 people asked have read it; only people still in the workspace count, and
-who read what is never listed. A paper on a private board shows only to its
+who read what is never listed. A read is for the words as they were: once
+a paper's words change, whoever marked it read sees Changed since you read
+it, the button shows it as not read, their read leaves the count and the
+paper is back on Your day's papers to read, until they mark it again. A paper on a private board shows only to its
 people, and an editor who cannot see it does not remove it by saving. Taking
 a paper off clears its reads. The workspace export keeps the papers with
 their counts. Print the papers opens the meeting's pack: its time,

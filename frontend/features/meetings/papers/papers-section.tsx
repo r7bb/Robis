@@ -155,7 +155,11 @@ function PapersPanel({
   );
 }
 
-/** One paper: its link, how many have read it, your own mark, your own notes, and notes others shared. */
+/**
+ * One paper: its link, how many have read it, your own mark (with a quiet
+ * note when its words changed since you marked it, so you can read it and
+ * mark it again), your own notes, and notes others shared.
+ */
 function PaperRow({
   workspaceId,
   meetingId,
@@ -177,6 +181,7 @@ function PaperRow({
   const [reading, setReading] = useState(false);
   const notesId = useId();
   const sharedId = useId();
+  const changedId = useId();
   const sharedCount = paper.sharedNotes.length;
   return (
     <li className="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -192,9 +197,15 @@ function PaperRow({
           ? t('meetingPapers.readOf', { read: line.read, total: line.total })
           : t('meetingPapers.readBy', { read: line.read })}
       </span>
+      {paper.changedSinceRead ? (
+        <span id={changedId} className="text-[0.6875rem] font-medium text-muted">
+          {t('meetingPapers.changedSinceRead')}
+        </span>
+      ) : null}
       <button
         type="button"
         aria-pressed={paper.readByMe}
+        aria-describedby={paper.changedSinceRead ? changedId : undefined}
         disabled={busy}
         onClick={() => onMark(!paper.readByMe)}
         className={`${SMALL_BUTTON} ${

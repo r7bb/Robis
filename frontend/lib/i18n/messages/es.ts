@@ -9552,6 +9552,7 @@ export const es: Record<MessageKey, string> = {
   'meetingPapers.none': 'Esta reunión aún no tiene documentación.',
   'meetingPapers.readOf': '{read} de {total} lo han leído',
   'meetingPapers.readBy': '{read} lo han leído',
+  'meetingPapers.changedSinceRead': 'Ha cambiado desde que lo leíste',
   'meetingPapers.markRead': 'Marcar como leído',
   'meetingPapers.markFailed': 'No se guardó. Inténtalo de nuevo.',
   'meetingPapers.add': 'Añadir documentación',

@@ -17,10 +17,12 @@ import {
 } from '@robis/database';
 import { isUuid, lastMeetingStart, MEETING_PAPERS_MAX } from '@robis/shared';
 import { and, asc, count, eq, inArray, sql } from 'drizzle-orm';
+import { currentVersion, currentVersions } from '../document-confirmations/store.ts';
 import { ApiError } from '../errors.ts';
 import { noticeColumns, shortNoticeOf } from './notice-period.ts';
 import { notesOfViewer } from './paper-notes.ts';
 import { type SharedPaperNote, sharedNotesFor } from './paper-notes-shared.ts';
+import { type PaperReads, paperReadState } from './paper-read-state.ts';
 
 /**
  * A meeting's papers (a board pack): the workspace documents to read
@@ -28,7 +30,9 @@ import { type SharedPaperNote, sharedNotesFor } from './paper-notes-shared.ts';
  * own access: each reader sees only the papers whose documents they may
  * open (`documentVisibleTo`), and an editor's list leaves alone the papers
  * they cannot see. Who has read a paper is counted, never listed, and only
- * people in the workspace today count.
+ * people in the workspace today count, and only for the words as they are
+ * now: a read marked before the words changed is shown to its reader as
+ * changed since they read it, and counts again once they mark it again.
  */
 
 export type PaperMeeting = { id: string; title: string; organizerId: string | null };
@@ -120,10 +124,14 @@ export async function visiblePapers(
     .orderBy(asc(meetingPapers.position));
 }
 
-/** How many people in the workspace today have read each paper. */
+/** How many people in the workspace today have read each paper, by the version they read. */
 async function readCounts(db: Executor, workspaceId: string, meetingId: string) {
   const rows = await db
-    .select({ documentId: meetingPaperReads.documentId, readers: count() })
+    .select({
+      documentId: meetingPaperReads.documentId,
+      textHash: meetingPaperReads.textHash,
+      readers: count(),
+    })
     .from(meetingPaperReads)
     .innerJoin(
       workspaceMembers,
@@ -139,11 +147,15 @@ async function readCounts(db: Executor, workspaceId: string, meetingId: string) 
         eq(meetingPaperReads.meetingId, meetingId),
       ),
     )
-    .groupBy(meetingPaperReads.documentId);
-  return new Map(rows.map((row) => [row.documentId, row.readers]));
+    .groupBy(meetingPaperReads.documentId, meetingPaperReads.textHash);
+  const byPaper = new Map<string, PaperReads[]>();
+  for (const { documentId, ...reads } of rows) {
+    byPaper.set(documentId, [...(byPaper.get(documentId) ?? []), reads]);
+  }
+  return byPaper;
 }
 
-/** The papers the viewer has marked as read. */
+/** The papers the viewer has marked as read, with the version each was marked for. */
 async function readByViewer(
   db: Executor,
   workspaceId: string,
@@ -151,7 +163,7 @@ async function readByViewer(
   viewerId: string,
 ) {
   const rows = await db
-    .select({ documentId: meetingPaperReads.documentId })
+    .select({ documentId: meetingPaperReads.documentId, textHash: meetingPaperReads.textHash })
     .from(meetingPaperReads)
     .where(
       and(
@@ -160,7 +172,25 @@ async function readByViewer(
         eq(meetingPaperReads.userId, viewerId),
       ),
     );
-  return new Set(rows.map((row) => row.documentId));
+  return new Map(rows.map((row) => [row.documentId, row.textHash]));
+}
+
+const NO_VERSIONS = new Map<string, string>();
+
+/**
+ * The version of the words now of each of the viewer's papers that some
+ * read was marked for a version of: reads with no version stand whatever
+ * the words, so a paper with only those needs none.
+ */
+async function versionsToCheck(
+  db: Executor,
+  documentIds: readonly string[],
+  counts: ReadonlyMap<string, readonly PaperReads[]>,
+) {
+  const versioned = documentIds.filter((id) =>
+    counts.get(id)?.some((read) => read.textHash !== null),
+  );
+  return versioned.length > 0 ? currentVersions(db, versioned) : NO_VERSIONS;
 }
 
 /** The people asked to the meeting who are in the workspace today. */
@@ -210,14 +240,23 @@ export async function papersOf(
         : NO_SHARED_NOTES,
       attendeeCount(db, workspaceId, meetingId),
     ]);
+  // Only the papers the viewer may open are read, so their words tell nothing of the others.
+  const versions = await versionsToCheck(
+    db,
+    papers.map((paper) => paper.documentId),
+    counts,
+  );
   // Guests and agents never learn which committee a meeting is for.
   const meeting = viewer.seesCommittee ? summary : { ...summary, committeeName: null };
   return {
     meeting,
     papers: papers.map((paper) => ({
       ...paper,
-      readByMe: mine.has(paper.documentId),
-      readCount: counts.get(paper.documentId) ?? 0,
+      ...paperReadState(
+        mine.get(paper.documentId),
+        counts.get(paper.documentId) ?? [],
+        versions.get(paper.documentId),
+      ),
       // Only the viewer's own, and only on a paper they may still open.
       myNote: notes.get(paper.documentId)?.body ?? null,
       myNoteShared: notes.get(paper.documentId)?.shared ?? false,
@@ -379,14 +418,30 @@ export async function assertPaperShown(
   if (!paper) throw paperNotFound();
 }
 
-/** Mark a paper as read by the viewer, or take the mark back. Already as asked changes nothing. */
+/**
+ * Mark a paper as read by the viewer, for its words as they are now, or
+ * take the mark back. Already as asked changes nothing; marking again a
+ * paper whose words changed since keeps the new version.
+ */
 export async function markRead(
   db: Executor,
   paper: { workspaceId: string; meetingId: string; documentId: string; userId: string },
   read: boolean,
 ) {
   if (read) {
-    await db.insert(meetingPaperReads).values(paper).onConflictDoNothing();
+    const textHash = await currentVersion(db, paper.documentId);
+    await db
+      .insert(meetingPaperReads)
+      .values({ ...paper, textHash })
+      .onConflictDoUpdate({
+        target: [
+          meetingPaperReads.meetingId,
+          meetingPaperReads.documentId,
+          meetingPaperReads.userId,
+        ],
+        set: { textHash, readAt: sql`now()` },
+        setWhere: sql`${meetingPaperReads}.text_hash is distinct from excluded.text_hash`,
+      });
     return;
   }
   await db

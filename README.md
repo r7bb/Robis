@@ -164,6 +164,11 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **A meeting paper says when it changed since you read it.** When a meeting
+  paper’s words change after you marked it as read, it now says Changed
+  since you read it and shows as not read, so you can read it again and mark
+  it; until you do, your read leaves the count and the paper is back on Your
+  day’s papers to read.
 - **Your day says which meetings’ papers to send.** Whoever may send a
   meeting’s papers now finds each meeting in the week ahead whose papers are
   still to chase or send on Your day, with how many papers it has and how
@@ -171,10 +176,6 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 - **A presenter adds their own paper.** The person who brings an agenda item
   can now link its paper themselves, change it or take it off, straight from
   the agenda card or from Your day, and the organiser hears when they do.
-- **A papers deadline for meetings.** Whoever sets a meeting’s agenda can
-  now set the day its papers are due: each item still waiting for its paper
-  is marked Paper due, then Paper late, its presenter finds it on Your day
-  from a week before, and is reminded the day before.
 
 <!-- latest:end -->
 

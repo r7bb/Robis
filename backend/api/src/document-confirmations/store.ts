@@ -7,6 +7,7 @@ import {
   documentVisibleTo,
   type Executor,
   loadDocument,
+  loadDocuments,
   memberNow,
   users,
   workspaceMembers,
@@ -66,6 +67,15 @@ export async function confirmDocument(
 /** The hash of the document's words as a reader is given them now. */
 export async function currentVersion(db: Executor, documentId: string): Promise<string> {
   return textHash(documentText(await loadDocument(db, documentId)));
+}
+
+/** `currentVersion` for several documents at once, by id, in two queries whatever their number. */
+export async function currentVersions(
+  db: Executor,
+  documentIds: readonly string[],
+): Promise<Map<string, string>> {
+  const docs = await loadDocuments(db, documentIds);
+  return new Map([...docs].map(([id, doc]) => [id, textHash(documentText(doc))]));
 }
 
 /** The open round, or else the latest closed one; null when nobody was ever asked. */

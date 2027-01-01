@@ -1,6 +1,7 @@
 import { afterAll, beforeEach, describe, expect, test } from 'bun:test';
-import { meetingAttendees, meetings, workspaceMembers } from '@robis/database';
+import { meetingAttendees, meetingPaperReads, meetings, workspaceMembers } from '@robis/database';
 import { and, eq } from 'drizzle-orm';
+import { writeText } from './document-confirmations-fixture.ts';
 import {
   type Actor,
   addMember,
@@ -132,6 +133,38 @@ describe('papers to read on Your day', () => {
     expect(one[0]?.total).toBe(2);
 
     await markRead(s.ws, s.ana, board, s.docs.plan);
+    expect(await mine(s.ana)).toEqual([]);
+  });
+
+  test('a read paper whose words change comes back, until it is marked read again', async () => {
+    const s = await trust();
+    const board = await schedule(s.ws, s.owner, 'Board', at(2 * HOUR), [s.ana.id]);
+    await setPapers(s.ws, s.owner, board, [s.docs.accounts, s.docs.plan]);
+    await markRead(s.ws, s.ana, board, s.docs.accounts);
+    await markRead(s.ws, s.ana, board, s.docs.plan);
+    expect(await mine(s.ana)).toEqual([]);
+
+    await writeText(s.docs.accounts, 'The accounts, with the auditor’s changes.');
+    const back = await mine(s.ana);
+    expect(back[0]?.unread.map((p) => p.documentId)).toEqual([s.docs.accounts]);
+    expect(back[0]?.total).toBe(2);
+
+    await markRead(s.ws, s.ana, board, s.docs.accounts);
+    expect(await mine(s.ana)).toEqual([]);
+  });
+
+  test('a read kept before versions stays read whatever the words', async () => {
+    const s = await trust();
+    const board = await schedule(s.ws, s.owner, 'Board', at(2 * HOUR), [s.ana.id]);
+    await setPapers(s.ws, s.owner, board, [s.docs.accounts]);
+    await markRead(s.ws, s.ana, board, s.docs.accounts);
+    const { ownerDb } = await getHarness();
+    await ownerDb
+      .update(meetingPaperReads)
+      .set({ textHash: null })
+      .where(eq(meetingPaperReads.meetingId, board));
+
+    await writeText(s.docs.accounts, 'New words.');
     expect(await mine(s.ana)).toEqual([]);
   });
 

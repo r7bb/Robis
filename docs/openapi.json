@@ -59001,7 +59001,7 @@
     "/workspaces/{workspaceId}/meetings/{meetingId}/papers": {
       "get": {
         "operationId": "meetingPapers.list",
-        "summary": "A meeting’s papers in order, each with whether you have read it and how many have, your own note and the notes others shared on it, leaving out any document you may not open.",
+        "summary": "A meeting’s papers in order, each with whether you have read it and how many have (for its words as they are now), whether its words changed since you read it, your own note and the notes others shared on it, leaving out any document you may not open.",
         "parameters": [
           {
             "name": "workspaceId",
@@ -59124,6 +59124,9 @@
                           "readByMe": {
                             "type": "boolean"
                           },
+                          "changedSinceRead": {
+                            "type": "boolean"
+                          },
                           "readCount": {
                             "type": "integer",
                             "minimum": -9007199254740991,
@@ -59189,6 +59192,7 @@
                           "title",
                           "position",
                           "readByMe",
+                          "changedSinceRead",
                           "readCount",
                           "addedByName",
                           "myNote",
@@ -59395,6 +59399,9 @@
                           "readByMe": {
                             "type": "boolean"
                           },
+                          "changedSinceRead": {
+                            "type": "boolean"
+                          },
                           "readCount": {
                             "type": "integer",
                             "minimum": -9007199254740991,
@@ -59460,6 +59467,7 @@
                           "title",
                           "position",
                           "readByMe",
+                          "changedSinceRead",
                           "readCount",
                           "addedByName",
                           "myNote",
@@ -59584,7 +59592,7 @@
     "/workspaces/{workspaceId}/meetings/{meetingId}/papers/{documentId}/read": {
       "post": {
         "operationId": "meetingPapers.read",
-        "summary": "Mark a paper as read by you. Already marked changes nothing.",
+        "summary": "Mark a paper as read by you, for its words as they are now. Already marked for the same words changes nothing; marked before its words changed, it is read again for the new words.",
         "parameters": [
           {
             "name": "workspaceId",

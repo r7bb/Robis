@@ -7537,6 +7537,12 @@ export const meetingPaperReads = pgTable(
       .notNull()
       .references(() => workspaces.id, { onDelete: 'cascade' }),
     readAt: timestamp('read_at', { withTimezone: true }).notNull().defaultNow(),
+    /**
+     * The sha256 of the paper's words when it was marked read, as document
+     * confirmations version them; null for a read marked before versions
+     * were kept, which stays a read.
+     */
+    textHash: text('text_hash'),
   },
   (t) => [
     primaryKey({ columns: [t.meetingId, t.documentId, t.userId] }),

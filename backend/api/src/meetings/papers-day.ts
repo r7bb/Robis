@@ -7,8 +7,10 @@ import {
   meetingPapers,
 } from '@robis/database';
 import { MY_PAPERS_AHEAD_DAYS } from '@robis/shared';
-import { and, asc, eq, exists, inArray, sql } from 'drizzle-orm';
+import { and, asc, eq, inArray, sql } from 'drizzle-orm';
+import { currentVersions } from '../document-confirmations/store.ts';
 import { myOccurrences, type Occurrence } from './mine.ts';
+import { paperReadState } from './paper-read-state.ts';
 
 /**
  * Papers to read on Your day: the meetings someone is asked to in the next
@@ -17,7 +19,8 @@ import { myOccurrences, type Occurrence } from './mine.ts';
  * workspace, two-factor where it is required, not called off), less any
  * they have declined. A paper's read mark is kept per meeting, not per
  * week, so a weekly meeting is listed once, at its next start, and a paper
- * read for it once stays read.
+ * read for it once stays read until its words change: then it is to read
+ * again, as the meeting's papers show it.
  */
 
 /** The most meetings Your day lists. */
@@ -83,27 +86,16 @@ export function papersToRead(
     .slice(0, limit);
 }
 
-/** The papers on these meetings that the reader may open, each with whether they have read it. */
+/** The papers on these meetings that the reader may open, each with the version they read it for. */
 async function papersFor(db: Database, meetingIds: readonly string[], readerId: string) {
   if (meetingIds.length === 0) return [];
-  const readByMe = exists(
-    db
-      .select({ one: sql`1` })
-      .from(meetingPaperReads)
-      .where(
-        and(
-          eq(meetingPaperReads.meetingId, meetingPapers.meetingId),
-          eq(meetingPaperReads.documentId, meetingPapers.documentId),
-          eq(meetingPaperReads.userId, readerId),
-        ),
-      ),
-  );
   return db
     .select({
       meetingId: meetingPapers.meetingId,
       documentId: meetingPapers.documentId,
       title: documents.title,
-      readByMe: sql<boolean>`${readByMe}`,
+      read: sql<boolean>`${meetingPaperReads.userId} is not null`,
+      readHash: meetingPaperReads.textHash,
     })
     .from(meetingPapers)
     .innerJoin(
@@ -113,8 +105,34 @@ async function papersFor(db: Database, meetingIds: readonly string[], readerId: 
         eq(documents.workspaceId, meetingPapers.workspaceId),
       ),
     )
+    .leftJoin(
+      meetingPaperReads,
+      and(
+        eq(meetingPaperReads.meetingId, meetingPapers.meetingId),
+        eq(meetingPaperReads.documentId, meetingPapers.documentId),
+        eq(meetingPaperReads.userId, readerId),
+      ),
+    )
     .where(and(inArray(meetingPapers.meetingId, [...meetingIds]), documentVisibleTo(readerId)))
     .orderBy(asc(meetingPapers.meetingId), asc(meetingPapers.position));
+}
+
+type ReadPaper = Awaited<ReturnType<typeof papersFor>>[number];
+
+/**
+ * Whether the reader has read each paper for its words as they are now.
+ * Only the papers they read for a known version are loaded, each once.
+ */
+async function withReadState(db: Database, papers: readonly ReadPaper[]): Promise<PaperRow[]> {
+  const versioned = [
+    ...new Set(papers.filter((paper) => paper.readHash !== null).map((p) => p.documentId)),
+  ];
+  const versions = versioned.length > 0 ? await currentVersions(db, versioned) : new Map();
+  return papers.map(({ read, readHash, ...paper }) => ({
+    ...paper,
+    readByMe: paperReadState(read ? readHash : undefined, [], versions.get(paper.documentId))
+      .readByMe,
+  }));
 }
 
 /** Your day's papers to read, for a person (an agent has none: the route answers that). */
@@ -134,5 +152,5 @@ export async function myPapersToRead(
     upcoming.map((meeting) => meeting.id),
     user.id,
   );
-  return papersToRead(upcoming, papers, MY_PAPERS_SHOWN);
+  return papersToRead(upcoming, await withReadState(db, papers), MY_PAPERS_SHOWN);
 }

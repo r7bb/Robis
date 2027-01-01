@@ -9417,6 +9417,7 @@ export const en = {
   'meetingPapers.none': 'No papers for this meeting yet.',
   'meetingPapers.readOf': '{read} of {total} read',
   'meetingPapers.readBy': '{read} read',
+  'meetingPapers.changedSinceRead': 'Changed since you read it',
   'meetingPapers.markRead': 'Mark as read',
   'meetingPapers.markFailed': 'That was not saved. Try again.',
   'meetingPapers.add': 'Add papers',

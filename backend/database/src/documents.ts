@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, lte, notInArray } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, lte, notInArray } from 'drizzle-orm';
 import * as Y from 'yjs';
 import { authorCounts, foldAuthorCounts } from './document-authors.ts';
 import type { Database, Executor } from './index.ts';
@@ -61,6 +61,40 @@ export async function loadDocument(
   for (const { update } of pending) Y.applyUpdate(doc, update);
 
   return doc;
+}
+
+/**
+ * `loadDocument` for several documents at once, in two queries whatever
+ * their number: each id's current state, an empty one for an id with no
+ * row. For a short list (a meeting's papers); it reads every snapshot whole.
+ */
+export async function loadDocuments(
+  db: Executor,
+  documentIds: readonly string[],
+): Promise<Map<string, Y.Doc>> {
+  const ids = [...new Set(documentIds)];
+  const docs = new Map(ids.map((id) => [id, new Y.Doc()]));
+  if (ids.length === 0) return docs;
+  const [stored, pending] = await Promise.all([
+    db
+      .select({ id: documents.id, snapshot: documents.snapshot })
+      .from(documents)
+      .where(inArray(documents.id, ids)),
+    db
+      .select({ documentId: documentUpdates.documentId, update: documentUpdates.update })
+      .from(documentUpdates)
+      .where(inArray(documentUpdates.documentId, ids))
+      .orderBy(asc(documentUpdates.documentId), asc(documentUpdates.seq)),
+  ]);
+  for (const { id, snapshot } of stored) {
+    const doc = docs.get(id);
+    if (doc && snapshot) Y.applyUpdate(doc, snapshot);
+  }
+  for (const { documentId, update } of pending) {
+    const doc = docs.get(documentId);
+    if (doc) Y.applyUpdate(doc, update);
+  }
+  return docs;
 }
 
 /**

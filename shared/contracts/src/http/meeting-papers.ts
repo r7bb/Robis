@@ -37,9 +37,18 @@ const paper = z.object({
   documentId: uuid,
   title: z.string(),
   position: z.number().int(),
-  /** Whether you have marked it as read. */
+  /** Whether you have marked it as read, for its words as they are now. */
   readByMe: z.boolean(),
-  /** How many people in the workspace today have marked it as read. */
+  /**
+   * Whether its words changed since you marked it as read: `readByMe` is
+   * then false until you mark it again. False for a read marked before
+   * versions were kept.
+   */
+  changedSinceRead: z.boolean(),
+  /**
+   * How many people in the workspace today have marked it as read, for its
+   * words as they are now (or before versions were kept).
+   */
   readCount: z.number().int(),
   /** Who put it on the meeting; null once their account has gone. */
   addedByName: z.string().nullable(),
@@ -140,7 +149,7 @@ export const meetingPaperContracts = {
     method: 'GET',
     path: '/workspaces/:workspaceId/meetings/:meetingId/papers',
     summary:
-      'A meeting’s papers in order, each with whether you have read it and how many have, your own note and the notes others shared on it, leaving out any document you may not open.',
+      'A meeting’s papers in order, each with whether you have read it and how many have (for its words as they are now), whether its words changed since you read it, your own note and the notes others shared on it, leaving out any document you may not open.',
     params: meetingParams,
     response: papersAnswer,
   }),
@@ -171,7 +180,8 @@ export const meetingPaperContracts = {
   'meetingPapers.read': contract({
     method: 'POST',
     path: '/workspaces/:workspaceId/meetings/:meetingId/papers/:documentId/read',
-    summary: 'Mark a paper as read by you. Already marked changes nothing.',
+    summary:
+      'Mark a paper as read by you, for its words as they are now. Already marked for the same words changes nothing; marked before its words changed, it is read again for the new words.',
     params: paperParams,
     response: null,
   }),

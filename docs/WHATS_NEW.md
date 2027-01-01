@@ -6,6 +6,11 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A meeting paper says when it changed since you read it** (2027-01-01).
+  When a meeting paper’s words change after you marked it as read, it now
+  says Changed since you read it and shows as not read, so you can read it
+  again and mark it; until you do, your read leaves the count and the paper
+  is back on Your day’s papers to read.
 - **Your day says which meetings’ papers to send** (2027-01-01). Whoever may
   send a meeting’s papers now finds each meeting in the week ahead whose
   papers are still to chase or send on Your day, with how many papers it has
