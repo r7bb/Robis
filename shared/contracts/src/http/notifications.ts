@@ -34,9 +34,13 @@ const payload = z.looseObject({
   pollId: z.string().optional(),
   /** A meeting's papers sent (`papers_sent`): how many of them you may open. */
   papers: z.number().int().optional(),
-  /** An agenda item whose paper is due tomorrow (`paper_due`; `body` its title), and the deadline. */
+  /** An agenda item whose paper is due tomorrow (`paper_due`; `body` its title). */
   itemId: z.string().optional(),
-  dueOn: z.string().optional(),
+  /**
+   * A day something is due: a paper's deadline (`paper_due`), or the day a
+   * document is to be confirmed by, null when it has none (`confirm_asked`).
+   */
+  dueOn: z.string().nullable().optional(),
   /** A written resolution opened for your seat, closing within a day, or how one ended (organization mode). */
   resolutionId: z.string().optional(),
   /**

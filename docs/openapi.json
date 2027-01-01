@@ -104858,7 +104858,10 @@
                                 "type": "string"
                               },
                               "dueOn": {
-                                "type": "string"
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
                               },
                               "resolutionId": {
                                 "type": "string"

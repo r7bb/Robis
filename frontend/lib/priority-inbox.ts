@@ -92,7 +92,7 @@ export type Rankable = {
   createdAt: string;
   snoozedUntil?: string | null;
   payload: {
-    dueOn?: string;
+    dueOn?: string | null;
     endsOn?: string;
     change?: string | null;
     /** A meeting heads-up's occurrence, as ISO instants. */

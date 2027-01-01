@@ -44,8 +44,11 @@ type Item = {
     /** What an issue was just made to wait on, for an issue_blocked note. */
     blockerKey?: string;
     blockerTitle?: string;
-    /** The day an issue or a release is due, or a meeting's papers (YYYY-MM-DD), for its note. */
-    dueOn?: string;
+    /**
+     * The day an issue or a release is due, or a meeting's papers (YYYY-MM-DD),
+     * for its note; null on a document to confirm with no day set.
+     */
+    dueOn?: string | null;
     /** The day a cycle ends (YYYY-MM-DD), for a cycle_ending note. */
     endsOn?: string;
     /** A document, for a comment on it (or a mention in one). */
@@ -174,7 +177,11 @@ const DUE_SAYING = {
 } as const satisfies Record<string, MessageKey>;
 
 /** An issue due, said as the entry is read. */
-export function dueSaying(dueOn: string | undefined, today: string, locale: Locale = 'en'): string {
+export function dueSaying(
+  dueOn: string | null | undefined,
+  today: string,
+  locale: Locale = 'en',
+): string {
   return translate(locale, DUE_SAYING[relativeDay(dueOn, today)]);
 }
 

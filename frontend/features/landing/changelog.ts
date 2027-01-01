@@ -73,7 +73,7 @@ export const CHANGELOG: readonly Entry[] = [
     summary:
       'Board packs get printed, carried about and sometimes left on a train. In browsers that print page margin boxes, such as Chrome and Edge, each sheet of a printed or saved pack now has a small line in its bottom margin such as Printed for Ana Lopez on Fri, Jan 1. Please do not pass it on. Being in the margin, it never covers a line of a paper. It uses your name, or your @username if you have set none, and takes the day again as printing starts. It is on paper only: the screen is unchanged, and no other page prints it.',
     checked:
-      'Unit tests check the name used, trimmed, and the @username when the name is blank, no line while the reader is not known, the line in English and Spanish, and the line made a CSS string with quotes, backslashes and line breaks made safe. A test page printed to PDF by headless Chrome showed the line in the bottom margin under a full page of text, not over it. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+      'Unit tests check the name used, trimmed, and the @username when the name is blank, no line while the reader is not known, the line in English and Spanish, and the line made a CSS string with quotes, backslashes and line breaks made safe. A test page printed to PDF by headless Chrome showed the line in the bottom margin under a full page of text, not over it. Lint, typecheck, knip and the docs link check pass. Seen on robis.me in the sandbox: the pack sets Printed for Visitor on the day, the page margin rule is live, and going back to the meetings takes it away.',
   },
   {
     date: '2026-12-31',
