@@ -52,7 +52,7 @@ export const CHANGELOG: readonly Entry[] = [
     summary:
       'These two pages are named by the server, which does not know the language chosen in the browser, so their tabs stayed in English under Spanish pages. Once the page runs, it now names its tab again in the chosen language, and switching to creating an account names it Crear una cuenta · Robis. In English nothing changes: the server’s own title stays. The Spanish is a draft for a native speaker to read.',
     checked:
-      'A test checks that both pages name their tab from the message files, what the Spanish tabs read, and that the English words are the same as the server’s titles. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+      'A test checks that both pages name their tab from the message files, what the Spanish tabs read, and that the English words are the same as the server’s titles. Lint, typecheck, knip and the docs link check pass. Seen on robis.me after the change, with Spanish chosen: the try tab read Probar · Robis, and the sign-in tab read Iniciar sesión · Robis, then Crear una cuenta · Robis after switching to creating an account, and Iniciar sesión · Robis again after switching back.',
   },
   {
     date: '2027-01-01',
@@ -72,7 +72,7 @@ export const CHANGELOG: readonly Entry[] = [
     brief:
       'Clearing a deleted account’s details from the audit trail could sometimes fail with a permission error. The check that keeps the trail unchanged now only looks where it needs to, so the clearing goes through.',
     summary:
-      'The guard that keeps the audit trail append-only asked whether a deleted row’s workspace was gone in the same expression it used for every change. After a few runs, Postgres may keep one general plan for that expression, and running that plan checked that the caller could read workspaces even when only clearing personal fields. The role that clears them may not read workspaces, so a test of account deletion failed now and then, and a real erasure could have too. The guard now asks about the workspace only for a delete, and the account trail’s guard was changed the same way. What each guard allows is unchanged.',
+      'The guard that keeps the audit trail append-only asked whether a deleted row’s workspace was gone in the same expression it used for every change. After a few runs, Postgres may keep one general plan for that expression, and running that plan checked that the caller could read workspaces even when only clearing personal fields. The role that clears them may not read workspaces, so a test of account deletion failed now and then, and a real erasure could have too. The guard now asks about the workspace only for a delete, and the account trail’s guard was changed the same way. What each guard allows is unchanged. The tests now run the gateway’s, the worker’s and the eraser’s own database roles on those general plans every time, so another guard like it would fail in CI at once rather than now and then.',
     checked:
       'Seen first in CI, then reproduced in a throwaway Postgres 17: the old guard refused the eraser’s update with a forced general plan, and the new one let it through. Two new tests force that plan: one lets the eraser clear the personal fields, and one shows any other change to an event is still refused. The changed guards went onto robis.me with the deploy, and its migration step finished without error.',
   },

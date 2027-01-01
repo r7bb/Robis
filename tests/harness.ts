@@ -582,6 +582,29 @@ export async function getHarness(): Promise<Harness> {
   return pending;
 }
 
+/**
+ * The narrow roles' suites run on Postgres's generic plans, which it may
+ * pick on its own after a few runs of a statement. A trigger whose generic
+ * plan names a table the role may not read then fails here every time, not
+ * now and then in CI or in production (the audit guard, migration 0283).
+ * Set for the test database only, since roles belong to the whole server.
+ */
+export const GENERIC_PLANS = 'force_generic_plan';
+
+async function forceGenericPlans(owner: Database, roles: readonly string[]): Promise<void> {
+  const [row] = (await owner.execute(sql`select current_database() as name`)) as unknown as {
+    name: string;
+  }[];
+  const database = row!.name.replaceAll('"', '""');
+  for (const role of roles) {
+    await owner.execute(
+      sql.raw(
+        `alter role "${role.replaceAll('"', '""')}" in database "${database}" set plan_cache_mode = '${GENERIC_PLANS}'`,
+      ),
+    );
+  }
+}
+
 async function buildHarness(): Promise<Harness> {
   await ensureTestDatabase();
 
@@ -595,6 +618,11 @@ async function buildHarness(): Promise<Harness> {
   await ensureGatewayRole(owner.db, GATEWAY_TEST_ROLE);
   await ensureWorkerRole(owner.db, WORKER_TEST_ROLE);
   await ensureEraserRole(owner.db, ERASER_TEST_ROLE);
+  await forceGenericPlans(owner.db, [
+    GATEWAY_TEST_ROLE.role,
+    WORKER_TEST_ROLE.role,
+    ERASER_TEST_ROLE.role,
+  ]);
 
   const runtime = createDatabase(asRuntimeRole(TEST_URL), {
     max: 5,

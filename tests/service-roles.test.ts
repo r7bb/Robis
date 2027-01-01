@@ -1,7 +1,7 @@
 import { afterAll, describe, expect, test } from 'bun:test';
 import type { Database } from '@robis/database';
 import { type SQL, sql } from 'drizzle-orm';
-import { closeHarness, databaseMessage, getHarness } from './harness.ts';
+import { closeHarness, databaseMessage, GENERIC_PLANS, getHarness } from './harness.ts';
 
 /**
  * The gateway and the worker each connect as a role of their own (stage 1,
@@ -20,6 +20,18 @@ async function refused(db: Database, query: SQL): Promise<boolean> {
     return /permission denied/.test(databaseMessage(error));
   }
 }
+
+describe('the narrow roles', () => {
+  test('run on generic plans here, so a trigger naming a table they may not read fails every time', async () => {
+    const { gatewayDb, workerDb, eraserDb } = await getHarness();
+    for (const db of [gatewayDb, workerDb, eraserDb]) {
+      const [row] = (await db.execute(
+        sql.raw("select current_setting('plan_cache_mode') as mode"),
+      )) as unknown as { mode: string }[];
+      expect(row!.mode).toBe(GENERIC_PLANS);
+    }
+  });
+});
 
 describe('the gateway', () => {
   test('cannot change issues, people or memberships, nor read the audit trail', async () => {
