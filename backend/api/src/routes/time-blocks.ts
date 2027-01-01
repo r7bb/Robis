@@ -158,7 +158,7 @@ export async function timeBlockRoutes(app: FastifyInstance, opts: { db: Database
       const owner = ownerOf(request);
       const from = new Date(query.from);
       const to = new Date(query.to);
-      if (!(to > from)) throw ApiError.badRequest('The span ends after it starts', 'bad_range');
+      if (!(to > from)) throw ApiError.badRequest('The span must end after it starts', 'bad_range');
       if (to.getTime() - from.getTime() > TIME_BLOCKS_READ_DAYS_MAX * DAY_MS) {
         throw ApiError.badRequest(
           `One read covers ${TIME_BLOCKS_READ_DAYS_MAX} days at most`,

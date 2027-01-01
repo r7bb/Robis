@@ -1191,6 +1191,194 @@ export const en = {
   'refusal.said.bad_field_value.linkStart':
     '{field}: Give a link that starts with http:// or https://',
   'refusal.said.bad_field_value.tick': '{field}: Tick it or not',
+  'refusal.said.already_answered.someoneHasAnsweredThisAlready':
+    'Someone has answered this already',
+  'refusal.said.already_answered.youHaveAlreadyAnsweredThisSurvey':
+    'You have already answered this survey',
+  'refusal.said.already_asked.thisMessageIsAlreadyAskedOf':
+    'This message is already asked of someone',
+  'refusal.said.already_voted.thatSeatHasVotedOnThis': 'That seat has voted on this motion',
+  'refusal.said.archived.anArchivedBudgetStaysAsIt':
+    'An archived budget stays as it was: bring it back first',
+  'refusal.said.archived.anArchivedDateStaysAsIt': 'An archived date stays as it was',
+  'refusal.said.archived.anArchivedDuesPeriodStaysAs': 'An archived dues period stays as it was',
+  'refusal.said.archived.anArchivedSeatHasNoHolder': 'An archived seat has no holder',
+  'refusal.said.archived.anArchivedSeatHasNoPlace': 'An archived seat has no place in the list',
+  'refusal.said.archived.anArchivedSeatOwnsNothingNew': 'An archived seat owns nothing new',
+  'refusal.said.archived.anArchivedSeatStaysAsIt': 'An archived seat stays as it was',
+  'refusal.said.bad_bounds.onlyANumberFieldHasA': 'Only a number field has a lowest and highest',
+  'refusal.said.bad_bounds.theLowestMustNotBeAbove': 'The lowest must not be above the highest',
+  'refusal.said.bad_command.notARobisCommand': 'Not a Robis command',
+  'refusal.said.bad_command.notASlashCommand': 'Not a slash command',
+  'refusal.said.bad_duplicate.anIssueIsNotACopy': 'An issue is not a copy of itself',
+  'refusal.said.bad_duplicate.thatIssueIsNotOneOf': 'That issue is not one of this workspace’s',
+  'refusal.said.bad_field.issuesAreListedByAChoice':
+    'Issues are listed by a choice, person or tick only',
+  'refusal.said.bad_field.nameBothTheFieldAndThe': 'Name both the field and the value to list by',
+  'refusal.said.bad_field.thatFieldIsNotOneOf': 'That field is not one of this board’s',
+  'refusal.said.bad_filter.thatCustomerIsNotOneOf': 'That customer is not one of this workspace’s',
+  'refusal.said.bad_filter.thatCycleIsNotOneOf': 'That cycle is not one of this board’s',
+  'refusal.said.bad_filter.thatLabelIsNotOneOf': 'That label is not one of this workspace’s',
+  'refusal.said.bad_filter.thatMilestoneIsNotOneOf': 'That milestone is not one of this board’s',
+  'refusal.said.bad_filter.thatPersonIsNotInThis': 'That person is not in this workspace',
+  'refusal.said.bad_filter.thatReleaseIsNotOneOf': 'That release is not one of this workspace’s',
+  'refusal.said.bad_json.notJson': 'Not JSON',
+  'refusal.said.bad_json.sendAJsonBody': 'Send a JSON body',
+  'refusal.said.bad_json.theBodyIsNotJson': 'The body is not JSON',
+  'refusal.said.bad_meme_caption.thatMemeCaptionCouldNotBe': 'That meme caption could not be read',
+  'refusal.said.bad_options.onlyASelectFieldOffersChoices': 'Only a select field offers choices',
+  'refusal.said.bad_options.thatChoiceIsNotOneOf': 'That choice is not one of this field’s',
+  'refusal.said.bad_parent.thatReplyIsNotInThis': 'That reply is not in this thread',
+  'refusal.said.bad_parent.theParentIsNotADocument': 'The parent is not a document here',
+  'refusal.said.bad_parent.theParentIsNotAnIssue': 'The parent is not an issue here',
+  'refusal.said.bad_pause.thatTimeHasAlreadyPassed': 'That time has already passed',
+  'refusal.said.bad_period.aRecordCoversAYearAt': 'A record covers a year at most',
+  'refusal.said.bad_period.thePeriodEndsBeforeItStarts': 'The period ends before it starts',
+  'refusal.said.bad_person.chooseAMemberOfThisWorkspace': 'Choose a member of this workspace',
+  'refusal.said.bad_person.chooseMembersOfThisWorkspace': 'Choose members of this workspace',
+  'refusal.said.bad_person.thatPersonIsNotAMember': 'That person is not a member of this workspace',
+  'refusal.said.bad_range.theFirstDayComesAfterThe': 'The first day comes after the last',
+  'refusal.said.bad_range.theRangeEndsBeforeItStarts': 'The range ends before it starts',
+  'refusal.said.bad_range.theRangeEndsPastTheNewest':
+    'The range ends past the newest event in the trail',
+  'refusal.said.bad_range.theSpanMustEndAfterIt': 'The span must end after it starts',
+  'refusal.said.bad_time_zone.notATimeZoneThisServer': 'Not a time zone this server knows',
+  'refusal.said.bad_time_zone.thatIsNotATimeZone': 'That is not a time zone',
+  'refusal.said.bad_time_zone.thatIsNotATimeZone2': 'That is not a time zone Robis knows',
+  'refusal.said.bad_type.aTypeIsNotOneOf': 'A type is not one of this workspace’s',
+  'refusal.said.bad_type.thatTypeIsArchivedPutIt': 'That type is archived: put it back to use it',
+  'refusal.said.bad_type.thatTypeIsNotOneOf': 'That type is not one of this workspace’s',
+  'refusal.said.board_archived.itsBoardIsArchivedBringThe':
+    'Its board is archived: bring the board back first',
+  'refusal.said.card_made.thisCardIsADecisionAlready': 'This card is a decision already',
+  'refusal.said.card_made.thisCardIsAnIssueAlready': 'This card is an issue already',
+  'refusal.said.changed.theAmountChangedSinceYouLooked':
+    'The amount changed since you looked: read it again',
+  'refusal.said.closed.thisResolutionClosedAtItsClosing':
+    'This resolution closed at its closing time',
+  'refusal.said.closed.thisSurveyIsClosed': 'This survey is closed',
+  'refusal.said.closed_needs_member.onlyMembersAdminsAndOwnersAdd':
+    'Only members, admins and owners add papers to a closed session item',
+  'refusal.said.closed_needs_member.onlyMembersAdminsAndOwnersEdit':
+    'Only members, admins and owners edit an agenda with a closed session item',
+  'refusal.said.day_passed.pickTodayOrADayAfter': 'Pick today or a day after it',
+  'refusal.said.day_passed.thisSheetSDayHasPassed': 'This sheet’s day has passed',
+  'refusal.said.decided.decidedHoursStayAskAnOwner':
+    'Decided hours stay: ask an owner or admin to undo it',
+  'refusal.said.decided.undoTheDecisionOnTheseHours': 'Undo the decision on these hours first',
+  'refusal.said.direct_self.pickSomeoneOtherThanYourself': 'Pick someone other than yourself',
+  'refusal.said.direct_self.youCannotBlockYourself': 'You cannot block yourself',
+  'refusal.said.draft.publishTheDocumentBeforeMakingIt':
+    'Publish the document before making it the charter',
+  'refusal.said.draft.publishTheDocumentFirst': 'Publish the document first',
+  'refusal.said.duplicate_loop.thatIssueIsAlreadyADuplicate':
+    'That issue is already a duplicate of this one',
+  'refusal.said.duplicate_loop.thatIssueSChainOfDuplicates':
+    'That issue’s chain of duplicates is too long',
+  'refusal.said.email_taken.anAccountWithThatEmailAlready':
+    'An account with that email already exists',
+  'refusal.said.email_taken.thatAddressBelongsToAnotherRobis':
+    'That address belongs to another Robis account now',
+  'refusal.said.empty.nothingToDraftFromYet': 'Nothing to draft from yet',
+  'refusal.said.empty.nothingToSummariseYet': 'Nothing to summarise yet',
+  'refusal.said.expired.thatTookTooLongStartAdding':
+    'That took too long. Start adding the passkey again.',
+  'refusal.said.held.endTheSeatSTermsBefore': 'End the seat’s terms before archiving it',
+  'refusal.said.in_triage.acceptTheIssueFromTriageFirst': 'Accept the issue from triage first',
+  'refusal.said.in_triage.thatIssueIsWaitingInTriage':
+    'That issue is waiting in triage: accept it first',
+  'refusal.said.in_triage.thatIssueIsWaitingInTriage2':
+    'That issue is waiting in triage: decide it there',
+  'refusal.said.invalid_token.thatLinkIsNotValidAny': 'That link is not valid any more',
+  'refusal.said.invalid_token.thatResetLinkIsNotValid': 'That reset link is not valid any more',
+  'refusal.said.invalid_token.thatVerificationLinkIsNotValid':
+    'That verification link is not valid any more',
+  'refusal.said.issue_id_taken.thatIssueIdIsAlreadyTaken': 'That issue id is already taken',
+  'refusal.said.last_owner.aWorkspaceMustKeepAtLeast': 'A workspace must keep at least one owner',
+  'refusal.said.model_resting.theModelIsBusyWithOther':
+    'The model is busy with other visitors. Try again in a moment.',
+  'refusal.said.model_resting.theModelIsRestingTryThe':
+    'The model is resting. Try the sandbox instead.',
+  'refusal.said.no_recipients.nobodyAskedToThisMeetingWould':
+    'Nobody asked to this meeting would hear of it',
+  'refusal.said.no_recipients.nobodyAskedToThisMeetingWould2':
+    'Nobody asked to this meeting would hear of them',
+  'refusal.said.nobody_to_ask.nobodyInThisWorkspaceIsLeft':
+    'Nobody in this workspace is left to ask',
+  'refusal.said.nobody_to_ask.nobodyWhoCanOpenThisDocument':
+    'Nobody who can open this document is left to ask',
+  'refusal.said.nobody_waiting.everyoneAskedHasAnswered': 'Everyone asked has answered',
+  'refusal.said.nobody_waiting.everyoneAskedHasConfirmed': 'Everyone asked has confirmed',
+  'refusal.said.not_a_member.askSomeoneInThisWorkspace': 'Ask someone in this workspace',
+  'refusal.said.not_a_member.markAPersonInThisWorkspace': 'Mark a person in this workspace',
+  'refusal.said.not_a_member.thatPersonIsNotInThis': 'That person is not in this workspace',
+  'refusal.said.not_approver.onlyAnApproverOfThisBoard':
+    'Only an approver of this board may send it back',
+  'refusal.said.not_approver.onlyAnApproverOfThisBoard2':
+    'Only an approver of this board who did not do the work may approve it',
+  'refusal.said.not_asked.youAreNotAskedToAnswer': 'You are not asked to answer this survey',
+  'refusal.said.not_asked.youAreNotAskedToConfirm': 'You are not asked to confirm this document',
+  'refusal.said.not_in_debate.aMotionIsAmendedWhileIt': 'A motion is amended while it is debated',
+  'refusal.said.not_in_debate.theVoteIsCalledOnA': 'The vote is called on a motion in debate',
+  'refusal.said.not_open.anInterestIsDeclaredWhileThe':
+    'An interest is declared while the motion is open',
+  'refusal.said.not_open.thisResolutionIsNoLongerOpen': 'This resolution is no longer open',
+  'refusal.said.not_public.giveTheFormATitle': 'Give the form a title',
+  'refusal.said.not_public.giveThePageATitle': 'Give the page a title',
+  'refusal.said.not_text.aCharterIsATextDocument': 'A charter is a text document',
+  'refusal.said.not_text.onlyATextDocumentIsKept': 'Only a text document is kept as a template',
+  'refusal.said.not_text.onlyATextDocumentIsShared': 'Only a text document is shared by link',
+  'refusal.said.not_voting.thisMotionIsNotBeingVoted': 'This motion is not being voted on',
+  'refusal.said.not_voting.thisMotionIsNotTakingVotes': 'This motion is not taking votes',
+  'refusal.said.overlap.anotherTermOfThisSeatFalls':
+    'Another term of this seat falls in those days',
+  'refusal.said.overlap.thatTimeAlreadyHasABlock': 'That time already has a block',
+  'refusal.said.overlap.thisShiftOverlapsOneYouSigned': 'This shift overlaps one you signed up for',
+  'refusal.said.parent_cycle.anIssueCannotBePartOf': 'An issue cannot be part of itself',
+  'refusal.said.parent_cycle.thatDocumentIsAlreadyInsideThis':
+    'That document is already inside this one',
+  'refusal.said.parent_cycle.thatIssueIsAlreadyPartOf': 'That issue is already part of this one',
+  'refusal.said.password_required.enterYourPasswordToConfirm': 'Enter your password to confirm',
+  'refusal.said.person_not_found.askOnlyPeopleInThisWorkspace': 'Ask only people in this workspace',
+  'refusal.said.plan_refused.thePlannerCouldNotReadThat':
+    'The planner could not read that description',
+  'refusal.said.plan_refused.thePlannerCouldNotReadThat2':
+    'The planner could not read that request',
+  'refusal.said.poll_closed.thatPollIsAlreadyClosed': 'That poll is already closed',
+  'refusal.said.poll_closed.thisPollIsClosed': 'This poll is closed',
+  'refusal.said.private_board.aPrivateBoardCannotBeKept':
+    'A private board cannot be kept as a template',
+  'refusal.said.proposed.aProposalFromThisStepAlready':
+    'A proposal from this step already waits on that issue',
+  'refusal.said.release_shipped.aShippedReleaseKeepsItsIssues':
+    'A shipped release keeps its issues',
+  'refusal.said.release_shipped.thatReleaseHasAlreadyShipped': 'That release has already shipped',
+  'refusal.said.sandboxes_full.aLotOfPeopleAreTrying':
+    'A lot of people are trying Robis right now. Try again in a little while.',
+  'refusal.said.sandboxes_full.couldNotStartOneTryAgain': 'Could not start one; try again.',
+  'refusal.said.self.aBoardCannotWaitOnItself': 'A board cannot wait on itself',
+  'refusal.said.self.anIssueCannotBeRelatedTo': 'An issue cannot be related to itself',
+  'refusal.said.self.anIssueCannotWaitOnItself': 'An issue cannot wait on itself',
+  'refusal.said.self.thatIsYou': 'That is you',
+  'refusal.said.set_password.githubCannotConfirmItSYou':
+    'GitHub cannot confirm it’s you. Set a password with Forgot password on the sign-in page, then try again.',
+  'refusal.said.social_extras_off.socialExtrasAreTurnedOffIn':
+    'Social extras are turned off in this workspace.',
+  'refusal.said.stale_order.theFieldsChangedMeanwhileOrderThem':
+    'The fields changed meanwhile: order them again',
+  'refusal.said.stale_order.theStatusesChangedMeanwhileOrderThem':
+    'The statuses changed meanwhile: order them again',
+  'refusal.said.stale_order.theTypesChangedMeanwhileOrderThem':
+    'The types changed meanwhile: order them again',
+  'refusal.said.stories_off.storiesAreTurnedOffInThis': 'Stories are turned off in this workspace.',
+  'refusal.said.two_factor_unavailable.twoFactorSignInIsNot':
+    'Two-factor sign-in is not set up on this server yet. Try again later, or ask whoever runs it.',
+  'refusal.said.unsupported_media_type.uploadAJpegPngWebpOr':
+    'Upload a JPEG, PNG, WebP or AVIF image',
+  'refusal.said.unsupported_media_type.uploadAJpegPngWebpOr2':
+    'Upload a JPEG, PNG, WebP or AVIF image, a PDF, a .txt, .log, .csv or .md file, or a voice note',
+  'refusal.said.username_taken.thatUsernameIsTaken': 'That username is taken',
+  'refusal.said.view_exists.aViewWithThatNameExists': 'A view with that name exists already',
   'refusal.check.sentence': '{field} {problem}.',
   'refusal.check.theRequest': 'The request',
   'refusal.check.tooLong': 'is too long: at most {n} characters',

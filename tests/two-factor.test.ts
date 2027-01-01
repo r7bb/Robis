@@ -23,16 +23,19 @@ async function turnOn(actor: Actor) {
   });
   expect(setup.statusCode).toBe(200);
   const { secret, uri } = setup.json();
+  const used = codeFor(secret);
   const enabled = await request('/auth/two-factor/enable', {
     method: 'POST',
     actor,
-    payload: { code: codeFor(secret) },
+    payload: { code: used },
   });
   expect(enabled.statusCode).toBe(200);
   return {
     secret: secret as string,
     uri: uri as string,
     codes: enabled.json().recoveryCodes as string[],
+    /** The code that turned it on, spent already. */
+    used,
   };
 }
 
@@ -109,16 +112,20 @@ describe('signing in with it on', () => {
 
   test('a code works once within its window', async () => {
     const ada = await createActor('Ada');
-    const { secret } = await turnOn(ada);
+    const { secret, used } = await turnOn(ada);
 
-    // The step used to turn it on is spent already.
-    expect((await signIn(ada, codeFor(secret))).statusCode).toBe(401);
-    // The next step's code is taken (a clock a little ahead), once.
-    const next = await signIn(ada, codeFor(secret, 1));
+    // The step used to turn it on is spent already (its own code, as a
+    // code worked out again could fall in the next step).
+    expect((await signIn(ada, used)).statusCode).toBe(401);
+    // The next step's code is taken (a clock a little ahead), once. The same
+    // code is sent again, not worked out again: a step that turned between
+    // the two would give a new, unused code.
+    const code = codeFor(secret, 1);
+    const next = await signIn(ada, code);
     expect(next.statusCode).toBe(200);
     expect(next.json().user.email).toBe(ada.email);
     expect(String(next.headers['set-cookie'])).toContain('robis_session');
-    expect((await signIn(ada, codeFor(secret, 1))).statusCode).toBe(401);
+    expect((await signIn(ada, code)).statusCode).toBe(401);
   });
 
   test('a code from outside the window is refused', async () => {

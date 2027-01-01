@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2027-01-01',
     area: 'Product',
+    title: 'Almost every refusal now speaks Spanish',
+    brief:
+      'With Spanish chosen, 142 more of Robis’s reasons for not doing something, such as This survey is closed or Accept the issue from triage first, now read in Spanish, which leaves almost none in English.',
+    summary:
+      'The refusals still in English were those whose code is sent with more than one sentence, such as closed, which says This survey is closed or This resolution closed at its closing time. Each of those 142 sentences is now kept with its Spanish under its code, and the existing test holds every one to words the server really sends with that code. Writing them out found one the wrong way round: choosing a span that did not end after it started said The span ends after it starts, and now says The span must end after it starts. The Spanish is a draft for a native speaker to read, like the rest.',
+    checked:
+      'The catalogue test checks each of the 142 sentences against the API’s source for its code, that each has Spanish of its own, and that two sentences sent with one code each get their own Spanish. The existing refusal tests still pass. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+  },
+  {
+    date: '2027-01-01',
+    area: 'Product',
     title: 'A board field’s value refused says why in Spanish',
     brief:
       'With Spanish chosen, a value a board’s own field will not take, such as Estimate: Give a number or Due: Pick a day, now reads in Spanish with the field’s name kept.',
@@ -63,7 +74,7 @@ export const CHANGELOG: readonly Entry[] = [
     summary:
       'Many of Robis’s checks say in their own words what they want. Those words came after the field’s name as the code writes it, and stayed in English. Each is now a sentence of its own with a capital and a full stop, one after the other with the plain reasons, and the app keeps the Spanish for all 115, so a reason made of them and of the plain ones reads wholly in Spanish. Anything the checks still have no words for now says the field is not valid instead of the checking library’s text. The Spanish is a draft for a native speaker to read, like the rest.',
     checked:
-      'Tests check that a check’s own message is kept as a sentence and opened with a capital, that anything without words says not valid, that each of the 115 kept sentences is words a check in the contracts or the API really sets, that each has Spanish of its own, and that a reason mixing them with plain sentences reads back wholly in Spanish. The existing refusal and check tests still pass. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+      'Tests check that a check’s own message is kept as a sentence and opened with a capital, that anything without words says not valid, that each of the 115 kept sentences is words a check in the contracts or the API really sets, that each has Spanish of its own, and that a reason mixing them with plain sentences reads back wholly in Spanish. The existing refusal and check tests still pass. Lint, typecheck, knip and the docs link check pass. Seen on robis.me after the change: starting a sandbox without confirming the age was answered Please confirm your age to continue. as a sentence of its own, with no field name in front. The Spanish has not been seen there yet.',
   },
   {
     date: '2027-01-01',

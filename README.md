@@ -164,6 +164,10 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **Almost every refusal now speaks Spanish.** With Spanish chosen, 142 more
+  of Robis’s reasons for not doing something, such as This survey is closed
+  or Accept the issue from triage first, now read in Spanish, which leaves
+  almost none in English.
 - **A board field’s value refused says why in Spanish.** With Spanish
   chosen, a value a board’s own field will not take, such as Estimate: Give
   a number or Due: Pick a day, now reads in Spanish with the field’s name
@@ -172,10 +176,6 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
   check writes itself, such as Name the agent or A day is YYYY-MM-DD, no
   longer come with the field written as code in front (name: Name the
   agent), and with Spanish chosen all 115 of them read in Spanish.
-- **Why a request was turned away, in Spanish too.** With Spanish chosen,
-  the plain reasons Robis gives when something sent does not pass its
-  checks, such as Title is too long: at most 200 characters, now read in
-  Spanish with the field’s name kept.
 
 <!-- latest:end -->
 

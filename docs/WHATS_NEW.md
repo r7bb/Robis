@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Almost every refusal now speaks Spanish** (2027-01-01). With Spanish
+  chosen, 142 more of Robis’s reasons for not doing something, such as This
+  survey is closed or Accept the issue from triage first, now read in
+  Spanish, which leaves almost none in English.
 - **A board field’s value refused says why in Spanish** (2027-01-01). With
   Spanish chosen, a value a board’s own field will not take, such as
   Estimate: Give a number or Due: Pick a day, now reads in Spanish with the

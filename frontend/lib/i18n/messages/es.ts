@@ -1201,6 +1201,215 @@ export const es: Record<MessageKey, string> = {
   'refusal.said.bad_field_value.linkStart':
     '{field}: Escribe un enlace que empiece por http:// o https://',
   'refusal.said.bad_field_value.tick': '{field}: Márcalo o no',
+  'refusal.said.already_answered.someoneHasAnsweredThisAlready': 'Alguien ya respondió esto',
+  'refusal.said.already_answered.youHaveAlreadyAnsweredThisSurvey': 'Ya respondiste esta encuesta',
+  'refusal.said.already_asked.thisMessageIsAlreadyAskedOf':
+    'Este mensaje ya se le ha pedido a alguien',
+  'refusal.said.already_voted.thatSeatHasVotedOnThis': 'Ese cargo ya votó esta moción',
+  'refusal.said.archived.anArchivedBudgetStaysAsIt':
+    'Un presupuesto archivado se queda como estaba: restáuralo primero',
+  'refusal.said.archived.anArchivedDateStaysAsIt': 'Una fecha archivada se queda como estaba',
+  'refusal.said.archived.anArchivedDuesPeriodStaysAs':
+    'Un periodo de cuotas archivado se queda como estaba',
+  'refusal.said.archived.anArchivedSeatHasNoHolder': 'Un cargo archivado no tiene titular',
+  'refusal.said.archived.anArchivedSeatHasNoPlace': 'Un cargo archivado no tiene lugar en la lista',
+  'refusal.said.archived.anArchivedSeatOwnsNothingNew':
+    'Un cargo archivado no puede asumir nada nuevo',
+  'refusal.said.archived.anArchivedSeatStaysAsIt': 'Un cargo archivado se queda como estaba',
+  'refusal.said.bad_bounds.onlyANumberFieldHasA': 'Solo un campo numérico tiene mínimo y máximo',
+  'refusal.said.bad_bounds.theLowestMustNotBeAbove': 'El mínimo no puede ser mayor que el máximo',
+  'refusal.said.bad_command.notARobisCommand': 'No es un comando de Robis',
+  'refusal.said.bad_command.notASlashCommand': 'No es un comando con barra',
+  'refusal.said.bad_duplicate.anIssueIsNotACopy': 'Una tarea no puede ser copia de sí misma',
+  'refusal.said.bad_duplicate.thatIssueIsNotOneOf': 'Esa tarea no es de este espacio de trabajo',
+  'refusal.said.bad_field.issuesAreListedByAChoice':
+    'Las tareas solo se listan por una opción, una persona o una casilla',
+  'refusal.said.bad_field.nameBothTheFieldAndThe': 'Indica el campo y el valor por el que listar',
+  'refusal.said.bad_field.thatFieldIsNotOneOf': 'Ese campo no es de este tablero',
+  'refusal.said.bad_filter.thatCustomerIsNotOneOf': 'Ese cliente no es de este espacio de trabajo',
+  'refusal.said.bad_filter.thatCycleIsNotOneOf': 'Ese ciclo no es de este tablero',
+  'refusal.said.bad_filter.thatLabelIsNotOneOf': 'Esa etiqueta no es de este espacio de trabajo',
+  'refusal.said.bad_filter.thatMilestoneIsNotOneOf': 'Ese hito no es de este tablero',
+  'refusal.said.bad_filter.thatPersonIsNotInThis': 'Esa persona no está en este espacio de trabajo',
+  'refusal.said.bad_filter.thatReleaseIsNotOneOf': 'Esa versión no es de este espacio de trabajo',
+  'refusal.said.bad_json.notJson': 'No es JSON',
+  'refusal.said.bad_json.sendAJsonBody': 'Envía un cuerpo JSON',
+  'refusal.said.bad_json.theBodyIsNotJson': 'El cuerpo no es JSON',
+  'refusal.said.bad_meme_caption.thatMemeCaptionCouldNotBe': 'No se pudo leer ese texto del meme',
+  'refusal.said.bad_options.onlyASelectFieldOffersChoices':
+    'Solo un campo de selección ofrece opciones',
+  'refusal.said.bad_options.thatChoiceIsNotOneOf': 'Esa opción no es de este campo',
+  'refusal.said.bad_parent.thatReplyIsNotInThis': 'Esa respuesta no está en este hilo',
+  'refusal.said.bad_parent.theParentIsNotADocument':
+    'El elemento superior no es un documento de aquí',
+  'refusal.said.bad_parent.theParentIsNotAnIssue': 'El elemento superior no es una tarea de aquí',
+  'refusal.said.bad_pause.thatTimeHasAlreadyPassed': 'Esa hora ya pasó',
+  'refusal.said.bad_period.aRecordCoversAYearAt': 'Un registro abarca un año como máximo',
+  'refusal.said.bad_period.thePeriodEndsBeforeItStarts': 'El periodo termina antes de empezar',
+  'refusal.said.bad_person.chooseAMemberOfThisWorkspace':
+    'Elige un miembro de este espacio de trabajo',
+  'refusal.said.bad_person.chooseMembersOfThisWorkspace':
+    'Elige miembros de este espacio de trabajo',
+  'refusal.said.bad_person.thatPersonIsNotAMember':
+    'Esa persona no es miembro de este espacio de trabajo',
+  'refusal.said.bad_range.theFirstDayComesAfterThe': 'El primer día va después del último',
+  'refusal.said.bad_range.theRangeEndsBeforeItStarts': 'El rango termina antes de empezar',
+  'refusal.said.bad_range.theRangeEndsPastTheNewest':
+    'El rango termina después del evento más reciente del registro',
+  'refusal.said.bad_range.theSpanMustEndAfterIt': 'El intervalo debe terminar después de empezar',
+  'refusal.said.bad_time_zone.notATimeZoneThisServer':
+    'No es una zona horaria que este servidor conozca',
+  'refusal.said.bad_time_zone.thatIsNotATimeZone': 'Eso no es una zona horaria',
+  'refusal.said.bad_time_zone.thatIsNotATimeZone2': 'Esa no es una zona horaria que Robis conozca',
+  'refusal.said.bad_type.aTypeIsNotOneOf': 'Un tipo no es de este espacio de trabajo',
+  'refusal.said.bad_type.thatTypeIsArchivedPutIt':
+    'Ese tipo está archivado: restáuralo para usarlo',
+  'refusal.said.bad_type.thatTypeIsNotOneOf': 'Ese tipo no es de este espacio de trabajo',
+  'refusal.said.board_archived.itsBoardIsArchivedBringThe':
+    'Su tablero está archivado: restáuralo primero',
+  'refusal.said.card_made.thisCardIsADecisionAlready': 'Esta tarjeta ya es una decisión',
+  'refusal.said.card_made.thisCardIsAnIssueAlready': 'Esta tarjeta ya es una tarea',
+  'refusal.said.changed.theAmountChangedSinceYouLooked':
+    'El importe cambió desde que lo viste: léelo de nuevo',
+  'refusal.said.closed.thisResolutionClosedAtItsClosing':
+    'Esta resolución se cerró a su hora de cierre',
+  'refusal.said.closed.thisSurveyIsClosed': 'Esta encuesta está cerrada',
+  'refusal.said.closed_needs_member.onlyMembersAdminsAndOwnersAdd':
+    'Solo miembros, administradores y propietarios añaden documentos a un punto a puerta cerrada',
+  'refusal.said.closed_needs_member.onlyMembersAdminsAndOwnersEdit':
+    'Solo miembros, administradores y propietarios editan un orden del día con un punto a puerta cerrada',
+  'refusal.said.day_passed.pickTodayOrADayAfter': 'Elige hoy o un día posterior',
+  'refusal.said.day_passed.thisSheetSDayHasPassed': 'El día de esta hoja de inscripción ya pasó',
+  'refusal.said.decided.decidedHoursStayAskAnOwner':
+    'Las horas decididas se quedan: pide a un propietario o administrador que lo deshaga',
+  'refusal.said.decided.undoTheDecisionOnTheseHours':
+    'Deshaz primero la decisión sobre estas horas',
+  'refusal.said.direct_self.pickSomeoneOtherThanYourself': 'Elige a alguien que no seas tú',
+  'refusal.said.direct_self.youCannotBlockYourself': 'No puedes bloquearte',
+  'refusal.said.draft.publishTheDocumentBeforeMakingIt':
+    'Publica el documento antes de convertirlo en los estatutos',
+  'refusal.said.draft.publishTheDocumentFirst': 'Publica el documento primero',
+  'refusal.said.duplicate_loop.thatIssueIsAlreadyADuplicate': 'Esa tarea ya es duplicada de esta',
+  'refusal.said.duplicate_loop.thatIssueSChainOfDuplicates':
+    'La cadena de duplicadas de esa tarea es demasiado larga',
+  'refusal.said.email_taken.anAccountWithThatEmailAlready': 'Ya existe una cuenta con ese correo',
+  'refusal.said.email_taken.thatAddressBelongsToAnotherRobis':
+    'Esa dirección ahora pertenece a otra cuenta de Robis',
+  'refusal.said.empty.nothingToDraftFromYet': 'Aún no hay nada a partir de lo que redactar',
+  'refusal.said.empty.nothingToSummariseYet': 'Aún no hay nada que resumir',
+  'refusal.said.expired.thatTookTooLongStartAdding':
+    'Tardaste demasiado. Empieza de nuevo a añadir la llave de acceso.',
+  'refusal.said.held.endTheSeatSTermsBefore': 'Termina los periodos del cargo antes de archivarlo',
+  'refusal.said.in_triage.acceptTheIssueFromTriageFirst': 'Acepta primero la tarea desde el triaje',
+  'refusal.said.in_triage.thatIssueIsWaitingInTriage':
+    'Esa tarea está esperando en el triaje: acéptala primero',
+  'refusal.said.in_triage.thatIssueIsWaitingInTriage2':
+    'Esa tarea está esperando en el triaje: decídelo allí',
+  'refusal.said.invalid_token.thatLinkIsNotValidAny': 'Ese enlace ya no es válido',
+  'refusal.said.invalid_token.thatResetLinkIsNotValid':
+    'Ese enlace para restablecer ya no es válido',
+  'refusal.said.invalid_token.thatVerificationLinkIsNotValid':
+    'Ese enlace de verificación ya no es válido',
+  'refusal.said.issue_id_taken.thatIssueIdIsAlreadyTaken': 'Ese id de tarea ya está en uso',
+  'refusal.said.last_owner.aWorkspaceMustKeepAtLeast':
+    'Un espacio de trabajo debe tener al menos un propietario',
+  'refusal.said.model_resting.theModelIsBusyWithOther':
+    'El modelo está ocupado con otros visitantes. Inténtalo de nuevo en un momento.',
+  'refusal.said.model_resting.theModelIsRestingTryThe':
+    'El modelo está descansando. Usa el espacio de prueba.',
+  'refusal.said.no_recipients.nobodyAskedToThisMeetingWould':
+    'Nadie de los convocados a esta reunión recibiría el aviso',
+  'refusal.said.no_recipients.nobodyAskedToThisMeetingWould2':
+    'Nadie de los convocados a esta reunión recibiría los avisos',
+  'refusal.said.nobody_to_ask.nobodyInThisWorkspaceIsLeft':
+    'No queda nadie en este espacio de trabajo a quien preguntar',
+  'refusal.said.nobody_to_ask.nobodyWhoCanOpenThisDocument':
+    'No queda nadie que pueda abrir este documento a quien preguntar',
+  'refusal.said.nobody_waiting.everyoneAskedHasAnswered':
+    'Todos a quienes se preguntó ya respondieron',
+  'refusal.said.nobody_waiting.everyoneAskedHasConfirmed':
+    'Todos a quienes se preguntó ya confirmaron',
+  'refusal.said.not_a_member.askSomeoneInThisWorkspace':
+    'Pregunta a alguien de este espacio de trabajo',
+  'refusal.said.not_a_member.markAPersonInThisWorkspace':
+    'Marca a una persona de este espacio de trabajo',
+  'refusal.said.not_a_member.thatPersonIsNotInThis':
+    'Esa persona no está en este espacio de trabajo',
+  'refusal.said.not_approver.onlyAnApproverOfThisBoard':
+    'Solo un aprobador de este tablero puede devolverlo',
+  'refusal.said.not_approver.onlyAnApproverOfThisBoard2':
+    'Solo un aprobador de este tablero que no hizo el trabajo puede aprobarlo',
+  'refusal.said.not_asked.youAreNotAskedToAnswer': 'No se te ha pedido responder esta encuesta',
+  'refusal.said.not_asked.youAreNotAskedToConfirm': 'No se te ha pedido confirmar este documento',
+  'refusal.said.not_in_debate.aMotionIsAmendedWhileIt': 'Una moción se enmienda mientras se debate',
+  'refusal.said.not_in_debate.theVoteIsCalledOnA':
+    'La votación se convoca sobre una moción en debate',
+  'refusal.said.not_open.anInterestIsDeclaredWhileThe':
+    'Un interés se declara mientras la moción está abierta',
+  'refusal.said.not_open.thisResolutionIsNoLongerOpen': 'Esta resolución ya no está abierta',
+  'refusal.said.not_public.giveTheFormATitle': 'Ponle un título al formulario',
+  'refusal.said.not_public.giveThePageATitle': 'Ponle un título a la página',
+  'refusal.said.not_text.aCharterIsATextDocument': 'Los estatutos son un documento de texto',
+  'refusal.said.not_text.onlyATextDocumentIsKept':
+    'Solo un documento de texto se guarda como plantilla',
+  'refusal.said.not_text.onlyATextDocumentIsShared':
+    'Solo un documento de texto se comparte por enlace',
+  'refusal.said.not_voting.thisMotionIsNotBeingVoted': 'Esta moción no se está votando',
+  'refusal.said.not_voting.thisMotionIsNotTakingVotes': 'Esta moción no admite votos',
+  'refusal.said.overlap.anotherTermOfThisSeatFalls': 'Otro periodo de este cargo cae en esos días',
+  'refusal.said.overlap.thatTimeAlreadyHasABlock': 'Esa hora ya tiene un bloque',
+  'refusal.said.overlap.thisShiftOverlapsOneYouSigned':
+    'Este turno se solapa con uno en el que te inscribiste',
+  'refusal.said.parent_cycle.anIssueCannotBePartOf': 'Una tarea no puede formar parte de sí misma',
+  'refusal.said.parent_cycle.thatDocumentIsAlreadyInsideThis':
+    'Ese documento ya está dentro de este',
+  'refusal.said.parent_cycle.thatIssueIsAlreadyPartOf': 'Esa tarea ya forma parte de esta',
+  'refusal.said.password_required.enterYourPasswordToConfirm':
+    'Introduce tu contraseña para confirmar',
+  'refusal.said.person_not_found.askOnlyPeopleInThisWorkspace':
+    'Pregunta solo a personas de este espacio de trabajo',
+  'refusal.said.plan_refused.thePlannerCouldNotReadThat':
+    'El planificador no pudo leer esa descripción',
+  'refusal.said.plan_refused.thePlannerCouldNotReadThat2':
+    'El planificador no pudo leer esa solicitud',
+  'refusal.said.poll_closed.thatPollIsAlreadyClosed': 'Esa encuesta rápida ya está cerrada',
+  'refusal.said.poll_closed.thisPollIsClosed': 'Esta encuesta rápida está cerrada',
+  'refusal.said.private_board.aPrivateBoardCannotBeKept':
+    'Un tablero privado no se puede guardar como plantilla',
+  'refusal.said.proposed.aProposalFromThisStepAlready':
+    'Una sugerencia de este paso ya espera en esa tarea',
+  'refusal.said.release_shipped.aShippedReleaseKeepsItsIssues':
+    'Una versión lanzada conserva sus tareas',
+  'refusal.said.release_shipped.thatReleaseHasAlreadyShipped': 'Esa versión ya se lanzó',
+  'refusal.said.sandboxes_full.aLotOfPeopleAreTrying':
+    'Mucha gente está probando Robis ahora mismo. Inténtalo de nuevo dentro de un rato.',
+  'refusal.said.sandboxes_full.couldNotStartOneTryAgain':
+    'No se pudo iniciar uno; inténtalo de nuevo.',
+  'refusal.said.self.aBoardCannotWaitOnItself': 'Un tablero no puede esperar a sí mismo',
+  'refusal.said.self.anIssueCannotBeRelatedTo':
+    'Una tarea no puede estar relacionada consigo misma',
+  'refusal.said.self.anIssueCannotWaitOnItself': 'Una tarea no puede esperarse a sí misma',
+  'refusal.said.self.thatIsYou': 'Ese eres tú',
+  'refusal.said.set_password.githubCannotConfirmItSYou':
+    'GitHub no puede confirmar que eres tú. Crea una contraseña con «¿Olvidaste tu contraseña?» en la página de inicio de sesión y vuelve a intentarlo.',
+  'refusal.said.social_extras_off.socialExtrasAreTurnedOffIn':
+    'Los extras sociales están desactivados en este espacio de trabajo.',
+  'refusal.said.stale_order.theFieldsChangedMeanwhileOrderThem':
+    'Los campos cambiaron mientras tanto: ordénalos de nuevo',
+  'refusal.said.stale_order.theStatusesChangedMeanwhileOrderThem':
+    'Los estados cambiaron mientras tanto: ordénalos de nuevo',
+  'refusal.said.stale_order.theTypesChangedMeanwhileOrderThem':
+    'Los tipos cambiaron mientras tanto: ordénalos de nuevo',
+  'refusal.said.stories_off.storiesAreTurnedOffInThis':
+    'Las historias están desactivadas en este espacio de trabajo.',
+  'refusal.said.two_factor_unavailable.twoFactorSignInIsNot':
+    'El inicio de sesión en dos pasos aún no está configurado en este servidor. Inténtalo más tarde o pregunta a quien lo administra.',
+  'refusal.said.unsupported_media_type.uploadAJpegPngWebpOr':
+    'Sube una imagen JPEG, PNG, WebP o AVIF',
+  'refusal.said.unsupported_media_type.uploadAJpegPngWebpOr2':
+    'Sube una imagen JPEG, PNG, WebP o AVIF, un PDF, un archivo .txt, .log, .csv o .md, o una nota de voz',
+  'refusal.said.username_taken.thatUsernameIsTaken': 'Ese nombre de usuario ya está en uso',
+  'refusal.said.view_exists.aViewWithThatNameExists': 'Ya existe una vista con ese nombre',
   'refusal.check.sentence': '{field}: {problem}.',
   'refusal.check.theRequest': 'La solicitud',
   'refusal.check.tooLong': 'demasiado largo, como máximo {n} caracteres',

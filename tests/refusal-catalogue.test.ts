@@ -148,6 +148,20 @@ describe('the refusals whose words change', () => {
     expect(genericRefusalWords('es', code, words)).toBe(spanish);
   });
 
+  test('tells apart the fixed sentences one code sends', () => {
+    const survey = said.find(([, words]) => words === 'This survey is closed');
+    const resolution = said.find(
+      ([, words]) => words === 'This resolution closed at its closing time',
+    );
+    expect(genericRefusalWords('es', 'closed', 'This survey is closed')).toBe(
+      es[survey?.[0] as keyof typeof es],
+    );
+    expect(genericRefusalWords('es', 'closed', 'This resolution closed at its closing time')).toBe(
+      es[resolution?.[0] as keyof typeof es],
+    );
+    expect(es[survey?.[0] as keyof typeof es]).not.toBe(es[resolution?.[0] as keyof typeof es]);
+  });
+
   test('keeps the server’s words for English and for words no pattern fits', () => {
     const words = 'You can star up to 20 issues here. Unstar one to make room.';
     expect(genericRefusalWords('en', 'too_many_stars', words)).toBeNull();
