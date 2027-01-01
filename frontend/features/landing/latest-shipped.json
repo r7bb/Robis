@@ -2,6 +2,13 @@
   {
     "date": "2026-12-31",
     "area": "Product",
+    "title": "Share a note on a meeting paper",
+    "brief": "A note of yours on a meeting paper can now be shared with the others reading the same paper: tick Share with the others reading this paper and Save, and it shows under Shared notes for everyone who may open that paper.",
+    "slug": "share-a-note-on-a-meeting-paper"
+  },
+  {
+    "date": "2026-12-31",
+    "area": "Product",
     "title": "Send the papers",
     "brief": "A meeting’s organiser or an admin can Send the papers from its Papers panel: everyone asked who has not declined hears they are ready, in the inbox and by email, with how many of them they may open.",
     "slug": "send-the-papers"
@@ -12,12 +19,5 @@
     "title": "Ask how a meeting went",
     "brief": "Owners and admins can ask how a meeting went from its card once it has started: the new survey form opens filled in as a short review of that meeting, for those invited, to change before it opens.",
     "slug": "ask-how-a-meeting-went"
-  },
-  {
-    "date": "2026-12-31",
-    "area": "Product",
-    "title": "Closed session agenda items",
-    "brief": "In organization mode, whoever edits a meeting’s agenda can mark an item Closed session: members and up see its title and notes, and guests and agents see only that a closed item is on the agenda.",
-    "slug": "closed-session-agenda-items"
   }
 ]

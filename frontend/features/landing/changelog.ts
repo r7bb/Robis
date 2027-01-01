@@ -46,6 +46,27 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-31',
     area: 'Product',
+    title: 'Share a note on a meeting paper',
+    brief:
+      'A note of yours on a meeting paper can now be shared with the others reading the same paper: tick Share with the others reading this paper and Save, and it shows under Shared notes for everyone who may open that paper.',
+    summary:
+      'Notes on meeting papers were only ever the writer’s own. Directors reading the same pack often want to point the others at something before the meeting, such as a figure on page 3 that looks wrong. Each note now has a Share with the others reading this paper choice, off by default. Ticked and saved, the note shows under the paper as one of its Shared notes, on the meeting card (Shared notes with how many) and under the paper in the pack, with the writer’s name, their words and when they last changed it, newest first and at most 50 a paper. Only people who can open the paper see a shared note: guests who may open it see it too, agents never do, and someone who cannot open the document (a paper on a private board they are not on) never sees it. A note stops showing once its writer can no longer open the paper or has left the workspace, and your own note is never repeated in your list. Unticking Share makes the note yours alone again at once, without waiting for Save. Saving the words again keeps the choice. Shared or not, notes stay out of the workspace export, the audit trail and live updates, so others see a shared note the next time they open the papers. Your account copy says which of your notes you shared. The pack still prints without notes.',
+    checked:
+      'Database tests check a shared note listed for another member, the owner and a guest who may open the paper, with the writer’s name, words and when it last changed, and an unshared note listed for nobody; the writer’s own note not repeated in their list while it says it is shared; saving again keeping the choice and unsharing hiding it at once; a new note not shared unless asked and a cleared one shared no more; an agent reading no shared notes; a paper on a private board showing its shared notes to nobody off the board; a writer who may no longer open the paper, and one who left the workspace, no longer listed; at most 50 a paper, newest first; sharing and unsharing writing no audit row and sending no realtime event, and the workspace export holding no notes; and the account copy saying which notes were shared while another reader’s copy holds none of them. Unit tests check a saved note and its sharing taking its paper’s place in a new list, when Save is offered (new words, the same words now shared or no longer shared, never for sharing nothing), when unticking makes a note private at once, the contract taking the choice or leaving it as it was, and the copy in English and Spanish. The existing paper notes and meeting papers tests still pass. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+    feature: {
+      name: 'Shared notes on meeting papers',
+      where:
+        'Meetings, a meeting’s Papers, My notes and Shared notes; the meeting pack, under each paper',
+      layers: [
+        'Screen: a Share with the others reading this paper tick box under My notes, kept with Save and undone at once when unticked; Shared notes with how many on a paper’s row, and under each paper in the pack, with each writer’s name, words and when they last changed them; left off the printed sheets.',
+        'Rules: shown only to people who may open the paper, guests included, never agents; never a note whose writer may no longer open the paper or has left; never your own; at most 50 a paper, newest first; no trail, no event and no export.',
+        'Data: migration 0279 adds meeting_paper_notes.shared_at; the account copy says whether each of your notes was shared.',
+      ],
+    },
+  },
+  {
+    date: '2026-12-31',
+    area: 'Product',
     title: 'Send the papers',
     brief:
       'A meeting’s organiser or an admin can Send the papers from its Papers panel: everyone asked who has not declined hears they are ready, in the inbox and by email, with how many of them they may open.',

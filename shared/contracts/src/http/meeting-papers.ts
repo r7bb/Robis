@@ -4,6 +4,7 @@ import {
   MY_PAPERS_AHEAD_DAYS,
   PAPER_NOTE_MAX,
   PAPERS_RESEND_HOURS,
+  SHARED_PAPER_NOTES_MAX,
 } from '../meeting-papers.ts';
 import { hasControlCharacters, uuid } from '../schemas.ts';
 import { workspaceParams } from './common.ts';
@@ -21,6 +22,16 @@ import { shortNoticeSchema } from './meetings.ts';
 const meetingParams = workspaceParams.extend({ meetingId: z.string() });
 const paperParams = meetingParams.extend({ documentId: z.string() });
 
+/** Someone else's note on a paper, shared with the others who may open it. */
+const sharedNote = z.object({
+  userId: uuid,
+  /** The writer's display name. */
+  name: z.string(),
+  note: z.string(),
+  /** When the note was last changed. */
+  updatedAt: timestamp,
+});
+
 const paper = z.object({
   documentId: uuid,
   title: z.string(),
@@ -31,14 +42,24 @@ const paper = z.object({
   readCount: z.number().int(),
   /** Who put it on the meeting; null once their account has gone. */
   addedByName: z.string().nullable(),
-  /** Your own notes on it, never anyone else's; null when you have none. */
+  /** Your own notes on it; null when you have none. */
   myNote: z.string().nullable(),
+  /** Whether you have shared your note with the others who may open the paper. */
+  myNoteShared: z.boolean(),
+  /**
+   * The notes others shared on it, newest first, at most
+   * SHARED_PAPER_NOTES_MAX: only from people still in the workspace who may
+   * still open the paper, never your own. Empty for an agent.
+   */
+  sharedNotes: z.array(sharedNote),
 });
 
 /** Your own notes on a paper as saved: null once cleared. */
 const paperNote = z.object({
   myNote: z.string().nullable(),
   updatedAt: timestamp.nullable(),
+  /** Whether the note is shared with the others who may open the paper; false once cleared. */
+  shared: z.boolean(),
 });
 
 const papersAnswer = z.object({
@@ -91,7 +112,7 @@ export const meetingPaperContracts = {
     method: 'GET',
     path: '/workspaces/:workspaceId/meetings/:meetingId/papers',
     summary:
-      'A meeting’s papers in order, each with whether you have read it and how many have, leaving out any document you may not open.',
+      'A meeting’s papers in order, each with whether you have read it and how many have, your own note and the notes others shared on it, leaving out any document you may not open.',
     params: meetingParams,
     response: papersAnswer,
   }),
@@ -129,16 +150,24 @@ export const meetingPaperContracts = {
   'meetingPapers.note': contract({
     method: 'PUT',
     path: '/workspaces/:workspaceId/meetings/:meetingId/papers/:documentId/note',
-    summary: `Save your own notes on a paper, at most ${PAPER_NOTE_MAX} characters; blank clears them. Only you read them: they are in no list, export or trail of anyone else’s. For people who may open the paper, not agents.`,
+    summary: `Save your own notes on a paper, at most ${PAPER_NOTE_MAX} characters; blank clears them. Unshared, only you read them. Shared, the others who may open the paper read them under it (people, not agents), at most ${SHARED_PAPER_NOTES_MAX} a paper, newest first; shared = false makes them yours alone again at once, and leaving shared out keeps the choice as it was, and leaving text out changes only the sharing (nothing when there is no note). Notes are in no workspace export, trail or realtime event. For people who may open the paper, not agents.`,
     params: paperParams,
-    body: z.object({
-      text: z
-        .string()
-        .max(PAPER_NOTE_MAX, `Notes on a paper are at most ${PAPER_NOTE_MAX} characters`)
-        .refine((value) => !hasControlCharacters(value), {
-          message: 'Remove the control characters from the notes',
-        }),
-    }),
+    body: z
+      .object({
+        /** Left out, the words stay as they are and only the sharing changes. */
+        text: z
+          .string()
+          .max(PAPER_NOTE_MAX, `Notes on a paper are at most ${PAPER_NOTE_MAX} characters`)
+          .refine((value) => !hasControlCharacters(value), {
+            message: 'Remove the control characters from the notes',
+          })
+          .optional(),
+        /** Share the note with the others who may open the paper; left out, as it was (a new note is not shared). */
+        shared: z.boolean().optional(),
+      })
+      .refine((body) => body.text !== undefined || body.shared !== undefined, {
+        message: 'Send the notes, whether they are shared, or both',
+      }),
     response: paperNote,
   }),
   'meetingPapers.unread': contract({

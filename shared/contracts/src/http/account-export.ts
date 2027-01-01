@@ -338,9 +338,10 @@ const accountCopy = z.object({
     .default([]),
   /**
    * Your own notes on meeting papers: the workspace, the meeting and when
-   * it starts, the paper's title, what you wrote and when. Only yours, and
-   * in nobody else's copy or export. One on a paper whose document you may
-   * no longer open stays here until you leave the workspace.
+   * it starts, the paper's title, what you wrote and when, and whether you
+   * shared it with the others reading the paper. Only yours, and in nobody
+   * else's copy or export. One on a paper whose document you may no longer
+   * open stays here until you leave the workspace.
    */
   paperNotes: z
     .array(
@@ -351,6 +352,8 @@ const accountCopy = z.object({
         paper: z.string(),
         note: z.string(),
         updatedAt: timestamp,
+        /** Whether you shared it with the others who may open the paper. */
+        shared: z.boolean().default(false),
       }),
     )
     .default([]),

@@ -58905,7 +58905,7 @@
     "/workspaces/{workspaceId}/meetings/{meetingId}/papers": {
       "get": {
         "operationId": "meetingPapers.list",
-        "summary": "A meeting’s papers in order, each with whether you have read it and how many have, leaving out any document you may not open.",
+        "summary": "A meeting’s papers in order, each with whether you have read it and how many have, your own note and the notes others shared on it, leaving out any document you may not open.",
         "parameters": [
           {
             "name": "workspaceId",
@@ -59044,6 +59044,48 @@
                               "string",
                               "null"
                             ]
+                          },
+                          "myNoteShared": {
+                            "type": "boolean"
+                          },
+                          "sharedNotes": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "userId": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                },
+                                "name": {
+                                  "type": "string"
+                                },
+                                "note": {
+                                  "type": "string"
+                                },
+                                "updatedAt": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "format": "date-time"
+                                    },
+                                    {
+                                      "type": "string",
+                                      "format": "date-time",
+                                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "userId",
+                                "name",
+                                "note",
+                                "updatedAt"
+                              ],
+                              "additionalProperties": false
+                            }
                           }
                         },
                         "required": [
@@ -59053,7 +59095,9 @@
                           "readByMe",
                           "readCount",
                           "addedByName",
-                          "myNote"
+                          "myNote",
+                          "myNoteShared",
+                          "sharedNotes"
                         ],
                         "additionalProperties": false
                       }
@@ -59271,6 +59315,48 @@
                               "string",
                               "null"
                             ]
+                          },
+                          "myNoteShared": {
+                            "type": "boolean"
+                          },
+                          "sharedNotes": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "userId": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                },
+                                "name": {
+                                  "type": "string"
+                                },
+                                "note": {
+                                  "type": "string"
+                                },
+                                "updatedAt": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "format": "date-time"
+                                    },
+                                    {
+                                      "type": "string",
+                                      "format": "date-time",
+                                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "userId",
+                                "name",
+                                "note",
+                                "updatedAt"
+                              ],
+                              "additionalProperties": false
+                            }
                           }
                         },
                         "required": [
@@ -59280,7 +59366,9 @@
                           "readByMe",
                           "readCount",
                           "addedByName",
-                          "myNote"
+                          "myNote",
+                          "myNoteShared",
+                          "sharedNotes"
                         ],
                         "additionalProperties": false
                       }
@@ -59476,7 +59564,7 @@
     "/workspaces/{workspaceId}/meetings/{meetingId}/papers/{documentId}/note": {
       "put": {
         "operationId": "meetingPapers.note",
-        "summary": "Save your own notes on a paper, at most 4000 characters; blank clears them. Only you read them: they are in no list, export or trail of anyone else’s. For people who may open the paper, not agents.",
+        "summary": "Save your own notes on a paper, at most 4000 characters; blank clears them. Unshared, only you read them. Shared, the others who may open the paper read them under it (people, not agents), at most 50 a paper, newest first; shared = false makes them yours alone again at once, and leaving shared out keeps the choice as it was, and leaving text out changes only the sharing (nothing when there is no note). Notes are in no workspace export, trail or realtime event. For people who may open the paper, not agents.",
         "parameters": [
           {
             "name": "workspaceId",
@@ -59516,11 +59604,11 @@
                   "text": {
                     "type": "string",
                     "maxLength": 4000
+                  },
+                  "shared": {
+                    "type": "boolean"
                   }
-                },
-                "required": [
-                  "text"
-                ]
+                }
               }
             }
           }
@@ -59559,11 +59647,15 @@
                           "type": "null"
                         }
                       ]
+                    },
+                    "shared": {
+                      "type": "boolean"
                     }
                   },
                   "required": [
                     "myNote",
-                    "updatedAt"
+                    "updatedAt",
+                    "shared"
                   ],
                   "additionalProperties": false
                 }
@@ -152262,6 +152354,10 @@
                                 "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
                               }
                             ]
+                          },
+                          "shared": {
+                            "default": false,
+                            "type": "boolean"
                           }
                         },
                         "required": [
@@ -152270,7 +152366,8 @@
                           "meetingStartsAt",
                           "paper",
                           "note",
-                          "updatedAt"
+                          "updatedAt",
+                          "shared"
                         ],
                         "additionalProperties": false
                       }

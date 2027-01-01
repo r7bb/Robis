@@ -6,8 +6,10 @@ import {
   matchingDocuments,
   movePaper,
   NOTE_LEFT_SHOWN_FROM,
+  noteChanged,
   noteCharsLeft,
   readLine,
+  unshareAtOnce,
   withMyNote,
   withoutPaper,
   withPaper,
@@ -99,17 +101,50 @@ describe('the trail', () => {
 
 describe('your own notes on a paper', () => {
   const papers = [
-    { documentId: 'a', title: 'Accounts', myNote: null },
-    { documentId: 'b', title: 'Plan', myNote: 'Old words' },
+    { documentId: 'a', title: 'Accounts', myNote: null, myNoteShared: false },
+    { documentId: 'b', title: 'Plan', myNote: 'Old words', myNoteShared: true },
   ];
+  const saved = (myNote: string | null, shared = false) => ({ myNote, shared });
 
   test('a saved note takes its paper’s place in a new list; the old list is left as it was', () => {
-    const next = withMyNote(papers, 'a', 'Ask about reserves');
+    const next = withMyNote(papers, 'a', saved('Ask about reserves', true));
     expect(next.map((one) => one.myNote)).toEqual(['Ask about reserves', 'Old words']);
+    expect(next.map((one) => one.myNoteShared)).toEqual([true, true]);
     expect(next[1]).toBe(papers[1]);
     expect(papers[0]?.myNote).toBeNull();
-    expect(withMyNote(papers, 'b', null).map((one) => one.myNote)).toEqual([null, null]);
-    expect(withMyNote(papers, 'nowhere', 'x')).toEqual(papers);
+    expect(papers[0]?.myNoteShared).toBe(false);
+    const cleared = withMyNote(papers, 'b', saved(null));
+    expect(cleared.map((one) => one.myNote)).toEqual([null, null]);
+    expect(cleared.map((one) => one.myNoteShared)).toEqual([false, false]);
+    expect(withMyNote(papers, 'nowhere', saved('x'))).toEqual(papers);
+  });
+
+  test.each([
+    ['nothing typed and nothing saved', { text: '', shared: false }, null, false, false],
+    ['the same words', { text: 'Words', shared: false }, 'Words', false, false],
+    [
+      'the same words with spaces at the ends',
+      { text: ' Words\n', shared: true },
+      'Words',
+      true,
+      false,
+    ],
+    ['new words', { text: 'Other words', shared: false }, 'Words', false, true],
+    ['the same words, now to be shared', { text: 'Words', shared: true }, 'Words', false, true],
+    ['the same words, no longer shared', { text: 'Words', shared: false }, 'Words', true, true],
+    ['sharing with nothing typed', { text: '  ', shared: true }, null, false, false],
+    ['words cleared', { text: '', shared: false }, 'Words', false, true],
+  ])('%s: Save is offered is %p', (_, draft, note, shared, changed) => {
+    expect(noteChanged(draft, { note, shared })).toBe(changed);
+  });
+
+  test.each([
+    ['a shared note unticked', { note: 'Words', shared: true }, false, true],
+    ['a shared note ticked again', { note: 'Words', shared: true }, true, false],
+    ['an unshared note unticked', { note: 'Words', shared: false }, false, false],
+    ['no note yet', { note: null, shared: false }, false, false],
+  ])('%s makes it private at once is %p', (_, savedNote, checked, atOnce) => {
+    expect(unshareAtOnce(savedNote, checked)).toBe(atOnce);
   });
 
   test.each([
@@ -128,6 +163,23 @@ describe('your own notes on a paper', () => {
     expect(body.safeParse({ text: 'x'.repeat(PAPER_NOTE_MAX) }).success).toBe(true);
     expect(body.safeParse({ text: 'x'.repeat(PAPER_NOTE_MAX + 1) }).success).toBe(false);
     expect(body.safeParse({ text: '' }).success).toBe(true);
+  });
+
+  test('the contract takes a choice to share, or none to keep it as it was', () => {
+    const body = contracts['meetingPapers.note'].body;
+    expect(body.parse({ text: 'x', shared: true })).toEqual({ text: 'x', shared: true });
+    expect(body.parse({ text: 'x' })).toEqual({ text: 'x' });
+    expect(body.safeParse({ text: 'x', shared: 'yes' }).success).toBe(false);
+  });
+
+  test('names the choice and who sees a shared note, in English and Spanish', () => {
+    expect(translate('en', 'paperNotes.share')).toBe('Share with the others reading this paper');
+    expect(translate('en', 'paperNotes.sharedAbout')).toBe(
+      'Only people who can open this paper see a shared note.',
+    );
+    expect(translate('en', 'paperNotes.sharedHeading')).toBe('Shared notes');
+    expect(translate('es', 'paperNotes.share')).toBe('Compartir con quienes leen este documento');
+    expect(translate('es', 'paperNotes.sharedHeading')).toBe('Notas compartidas');
   });
 
   test('says only you can see them, and counts down in English and Spanish', () => {

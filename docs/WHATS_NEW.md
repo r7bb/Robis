@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Share a note on a meeting paper** (2026-12-31). A note of yours on a
+  meeting paper can now be shared with the others reading the same paper:
+  tick Share with the others reading this paper and Save, and it shows under
+  Shared notes for everyone who may open that paper.
 - **Send the papers** (2026-12-31). A meeting’s organiser or an admin can
   Send the papers from its Papers panel: everyone asked who has not declined
   hears they are ready, in the inbox and by email, with how many of them

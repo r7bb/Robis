@@ -9,9 +9,10 @@ import { documents } from './schema.ts';
  * this condition, so a draft is not listed, opened, searched, joined live,
  * read back in its history or commented on by anyone else, an admin or
  * owner included. The same goes for a document on a private board
- * (`board-access.ts`) for anyone not on the board.
+ * (`board-access.ts`) for anyone not on the board. The reader may be a
+ * column (qualified with its table) to ask it of each row's own person.
  */
-export function documentVisibleTo(userId: string): SQL {
+export function documentVisibleTo(userId: string | SQL): SQL {
   return and(
     or(eq(documents.draft, false), eq(documents.createdBy, userId)),
     // A document kept on a private board is that board's: read only by its people.

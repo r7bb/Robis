@@ -3571,7 +3571,7 @@ Put a meeting’s notice on the workspace’s public record, or take it off: its
 
 ### `GET /workspaces/{workspaceId}/meetings/{meetingId}/papers`
 
-A meeting’s papers in order, each with whether you have read it and how many have, leaving out any document you may not open.
+A meeting’s papers in order, each with whether you have read it and how many have, your own note and the notes others shared on it, leaving out any document you may not open.
 
 - Answers: 200
 - Name: `meetingPapers.list`
@@ -3586,9 +3586,9 @@ Set a meeting’s papers, in order, at most 20: for its organiser or an admin. E
 
 ### `PUT /workspaces/{workspaceId}/meetings/{meetingId}/papers/{documentId}/note`
 
-Save your own notes on a paper, at most 4000 characters; blank clears them. Only you read them: they are in no list, export or trail of anyone else’s. For people who may open the paper, not agents.
+Save your own notes on a paper, at most 4000 characters; blank clears them. Unshared, only you read them. Shared, the others who may open the paper read them under it (people, not agents), at most 50 a paper, newest first; shared = false makes them yours alone again at once, and leaving shared out keeps the choice as it was, and leaving text out changes only the sharing (nothing when there is no note). Notes are in no workspace export, trail or realtime event. For people who may open the paper, not agents.
 
-- Body: `text` (required)
+- Body: `text`, `shared`
 - Answers: 200
 - Name: `meetingPapers.note`
 

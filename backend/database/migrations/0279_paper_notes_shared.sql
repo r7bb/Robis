@@ -1,0 +1,2 @@
+-- When a note on a meeting paper was shared with the others who may open the paper; null while it is its writer's alone.
+ALTER TABLE "meeting_paper_notes" ADD COLUMN "shared_at" timestamp with time zone;

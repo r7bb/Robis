@@ -9,6 +9,7 @@ import { EditPapers } from './edit-papers.tsx';
 import { PaperNoteEditor, PaperNoteToggle } from './paper-note.tsx';
 import { readLine } from './papers-model.ts';
 import { SendPapers } from './send-papers.tsx';
+import { SharedNotesList, SharedNotesToggle } from './shared-notes.tsx';
 import { type MeetingPaper, useMarkPaperRead, useMeetingPapers } from './use-papers.ts';
 
 const TOGGLE =
@@ -126,7 +127,7 @@ function PapersPanel({
   );
 }
 
-/** One paper: its link, how many have read it, your own mark, and your own notes. */
+/** One paper: its link, how many have read it, your own mark, your own notes, and notes others shared. */
 function PaperRow({
   workspaceId,
   meetingId,
@@ -145,7 +146,10 @@ function PaperRow({
   const { t } = useT();
   const line = readLine(paper.readCount, attendeeCount);
   const [noting, setNoting] = useState(false);
+  const [reading, setReading] = useState(false);
   const notesId = useId();
+  const sharedId = useId();
+  const sharedCount = paper.sharedNotes.length;
   return (
     <li className="flex flex-wrap items-center gap-x-2 gap-y-1">
       <Link
@@ -180,10 +184,19 @@ function PaperRow({
       </button>
       <PaperNoteToggle
         hasNote={paper.myNote !== null}
+        shared={paper.myNoteShared}
         open={noting}
         controls={notesId}
         onToggle={() => setNoting((was) => !was)}
       />
+      {sharedCount > 0 ? (
+        <SharedNotesToggle
+          count={sharedCount}
+          open={reading}
+          controls={sharedId}
+          onToggle={() => setReading((was) => !was)}
+        />
+      ) : null}
       {noting ? (
         <PaperNoteEditor
           id={notesId}
@@ -191,6 +204,9 @@ function PaperRow({
           meetingId={meetingId}
           paper={paper}
         />
+      ) : null}
+      {reading && sharedCount > 0 ? (
+        <SharedNotesList id={sharedId} notes={paper.sharedNotes} />
       ) : null}
     </li>
   );

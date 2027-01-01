@@ -73,15 +73,37 @@ export function readLine(readCount: number, attendeeCount: number): ReadLine {
 }
 
 /** A paper as far as your own note on it goes. */
-type NotedPaper = { documentId: string; myNote: string | null };
+type NotedPaper = { documentId: string; myNote: string | null; myNoteShared: boolean };
 
-/** The papers with your note on one put in place of the old; the list given is left as it was. */
+/** Your note as the server last saved it: its words (null for none) and whether it is shared. */
+export type SavedNote = { note: string | null; shared: boolean };
+
+/** The papers with your saved note on one put in place of the old; the list given is left as it was. */
 export function withMyNote<T extends NotedPaper>(
   papers: readonly T[],
   documentId: string,
-  myNote: string | null,
+  saved: { myNote: string | null; shared: boolean },
 ): T[] {
-  return papers.map((paper) => (paper.documentId === documentId ? { ...paper, myNote } : paper));
+  return papers.map((paper) =>
+    paper.documentId === documentId
+      ? { ...paper, myNote: saved.myNote, myNoteShared: saved.shared }
+      : paper,
+  );
+}
+
+/**
+ * Whether there is anything to save: new words (blank clears a note), or
+ * the same words with sharing turned on or off. Sharing nothing is nothing.
+ */
+export function noteChanged(draft: { text: string; shared: boolean }, saved: SavedNote): boolean {
+  const text = draft.text.trim();
+  if (text !== (saved.note ?? '')) return true;
+  return text !== '' && draft.shared !== saved.shared;
+}
+
+/** Unticking Share on a note already shared makes it private at once, without waiting for Save. */
+export function unshareAtOnce(saved: SavedNote, checked: boolean): boolean {
+  return saved.note !== null && saved.shared && !checked;
 }
 
 /** How near the end the characters left are shown. */

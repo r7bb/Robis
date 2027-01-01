@@ -183,7 +183,7 @@ describe('writing your own notes', () => {
 
     const cleared = await write(s, s.ana, s.docs.accounts, '   ');
     expect(cleared.statusCode).toBe(200);
-    expect(cleared.json() as unknown).toEqual({ myNote: null, updatedAt: null });
+    expect(cleared.json() as unknown).toEqual({ myNote: null, updatedAt: null, shared: false });
     expect((await notesSeen(s, s.ana)).Accounts).toBeNull();
     expect(await storedNotes(s.workspaceId)).toEqual([]);
     // Clearing what is not there changes nothing.

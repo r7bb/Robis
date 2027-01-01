@@ -169,15 +169,25 @@ meeting.
 **Notes on papers.** Each paper on a meeting has My notes, on the meeting
 card and under the paper in its pack: plain words of your own, up to 4,000
 characters, kept with Save, and a filled mark on the paper once you have
-some. Only you can see them in Robis: no other member, admin or owner reads
-them through the app, and they are left out of the workspace export, the
-audit trail and the realtime events (not even that a note was written is
-recorded). Anyone who may open the paper keeps notes on it, guests included;
-agents do not. Notes on a paper whose document you can no longer open are
-hidden there but stay in your account copy. Taking the paper off the
-meeting, or its document or meeting going, clears the notes on it; leaving
-or being removed from the workspace clears yours there, and deleting your
-account clears them all. The pack prints without them.
+some. Until you share them, only you can see them in Robis: no other member,
+admin or owner reads them through the app. Tick Share with the others
+reading this paper and Save, and the note shows under Shared notes, with
+your name and when you last changed it, to everyone else who may open that
+paper, guests included; agents never read it, and people who cannot open
+the document never see it. Unticking Share makes the note yours alone again
+at once. A shared note stops showing once its writer can no longer open the
+paper or has left the workspace, and your own note is never repeated in
+your Shared notes. Each paper lists at most 50 shared notes, newest first.
+Shared or not, notes are left out of the workspace export, the audit trail
+and the realtime events (not even that a note was written or shared is
+recorded), so others see a shared note when they next open the papers.
+Anyone who may open the paper keeps notes on it, guests included; agents do
+not. Notes on a paper whose document you can no longer open are hidden
+there but stay in your account copy, which also says which ones you
+shared. Taking the paper off the meeting, or its document or meeting going,
+clears the notes on it; leaving or being removed from the workspace clears
+yours there, and deleting your account clears them all. The pack prints
+without notes, yours or shared.
 
 **Meeting agendas.** A meeting's agenda lists its items in order, for every
 meeting; the agenda text written with the meeting stays as its summary.

@@ -164,6 +164,10 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **Share a note on a meeting paper.** A note of yours on a meeting paper
+  can now be shared with the others reading the same paper: tick Share with
+  the others reading this paper and Save, and it shows under Shared notes
+  for everyone who may open that paper.
 - **Send the papers.** A meeting’s organiser or an admin can Send the papers
   from its Papers panel: everyone asked who has not declined hears they are
   ready, in the inbox and by email, with how many of them they may open.
@@ -171,10 +175,6 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
   from its card once it has started: the new survey form opens filled in as
   a short review of that meeting, for those invited, to change before it
   opens.
-- **Closed session agenda items.** In organization mode, whoever edits a
-  meeting’s agenda can mark an item Closed session: members and up see its
-  title and notes, and guests and agents see only that a closed item is on
-  the agenda.
 
 <!-- latest:end -->
 

@@ -7545,9 +7545,11 @@ export const meetingPaperReads = pgTable(
 
 /**
  * A person's own notes on a meeting's paper, made while preparing: one
- * row per person per paper, read and written only by them. Taking the
- * paper off the meeting, or the meeting or document going, clears them;
- * leaving the workspace or deleting the account clears theirs.
+ * row per person per paper, written only by them and read only by them
+ * unless they share it (`shared_at`), when the others who may open the
+ * paper read it too. Taking the paper off the meeting, or the meeting or
+ * document going, clears them; leaving the workspace or deleting the
+ * account clears theirs.
  */
 export const meetingPaperNotes = pgTable(
   'meeting_paper_notes',
@@ -7562,6 +7564,8 @@ export const meetingPaperNotes = pgTable(
       .references(() => workspaces.id, { onDelete: 'cascade' }),
     body: text('body').notNull(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+    /** When its writer shared it with the others reading the paper; null while it is theirs alone. */
+    sharedAt: timestamp('shared_at', { withTimezone: true }),
   },
   (t) => [
     primaryKey({ columns: [t.meetingId, t.documentId, t.userId] }),

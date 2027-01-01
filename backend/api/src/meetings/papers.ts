@@ -20,6 +20,7 @@ import { and, asc, count, eq, inArray, sql } from 'drizzle-orm';
 import { ApiError } from '../errors.ts';
 import { noticeColumns, shortNoticeOf } from './notice-period.ts';
 import { notesOfViewer } from './paper-notes.ts';
+import { type SharedPaperNote, sharedNotesFor } from './paper-notes-shared.ts';
 
 /**
  * A meeting's papers (a board pack): the workspace documents to read
@@ -179,21 +180,36 @@ async function attendeeCount(db: Executor, workspaceId: string, meetingId: strin
   return row?.people ?? 0;
 }
 
-/** A meeting's papers as the viewer reads them, with their own notes on each. */
+const NO_SHARED_NOTES = new Map<string, SharedPaperNote[]>();
+
+/**
+ * A meeting's papers as the viewer reads them, with their own notes on
+ * each and, for a person (not an agent), the notes others shared on it.
+ */
 export async function papersOf(
   db: Executor,
   workspaceId: string,
   meetingId: string,
-  viewer: { id: string; canEdit: boolean; canSend: boolean; seesCommittee: boolean },
+  viewer: {
+    id: string;
+    canEdit: boolean;
+    canSend: boolean;
+    seesCommittee: boolean;
+    readsSharedNotes: boolean;
+  },
 ) {
-  const [{ papersSentAt, ...summary }, papers, counts, mine, notes, attendees] = await Promise.all([
-    meetingSummary(db, workspaceId, meetingId),
-    visiblePapers(db, workspaceId, meetingId, viewer.id),
-    readCounts(db, workspaceId, meetingId),
-    readByViewer(db, workspaceId, meetingId, viewer.id),
-    notesOfViewer(db, workspaceId, meetingId, viewer.id),
-    attendeeCount(db, workspaceId, meetingId),
-  ]);
+  const [{ papersSentAt, ...summary }, papers, counts, mine, notes, shared, attendees] =
+    await Promise.all([
+      meetingSummary(db, workspaceId, meetingId),
+      visiblePapers(db, workspaceId, meetingId, viewer.id),
+      readCounts(db, workspaceId, meetingId),
+      readByViewer(db, workspaceId, meetingId, viewer.id),
+      notesOfViewer(db, workspaceId, meetingId, viewer.id),
+      viewer.readsSharedNotes
+        ? sharedNotesFor(db, workspaceId, meetingId, viewer.id)
+        : NO_SHARED_NOTES,
+      attendeeCount(db, workspaceId, meetingId),
+    ]);
   // Guests and agents never learn which committee a meeting is for.
   const meeting = viewer.seesCommittee ? summary : { ...summary, committeeName: null };
   return {
@@ -203,7 +219,9 @@ export async function papersOf(
       readByMe: mine.has(paper.documentId),
       readCount: counts.get(paper.documentId) ?? 0,
       // Only the viewer's own, and only on a paper they may still open.
-      myNote: notes.get(paper.documentId) ?? null,
+      myNote: notes.get(paper.documentId)?.body ?? null,
+      myNoteShared: notes.get(paper.documentId)?.shared ?? false,
+      sharedNotes: shared.get(paper.documentId) ?? [],
     })),
     attendeeCount: attendees,
     canEdit: viewer.canEdit,

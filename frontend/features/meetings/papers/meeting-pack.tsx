@@ -19,6 +19,7 @@ import { PackAgenda } from '../agenda/pack-agenda.tsx';
 import { useActionsArising, useMeetingAgenda } from '../agenda/use-agenda.ts';
 import { ShortNoticeMark } from '../short-notice.tsx';
 import { PaperNoteEditor } from './paper-note.tsx';
+import { SharedNotesList } from './shared-notes.tsx';
 import { type MeetingPaper, useMeetingPapers } from './use-papers.ts';
 
 const BUTTON =
@@ -29,7 +30,8 @@ const BUTTON =
  * times, the actions from the last meeting, and each of its papers in full, in reading order, one to a printed
  * sheet, to print or save as a PDF.
  * Only the papers the reader may open are in it, as on the meeting. Under
- * each, the reader's own notes on it, kept off the printed sheets.
+ * each, the reader's own notes on it and the notes others shared on it,
+ * kept off the printed sheets.
  */
 export function MeetingPack({
   workspaceId,
@@ -262,7 +264,10 @@ function PackPaper({
   );
 }
 
-/** Your own notes under a paper in the pack: on screen only, never on the printed sheets. */
+/**
+ * Your own notes under a paper in the pack, and the notes others shared on
+ * it: on screen only, never on the printed sheets.
+ */
 function PackPaperNote({
   workspaceId,
   meetingId,
@@ -284,6 +289,11 @@ function PackPaperNote({
         {t('paperNotes.heading')}
       </h3>
       <PaperNoteEditor workspaceId={workspaceId} meetingId={meetingId} paper={paper} />
+      {paper.sharedNotes.length > 0 ? (
+        <div className="mt-4 border-t border-line/70 pt-3">
+          <SharedNotesList notes={paper.sharedNotes} headingLevel="h3" />
+        </div>
+      ) : null}
     </section>
   );
 }

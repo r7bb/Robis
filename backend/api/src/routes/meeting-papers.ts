@@ -36,7 +36,8 @@ const MY_PAPER_READS_PER_MINUTE = 30;
  * A meeting's papers (a board pack), for every meeting, not only in
  * organization mode. Whoever may read the meeting reads its papers, each
  * only where its document is theirs to open, and marks them as read for
- * themselves, and keep their own notes on them that nobody else reads;
+ * themselves, and keep their own notes on them, which nobody else reads
+ * unless the writer shares them with the others who may open the paper;
  * whoever may manage the meeting (its organiser, or an admin) sets them,
  * and, as a person, sends them to the people asked once they are ready.
  * A called-off meeting keeps its papers, read and set as ever.
@@ -117,6 +118,7 @@ export async function meetingPaperRoutes(app: FastifyInstance, opts: { db: Datab
         canEdit,
         canSend,
         seesCommittee,
+        readsSharedNotes: currentUser(request).kind !== 'agent',
       });
     },
   );
@@ -145,11 +147,13 @@ export async function meetingPaperRoutes(app: FastifyInstance, opts: { db: Datab
         );
       });
       await publishEvent(db, { type: 'meeting.changed', workspaceId, meetingId, actorId: userId });
+      const person = currentUser(request).kind !== 'agent';
       return papersOf(db, workspaceId, meetingId, {
         id: userId,
         canEdit: true,
-        canSend: currentUser(request).kind !== 'agent',
+        canSend: person,
         seesCommittee: committeesShownTo(role),
+        readsSharedNotes: person,
       });
     },
   );
@@ -194,18 +198,18 @@ export async function meetingPaperRoutes(app: FastifyInstance, opts: { db: Datab
     },
   );
 
-  // A note is the writer's own: no event and no trail, not even that one was written.
+  // A note is the writer's own, shared or not: no event and no trail, not even that one was written.
   serve(
     app,
     contracts['meetingPapers.note'],
     { preHandler: noting },
-    async (request, { params: { meetingId, documentId }, body: { text } }) => {
+    async (request, { params: { meetingId, documentId }, body: { text, shared } }) => {
       if (currentUser(request).kind === 'agent') {
         throw ApiError.forbidden('People keep notes on papers, not agents');
       }
       const { workspaceId, userId, meeting } = await meetingFor(request, meetingId);
       const paper = { workspaceId, meetingId: meeting.id, documentId };
-      return db.transaction((tx) => saveNote(tx, paper, userId, text));
+      return db.transaction((tx) => saveNote(tx, paper, userId, { text, shared }));
     },
   );
 
