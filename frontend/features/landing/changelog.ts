@@ -46,13 +46,24 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2027-01-01',
     area: 'Product',
+    title: 'Two hundred more refusals speak Spanish',
+    brief:
+      'With Spanish chosen, 209 more of the reasons Robis gives for not doing something, such as That user is already a member or Settle the open amendment first, now read in Spanish.',
+    summary:
+      'After the everyday refusals, those with a reason of their own still came in the server’s English. Each of 209 of them always says the same sentence, so the app now keeps that sentence and its Spanish by the refusal’s code, and a reader using Spanish gets the Spanish. A test reads the server’s code and checks that every kept sentence is exactly what the server sends, and that the code is used nowhere else where its words could differ, so a reworded refusal cannot show stale Spanish. Refusals whose words change with what was refused, such as naming a limit or a title, still come in English. The Spanish is a draft for a native speaker to read, like the rest.',
+    checked:
+      'A test reads every refusal in the API’s source and checks the 209 entries against it: the same words, no other words with the same code, and the code used nowhere else. It checks each has Spanish different from the English, and that a Spanish reader gets it while an English reader and an unknown code keep the server’s words. The existing refusal tests still pass. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+  },
+  {
+    date: '2027-01-01',
+    area: 'Product',
     title: 'A page that could not open says why in its browser tab',
     brief:
       'When an issue, document, board or profile cannot be opened, the browser tab now says why, such as Issue not found · Robis, instead of Robis alone.',
     summary:
       'A page that could not open its thing, because it does not exist or you may not see it, said so on the page but left the browser tab at plain Robis, so in a row of tabs or in the browser’s history it could not be told from any other. The shared message such pages show now names the tab too, with the same words in the chosen language and without the closing full stop.',
     checked:
-      'Seen on robis.me before the change, in the sandbox on a phone with Spanish chosen: an issue that does not exist said No se encontró lo que buscabas. on the page and Robis in the tab. Unit tests check the words put in the tab, a long reason cut as any part of a tab is, and that the shared primitives stay usable from the server while a small browser part names the tab. The existing tab title tests still pass. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+      'Seen on robis.me before the change, in the sandbox on a phone with Spanish chosen: an issue that does not exist said No se encontró lo que buscabas. on the page and Robis in the tab. Unit tests check the words put in the tab, a long reason cut as any part of a tab is, and that the shared primitives stay usable from the server while a small browser part names the tab. The existing tab title tests still pass. Lint, typecheck, knip and the docs link check pass. Seen on robis.me after the change, in the sandbox on a phone: an issue that does not exist named the tab No se encontró lo que buscabas · Robis with Spanish chosen, and Issue not found · Robis with English.',
   },
   {
     date: '2027-01-01',

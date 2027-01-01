@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Two hundred more refusals speak Spanish** (2027-01-01). With Spanish
+  chosen, 209 more of the reasons Robis gives for not doing something, such
+  as That user is already a member or Settle the open amendment first, now
+  read in Spanish.
 - **A page that could not open says why in its browser tab** (2027-01-01).
   When an issue, document, board or profile cannot be opened, the browser
   tab now says why, such as Issue not found · Robis, instead of Robis alone.

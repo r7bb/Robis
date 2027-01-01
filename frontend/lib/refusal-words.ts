@@ -7,7 +7,7 @@
 
 import { formatLocale } from './i18n/format.ts';
 import { DEFAULT_LOCALE, type Locale } from './i18n/locales.ts';
-import type { MessageKey } from './i18n/messages/en.ts';
+import { en, type MessageKey } from './i18n/messages/en.ts';
 import { translate, translatePlural } from './i18n/translate.ts';
 
 const MINUTE = 60;
@@ -42,14 +42,22 @@ const GENERIC: Readonly<Record<string, MessageKey>> = {
   rate_limited: 'rateLimit.shortly',
 };
 
+/** A code with words of its own in the app's tables (checked against the server's by a test). */
+function ownCodeKey(code: string): MessageKey | null {
+  const key = `refusal.code.${code}`;
+  return Object.hasOwn(en, key) ? (key as MessageKey) : null;
+}
+
 /**
- * A generic refusal in the reader's language, or null to keep the server's
- * words: always for English, which the server writes and where its words
- * name the thing ("Meeting not found"), and for a refusal with a code of
- * its own, whose words only the server has.
+ * A refusal in the reader's language, or null to keep the server's words:
+ * always for English, which the server writes and where its words name the
+ * thing ("Meeting not found"), and for a code whose words only the server
+ * has (they change with what was refused). A generic refusal has the same
+ * words everywhere; a code of its own has the one sentence the server
+ * always sends with it (`refusal.code.<code>`).
  */
 export function genericRefusalWords(locale: Locale, code: string): string | null {
   if (locale === DEFAULT_LOCALE) return null;
-  const key = Object.hasOwn(GENERIC, code) ? GENERIC[code] : undefined;
+  const key = (Object.hasOwn(GENERIC, code) ? GENERIC[code] : undefined) ?? ownCodeKey(code);
   return key ? translate(locale, key) : null;
 }
