@@ -164,6 +164,10 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **A request Robis turns away says why in plain words.** When something
+  sent to Robis does not pass its checks, the reason now reads Title is too
+  long: at most 200 characters. instead of title: Too big: expected string
+  to have <=200 characters.
 - **Losing the connection says so in plain words.** When Robis cannot be
   reached, screens that showed Failed to fetch now say so and ask you to
   check your connection, and a moment while Robis restarts reads Robis is
@@ -172,10 +176,6 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
   more refusals whose words change with what was refused, such as You can
   star up to 20 issues here or There is already a #design channel, now read
   in Spanish with the number or name kept.
-- **A deploy that changes the edge’s rules starts it afresh.** When a deploy
-  changes only the rules of the proxy in front of Robis, the deploy script
-  now restarts that proxy, so the new rules take effect instead of waiting
-  for the next time it happens to restart.
 
 <!-- latest:end -->
 

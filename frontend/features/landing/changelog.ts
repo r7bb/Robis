@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2027-01-01',
     area: 'Product',
+    title: 'A request Robis turns away says why in plain words',
+    brief:
+      'When something sent to Robis does not pass its checks, the reason now reads Title is too long: at most 200 characters. instead of title: Too big: expected string to have <=200 characters.',
+    summary:
+      'Forms check most things before they send, but anything that got through, and every call from a script or an agent, came back in the checking library’s own words, with the field written as code. Each problem now reads as a sentence that names the field in words: too long or too short with the limit, needed, a whole number, one of a list, an email or web address, or fields Robis does not know. A field inside a list says which one, such as Title (in items 2). A message a check sets itself, such as Name the agent, is kept as written. The refusal’s code stays validation_failed, so nothing that reads it changes.',
+    checked:
+      'Tests put twenty kinds of bad input through the API’s checks and read each sentence, and check that a check’s own message is kept, that two problems read one after the other, that the code and status stay the same, and that good input passes untouched. The tests that send bad input through real routes read only the code, and pass. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+  },
+  {
+    date: '2027-01-01',
+    area: 'Product',
     title: 'Losing the connection says so in plain words',
     brief:
       'When Robis cannot be reached, screens that showed Failed to fetch now say so and ask you to check your connection, and a moment while Robis restarts reads Robis is not answering just now instead of Request failed with 502.',
@@ -63,7 +74,7 @@ export const CHANGELOG: readonly Entry[] = [
     summary:
       'The refusals kept by their code all say one fixed sentence. The rest name a limit, a count or a name, so the app now keeps each one as a pattern, the server’s words with a gap for the part that changes, and fills the Spanish with what the server put there. A test reads the server’s code and checks that every pattern fits words the server sends with that code, and that the Spanish keeps the same gaps. A refusal whose changing part is itself an English phrase, such as a reason from a form check, still comes in English. The Spanish is a draft for a native speaker to read, like the rest.',
     checked:
-      'A test reads every refusal in the API’s source and checks the 41 patterns against it: each fits words the server sends with its code, none shares a code kept whole, and each has Spanish of its own with the same gaps. It checks five refusals come out in Spanish with their numbers and names, that one try and three tries read differently, and that English and words no pattern fits keep the server’s. The existing refusal tests still pass. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+      'A test reads every refusal in the API’s source and checks the 41 patterns against it: each fits words the server sends with its code, none shares a code kept whole, and each has Spanish of its own with the same gaps. It checks five refusals come out in Spanish with their numbers and names, that one try and three tries read differently, and that English and words no pattern fits keep the server’s. The existing refusal tests still pass. Lint, typecheck, knip and the docs link check pass. Seen on robis.me after the change, in the sandbox on a phone with Spanish chosen: a new room named relaunch, which already exists, said Ya hay un canal #relaunch.',
   },
   {
     date: '2027-01-01',
@@ -74,7 +85,7 @@ export const CHANGELOG: readonly Entry[] = [
     summary:
       'The edge proxy reads its rules once, as it starts, from files mounted in, and Docker Compose leaves it running when only those files change, because its image did not. A deploy that changed only the rules therefore left the old ones serving. The deploy script now compares what the running proxy reads with the files on disk after the rest is up, and only when they differ starts it afresh, so a deploy that leaves the rules alone does not drop a connection.',
     checked:
-      'A test checks that the script compares the two files the proxy actually mounts, and that it starts the proxy afresh after the rest of the stack is up and before it checks the site answers. The script passes sh -n and shellcheck reports nothing new. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+      'A test checks that the script compares the two files the proxy actually mounts, and that it starts the proxy afresh after the rest of the stack is up and before it checks the site answers. The script passes sh -n and shellcheck reports nothing new. Lint, typecheck, knip and the docs link check pass. Seen on robis.me: the deploy before this one left the edge serving its old rules until it was restarted by hand, and the deploy that brought this change, which left the rules alone, left the edge running, as it should.',
   },
   {
     date: '2027-01-01',
@@ -85,7 +96,7 @@ export const CHANGELOG: readonly Entry[] = [
     summary:
       'A performance check of the landing page on robis.me found a script the app never sends: Cloudflare, which carries the site’s traffic, was adding its Web Analytics beacon to every page, so each visit was also reported to an analytics service the privacy notice does not name. The edge proxy now marks every page no-transform, which tells a proxy in front not to change it, and Cloudflare then adds nothing. Scripts and other files keep their own caching as before. Cloudflare still carries the traffic, as it always has.',
     checked:
-      'Seen on robis.me before the change, on a phone profile: the landing page loaded static.cloudflareinsights.com/beacon.min.js and sent to /cdn-cgi/rum, and the trace counted Cloudflare as a third party. Run in the real Caddy image with a stand-in app: an app page’s Cache-Control gained no-transform once, an HTML answer with none got no-transform alone, and a script kept its own. All four Caddyfiles were validated; the tunnel and local ones pass, and the two for other servers stop only on a certificate file and a setting they need there. A test keeps the rule in place. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+      'Seen on robis.me before the change, on a phone profile: the landing page loaded static.cloudflareinsights.com/beacon.min.js and sent to /cdn-cgi/rum, and the trace counted Cloudflare as a third party. Run in the real Caddy image with a stand-in app: an app page’s Cache-Control gained no-transform once, an HTML answer with none got no-transform alone, and a script kept its own. All four Caddyfiles were validated; the tunnel and local ones pass, and the two for other servers stop only on a certificate file and a setting they need there. A test keeps the rule in place. Lint, typecheck, knip and the docs link check pass. Seen on robis.me after the change, on a phone profile: the landing and sign-in pages answered with no-transform in Cache-Control, and the landing page made 36 requests, all to robis.me, with nothing from static.cloudflareinsights.com or /cdn-cgi/rum.',
   },
   {
     date: '2027-01-01',

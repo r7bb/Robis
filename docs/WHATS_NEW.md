@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A request Robis turns away says why in plain words** (2027-01-01). When
+  something sent to Robis does not pass its checks, the reason now reads
+  Title is too long: at most 200 characters. instead of title: Too big:
+  expected string to have <=200 characters.
 - **Losing the connection says so in plain words** (2027-01-01). When Robis
   cannot be reached, screens that showed Failed to fetch now say so and ask
   you to check your connection, and a moment while Robis restarts reads

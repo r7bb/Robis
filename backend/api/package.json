@@ -45,6 +45,7 @@
     "./avatars": "./src/routes/avatars.ts",
     "./client-network": "./src/plugins/client-network.ts",
     "./contract": "./src/contract.ts",
+    "./validate": "./src/validate.ts",
     "./env": "./src/env.ts",
     "./proof-signing": "./src/proofs/signing.ts",
     "./feed-celebrations": "./src/feed/celebrations.ts",
