@@ -177,6 +177,27 @@ class OpenDocument {
   }
 }
 
+/** How long a new opening is left open, so it reaches the server before the socket closes. */
+const OPENING_SETTLE_MS = 500;
+
+/** Open a document over the socket as `writer` and put `opening` at its start, as a browser would. */
+export async function writeOpening(
+  stack: Stack,
+  writer: Writer,
+  workspaceId: string,
+  documentId: string,
+  opening: string,
+): Promise<void> {
+  const open = new OpenDocument(stack, writer, workspaceId, documentId);
+  try {
+    await open.ready();
+    open.text.insert(0, opening);
+    await Bun.sleep(OPENING_SETTLE_MS);
+  } finally {
+    open.close();
+  }
+}
+
 /** The demo's sample documents, made with their opening when missing. */
 async function sampleDocuments(stack: Stack, writer: Writer, workspaceId: string) {
   const base = `/workspaces/${workspaceId}/documents`;
@@ -194,11 +215,7 @@ async function sampleDocuments(stack: Stack, writer: Writer, workspaceId: string
     const { document } = await writer.call<{ document: { id: string } }>('POST', base, {
       title: sample.title,
     });
-    const open = new OpenDocument(stack, writer, workspaceId, document.id);
-    await open.ready();
-    open.text.insert(0, sample.opening);
-    await Bun.sleep(500);
-    open.close();
+    await writeOpening(stack, writer, workspaceId, document.id, sample.opening);
     found.push({ id: document.id, sample });
   }
   return found;

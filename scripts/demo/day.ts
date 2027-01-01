@@ -12,7 +12,11 @@
  * API. Then the day turns to the owner: issues given to them with due days
  * from overdue to later this week, teammates naming them so the inbox has
  * unread mentions, and today's meetings. Then decisions, where a seeded
- * workspace has none yet (day-decisions.ts).
+ * workspace has none yet (day-decisions.ts). Then a board's working day in
+ * its own workspace, Robis board (day-board.ts): seats, committees,
+ * registers, a last meeting minuted, the next one with its agenda and
+ * papers, written resolutions and surveys. The everyday burst leaves that
+ * workspace alone.
  *
  * Last, and development only: what the burst made is moved back over the
  * past two weeks in the local database (day-history.ts), so the home's
@@ -38,6 +42,8 @@ import {
   type Signed,
   someoneWhoMay,
 } from './crew.ts';
+import { boardDay } from './day-board.ts';
+import { isBoardWorkspace } from './day-board-plan.ts';
 import { localDay } from './day-dates.ts';
 import { decisionSetFor, makeDecisions } from './day-decisions.ts';
 import { databaseNow, spreadHistory } from './day-history.ts';
@@ -225,7 +231,9 @@ async function main() {
   const signed = await Promise.all(
     PEOPLE.map(async (p) => ({ ...(await signIn(stack, p.email, p.name)), email: p.email })),
   );
-  const { workspaces } = await owner.call<{ workspaces: Workspace[] }>('GET', '/workspaces');
+  const { workspaces: all } = await owner.call<{ workspaces: Workspace[] }>('GET', '/workspaces');
+  // The board's workspace has a day of its own (day-board.ts), not the everyday burst.
+  const workspaces = all.filter((w) => !isBoardWorkspace(w));
   const places = await Promise.all(workspaces.map((w) => placeFor(owner, signed, w)));
   log(`signed in: ${owner.name} and ${signed.map((p) => p.name).join(', ')}`);
   log(`workspaces: ${workspaces.map((w) => w.name).join(', ')}`);
@@ -236,6 +244,12 @@ async function main() {
     log(`the burst's window: ${from} to ${to}`);
     const theirs = await ownersDay(places, owner);
     const decided = await decisionsIn(places, owner, workspaces);
+    const board = await attempt(
+      'board: the board’s working day',
+      () => boardDay(stack, owner, signed, log),
+      {},
+      log,
+    );
     const seeded = workspaces.filter((w) => SEEDED.has(w.slug)).map((w) => w.id);
     const history = await attempt(
       'moving the burst into the past two weeks',
@@ -243,7 +257,13 @@ async function main() {
       {},
       log,
     );
-    summarise({ ...day, ...theirs, decided, 'moved into the past two weeks': history });
+    summarise({
+      ...day,
+      ...theirs,
+      decided,
+      board,
+      'moved into the past two weeks': history,
+    });
   } finally {
     await Promise.all(places.map((p) => revokeAgents(p.admin, p.workspaceId, p.agents)));
     log('agents’ tokens revoked');

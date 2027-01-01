@@ -45,7 +45,8 @@ export async function databaseNow(): Promise<string> {
   return (await runSql('SELECT now();')).trim();
 }
 
-const ids = (list: readonly string[]) => {
+/** A list of ids as a SQL array, each checked to be one first. */
+export const ids = (list: readonly string[]) => {
   for (const id of list) if (!UUID.test(id)) throw new Error(`not an id: ${id}`);
   return `ARRAY[${list.map((id) => `'${id}'`).join(',')}]::uuid[]`;
 };
