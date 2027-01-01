@@ -1176,6 +1176,21 @@ export const en = {
   'refusal.said.workflow_cap.count':
     'This workspace’s agents have made their {count} proposals for today',
   // What the API's input checks say is wrong, after the field's name (backend/api/src/validate.ts), checked by tests/check-words.test.ts.
+  'refusal.said.bad_field_value.text': '{field}: Write some text',
+  'refusal.said.bad_field_value.keepTo': '{field}: Keep it to {most} characters',
+  'refusal.said.bad_field_value.number': '{field}: Give a number',
+  'refusal.said.bad_field_value.lowest': '{field}: The lowest it may be is {least}',
+  'refusal.said.bad_field_value.highest': '{field}: The highest it may be is {most}',
+  'refusal.said.bad_field_value.pickChoice': '{field}: Pick one of the field’s choices',
+  'refusal.said.bad_field_value.notChoice': '{field}: That is not one of the field’s choices',
+  'refusal.said.bad_field_value.pickFrom': '{field}: Pick from the field’s choices',
+  'refusal.said.bad_field_value.day': '{field}: Pick a day',
+  'refusal.said.bad_field_value.dayRange': '{field}: Pick a day between the years 2000 and 2999',
+  'refusal.said.bad_field_value.person': '{field}: Pick a person',
+  'refusal.said.bad_field_value.link': '{field}: Give a link',
+  'refusal.said.bad_field_value.linkStart':
+    '{field}: Give a link that starts with http:// or https://',
+  'refusal.said.bad_field_value.tick': '{field}: Tick it or not',
   'refusal.check.sentence': '{field} {problem}.',
   'refusal.check.theRequest': 'The request',
   'refusal.check.tooLong': 'is too long: at most {n} characters',

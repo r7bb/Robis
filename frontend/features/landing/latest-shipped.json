@@ -2,6 +2,13 @@
   {
     "date": "2027-01-01",
     "area": "Product",
+    "title": "A board field’s value refused says why in Spanish",
+    "brief": "With Spanish chosen, a value a board’s own field will not take, such as Estimate: Give a number or Due: Pick a day, now reads in Spanish with the field’s name kept.",
+    "slug": "a-board-fields-value-refused-says-why-in-spanish"
+  },
+  {
+    "date": "2027-01-01",
+    "area": "Product",
     "title": "A check’s own reason reads as a sentence, in Spanish too",
     "brief": "Reasons a check writes itself, such as Name the agent or A day is YYYY-MM-DD, no longer come with the field written as code in front (name: Name the agent), and with Spanish chosen all 115 of them read in Spanish.",
     "slug": "a-checks-own-reason-reads-as-a-sentence-in-spanish-too"
@@ -12,12 +19,5 @@
     "title": "Why a request was turned away, in Spanish too",
     "brief": "With Spanish chosen, the plain reasons Robis gives when something sent does not pass its checks, such as Title is too long: at most 200 characters, now read in Spanish with the field’s name kept.",
     "slug": "why-a-request-was-turned-away-in-spanish-too"
-  },
-  {
-    "date": "2027-01-01",
-    "area": "Product",
-    "title": "A request Robis turns away says why in plain words",
-    "brief": "When something sent to Robis does not pass its checks, the reason now reads Title is too long: at most 200 characters. instead of title: Too big: expected string to have <=200 characters.",
-    "slug": "a-request-robis-turns-away-says-why-in-plain-words"
   }
 ]

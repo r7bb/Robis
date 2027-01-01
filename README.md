@@ -164,6 +164,10 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **A board field’s value refused says why in Spanish.** With Spanish
+  chosen, a value a board’s own field will not take, such as Estimate: Give
+  a number or Due: Pick a day, now reads in Spanish with the field’s name
+  kept.
 - **A check’s own reason reads as a sentence, in Spanish too.** Reasons a
   check writes itself, such as Name the agent or A day is YYYY-MM-DD, no
   longer come with the field written as code in front (name: Name the
@@ -172,10 +176,6 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
   the plain reasons Robis gives when something sent does not pass its
   checks, such as Title is too long: at most 200 characters, now read in
   Spanish with the field’s name kept.
-- **A request Robis turns away says why in plain words.** When something
-  sent to Robis does not pass its checks, the reason now reads Title is too
-  long: at most 200 characters. instead of title: Too big: expected string
-  to have <=200 characters.
 
 <!-- latest:end -->
 

@@ -157,3 +157,43 @@ describe('the refusals whose words change', () => {
     );
   });
 });
+
+/**
+ * A custom field's value refused says "<field>: <reason>", the reason one
+ * of the sentences the fields' own parser gives (`no('…')`). The server's
+ * template fits any words, so each kept reason is held to that parser.
+ */
+describe('a field value refused', () => {
+  const parser = readFileSync(
+    join(import.meta.dir, '..', 'shared/contracts/src/board-fields.ts'),
+    'utf8',
+  );
+  const reasons = [...parser.matchAll(/\bno\(\s*(['`])((?:(?!\1).)*)\1\s*\)/g)].map((match) =>
+    serverPattern(match[2] ?? ''),
+  );
+  const kept = said.filter(([key]) => codeOf(key) === 'bad_field_value');
+
+  test('keeps a reason for each the parser gives', () => {
+    expect(kept.length).toBe(new Set(reasons.map(String)).size);
+  });
+
+  test('keeps only reasons the parser gives', () => {
+    const unknown = kept.filter(([, words]) => {
+      const reason = words.replace(/^\{field\}: /, '');
+      return !reasons.some((pattern) => pattern.test(reason));
+    });
+    expect(unknown.map(([key]) => key)).toEqual([]);
+  });
+
+  test('says the reason in Spanish with the field’s name kept', () => {
+    expect(genericRefusalWords('es', 'bad_field_value', 'Estimate: Give a number')).toBe(
+      'Estimate: Escribe un número',
+    );
+    expect(genericRefusalWords('es', 'bad_field_value', 'Due: Pick a day')).toBe(
+      'Due: Elige un día',
+    );
+    expect(genericRefusalWords('es', 'bad_field_value', 'Notes: Keep it to 500 characters')).toBe(
+      'Notes: Como máximo 500 caracteres',
+    );
+  });
+});

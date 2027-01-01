@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2027-01-01',
     area: 'Product',
+    title: 'A board field’s value refused says why in Spanish',
+    brief:
+      'With Spanish chosen, a value a board’s own field will not take, such as Estimate: Give a number or Due: Pick a day, now reads in Spanish with the field’s name kept.',
+    summary:
+      'A board’s own fields (a number, a day, a choice, a link) each say what they want when a value does not fit, and that reason came in English. The app now keeps each of the fourteen reasons with its Spanish and says it after the field’s name, which is the board’s own and stays as written. A test holds every kept reason to the sentences the fields’ parser gives, so a reworded one fails until its Spanish follows. The Spanish is a draft for a native speaker to read, like the rest.',
+    checked:
+      'A test reads the fields’ parser and checks that the app keeps a reason for each one it gives and no other, and that a Spanish reader gets three of them in Spanish with the field’s name and the limit kept. The existing refusal tests still pass. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+  },
+  {
+    date: '2027-01-01',
+    area: 'Product',
     title: 'A check’s own reason reads as a sentence, in Spanish too',
     brief:
       'Reasons a check writes itself, such as Name the agent or A day is YYYY-MM-DD, no longer come with the field written as code in front (name: Name the agent), and with Spanish chosen all 115 of them read in Spanish.',
@@ -63,7 +74,7 @@ export const CHANGELOG: readonly Entry[] = [
     summary:
       'The API’s checks now answer in one plain sentence per problem. The app keeps each kind of problem with its Spanish, reads the server’s sentences back one by one, and says each again in Spanish after the field’s name, with the numbers and names carried across. If any part is a check’s own message, which the app has no Spanish for, the whole reason stays in English rather than half in each. The field’s name itself stays as the server writes it. The Spanish is a draft for a native speaker to read, like the rest.',
     checked:
-      'A test makes every kind of problem the server can name by putting bad input through its real checks, and checks that each reads back in Spanish and that no kind is missing from either side. It checks two problems in one answer, a field inside a list, the request as a whole, a check’s own message keeping the English whole, and that an English reader is untouched. The existing refusal tests still pass. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+      'A test makes every kind of problem the server can name by putting bad input through its real checks, and checks that each reads back in Spanish and that no kind is missing from either side. It checks two problems in one answer, a field inside a list, the request as a whole, a check’s own message keeping the English whole, and that an English reader is untouched. The existing refusal tests still pass. Lint, typecheck, knip and the docs link check pass. Seen on robis.me after the change, on the sign-in page with Spanish chosen: an address the server’s check turns away was answered Email: debe ser una dirección de correo.',
   },
   {
     date: '2027-01-01',

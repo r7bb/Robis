@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A board field’s value refused says why in Spanish** (2027-01-01). With
+  Spanish chosen, a value a board’s own field will not take, such as
+  Estimate: Give a number or Due: Pick a day, now reads in Spanish with the
+  field’s name kept.
 - **A check’s own reason reads as a sentence, in Spanish too** (2027-01-01).
   Reasons a check writes itself, such as Name the agent or A day is
   YYYY-MM-DD, no longer come with the field written as code in front (name:
