@@ -2,6 +2,13 @@
   {
     "date": "2027-01-01",
     "area": "Product",
+    "title": "Add the agenda’s papers to a meeting’s papers in one press",
+    "brief": "Editing a meeting’s papers now offers Add the agenda’s papers, which puts in the documents the agenda’s items rest on that are not papers yet, in agenda order.",
+    "slug": "add-the-agendas-papers-to-a-meetings-papers-in-one-press"
+  },
+  {
+    "date": "2027-01-01",
+    "area": "Product",
     "title": "Tell people a sent paper changed",
     "brief": "Once a meeting’s papers are sent, whoever sent them sees Changed since sent on a paper whose words changed after, and can tell everyone asked who may open it, once for each change.",
     "slug": "tell-people-a-sent-paper-changed"
@@ -12,12 +19,5 @@
     "title": "A meeting paper says when it changed since you read it",
     "brief": "When a meeting paper’s words change after you marked it as read, it now says Changed since you read it and shows as not read, so you can read it again and mark it; until you do, your read leaves the count and the paper is back on Your day’s papers to read.",
     "slug": "a-meeting-paper-says-when-it-changed-since-you-read-it"
-  },
-  {
-    "date": "2027-01-01",
-    "area": "Product",
-    "title": "Your day says which meetings’ papers to send",
-    "brief": "Whoever may send a meeting’s papers now finds each meeting in the week ahead whose papers are still to chase or send on Your day, with how many papers it has and how many are still due or late.",
-    "slug": "your-day-says-which-meetings-papers-to-send"
   }
 ]

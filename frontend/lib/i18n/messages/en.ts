@@ -9452,6 +9452,8 @@ export const en = {
   'meetingPapers.noneLeft': 'No more documents to add.',
   'meetingPapers.addOne': 'Add',
   'meetingPapers.addOneLabel': 'Add {title}',
+  'meetingPapers.addAgenda.one': 'Add the agenda’s paper',
+  'meetingPapers.addAgenda.other': 'Add the agenda’s {count} papers',
   'meetingPapers.full': 'A meeting has at most {max} papers.',
   'meetingPapers.save': 'Save',
   'meetingPapers.saving': 'Saving…',

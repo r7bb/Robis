@@ -36,6 +36,32 @@ export function withPaper(
   return [...list, paper];
 }
 
+/**
+ * The documents linked on the agenda's items, in agenda order and each
+ * once, that are not chosen yet: an item with no document, or one the
+ * reader may not open (the agenda gives those as null), adds nothing.
+ */
+export function agendaPapersToAdd(
+  chosen: readonly ChosenPaper[],
+  items: readonly { document: { id: string; title: string } | null }[],
+): ChosenPaper[] {
+  const taken = new Set(chosen.map((paper) => paper.documentId));
+  return items.flatMap(({ document }) => {
+    if (!document || taken.has(document.id)) return [];
+    taken.add(document.id);
+    return [{ documentId: document.id, title: document.title }];
+  });
+}
+
+/** The list with these added after it, in order, up to the most a meeting may have. */
+export function withPapers(
+  list: readonly ChosenPaper[],
+  papers: readonly ChosenPaper[],
+  max: number,
+): ChosenPaper[] {
+  return papers.reduce<ChosenPaper[]>((next, paper) => withPaper(next, paper, max), [...list]);
+}
+
 /** The list without a paper. */
 export function withoutPaper(list: readonly ChosenPaper[], documentId: string): ChosenPaper[] {
   return list.filter((one) => one.documentId !== documentId);

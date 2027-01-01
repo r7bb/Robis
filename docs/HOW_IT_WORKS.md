@@ -143,7 +143,9 @@ Closed polls stay listed for two weeks.
 **Meeting papers.** A meeting can carry its papers, the documents to read
 before it, in order. Its organiser or an admin adds up to 20 of the
 workspace's published documents by title, orders and removes them, and
-saves them at once. Everyone who reads the meeting sees the papers whose
+saves them at once; Add the agenda's papers puts in, with one press and in
+agenda order, the documents the agenda's items rest on that are not papers
+yet. Everyone who reads the meeting sees the papers whose
 documents they may open, each a link with Mark as read, and how many of the
 people asked have read it; only people still in the workspace count, and
 who read what is never listed. A read is for the words as they were: once

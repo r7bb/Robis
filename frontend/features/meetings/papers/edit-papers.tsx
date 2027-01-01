@@ -9,12 +9,15 @@ import { ApiError } from '../../../lib/api.ts';
 import { useT } from '../../../lib/i18n/locale-context.tsx';
 import { ToolDialog } from '../../board/tool-dialog.tsx';
 import { documentsQuery } from '../../documents/documents-query.ts';
+import { useMeetingAgenda } from '../agenda/use-agenda.ts';
 import {
+  agendaPapersToAdd,
   type ChosenPaper,
   matchingDocuments,
   movePaper,
   withoutPaper,
   withPaper,
+  withPapers,
 } from './papers-model.ts';
 import { type MeetingPaper, useSetPapers } from './use-papers.ts';
 
@@ -96,6 +99,14 @@ function PapersEditor({
       {full ? (
         <p className="text-xs text-muted">{t('meetingPapers.full', { max: MEETING_PAPERS_MAX })}</p>
       ) : (
+        <AddAgendaPapers
+          workspaceId={workspaceId}
+          meetingId={meetingId}
+          chosen={chosen}
+          onAdd={(papers) => setChosen((list) => withPapers(list, papers, MEETING_PAPERS_MAX))}
+        />
+      )}
+      {full ? null : (
         <DocumentSearch
           workspaceId={workspaceId}
           chosen={chosen}
@@ -119,6 +130,41 @@ function PapersEditor({
         </Button>
       </div>
     </div>
+  );
+}
+
+/**
+ * The documents the agenda's items rest on that are not papers yet, added
+ * in agenda order with one press; nothing shows when there are none.
+ */
+function AddAgendaPapers({
+  workspaceId,
+  meetingId,
+  chosen,
+  onAdd,
+}: {
+  workspaceId: string;
+  meetingId: string;
+  chosen: readonly ChosenPaper[];
+  onAdd: (papers: ChosenPaper[]) => void;
+}) {
+  const { plural } = useT();
+  const agenda = useMeetingAgenda(workspaceId, meetingId);
+  // Only as many as there is room for, so the count says what one press adds.
+  const toAdd = agendaPapersToAdd(chosen, agenda.data?.items ?? []).slice(
+    0,
+    MEETING_PAPERS_MAX - chosen.length,
+  );
+  if (toAdd.length === 0) return null;
+  return (
+    <button
+      type="button"
+      onClick={() => onAdd(toAdd)}
+      className="inline-flex min-h-6 items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium text-accent-soft transition-colors hover:bg-content/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+    >
+      <PlusIcon aria-hidden="true" className="size-3.5 shrink-0" />
+      {plural('meetingPapers.addAgenda', toAdd.length)}
+    </button>
   );
 }
 

@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Add the agenda’s papers to a meeting’s papers in one press**
+  (2027-01-01). Editing a meeting’s papers now offers Add the agenda’s
+  papers, which puts in the documents the agenda’s items rest on that are
+  not papers yet, in agenda order.
 - **Tell people a sent paper changed** (2027-01-01). Once a meeting’s papers
   are sent, whoever sent them sees Changed since sent on a paper whose words
   changed after, and can tell everyone asked who may open it, once for each

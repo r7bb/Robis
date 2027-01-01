@@ -164,6 +164,10 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **Add the agenda’s papers to a meeting’s papers in one press.** Editing a
+  meeting’s papers now offers Add the agenda’s papers, which puts in the
+  documents the agenda’s items rest on that are not papers yet, in agenda
+  order.
 - **Tell people a sent paper changed.** Once a meeting’s papers are sent,
   whoever sent them sees Changed since sent on a paper whose words changed
   after, and can tell everyone asked who may open it, once for each change.
@@ -172,10 +176,6 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
   since you read it and shows as not read, so you can read it again and mark
   it; until you do, your read leaves the count and the paper is back on Your
   day’s papers to read.
-- **Your day says which meetings’ papers to send.** Whoever may send a
-  meeting’s papers now finds each meeting in the week ahead whose papers are
-  still to chase or send on Your day, with how many papers it has and how
-  many are still due or late.
 
 <!-- latest:end -->
 

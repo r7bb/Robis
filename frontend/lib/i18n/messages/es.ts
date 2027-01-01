@@ -9587,6 +9587,8 @@ export const es: Record<MessageKey, string> = {
   'meetingPapers.noneLeft': 'No quedan documentos por añadir.',
   'meetingPapers.addOne': 'Añadir',
   'meetingPapers.addOneLabel': 'Añadir {title}',
+  'meetingPapers.addAgenda.one': 'Añadir el documento del orden del día',
+  'meetingPapers.addAgenda.other': 'Añadir los {count} documentos del orden del día',
   'meetingPapers.full': 'Una reunión tiene como máximo {max} documentos.',
   'meetingPapers.save': 'Guardar',
   'meetingPapers.saving': 'Guardando…',

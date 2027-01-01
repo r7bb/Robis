@@ -46,6 +46,26 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2027-01-01',
     area: 'Product',
+    title: 'Add the agenda’s papers to a meeting’s papers in one press',
+    brief:
+      'Editing a meeting’s papers now offers Add the agenda’s papers, which puts in the documents the agenda’s items rest on that are not papers yet, in agenda order.',
+    summary:
+      'A document linked on an agenda item, such as a presenter’s own paper, showed only its title in the printed pack and was not counted as read, unless the organiser found it again by title and added it to the papers. Now the Add papers dialog offers Add the agenda’s paper, or Add the agenda’s 3 papers, which adds each such document once, after the papers already chosen, in the order the agenda has them, and no more than a meeting may have. Nothing is saved until Save, so they can be moved or taken out first. A document on an item the organiser may not open is not offered.',
+    checked:
+      'Unit tests check the documents offered in agenda order and each once, items with no document and those already chosen left out, an empty agenda, adding after the chosen papers and stopping at the most a meeting may have, the list given left as it was, and the button’s words in English and Spanish for one and many. The existing papers tests still pass. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+    feature: {
+      name: 'Add the agenda’s papers',
+      where: 'Meetings, a meeting’s Papers, Add papers or Edit papers',
+      layers: [
+        'Screen: one button in the papers dialog saying how many it adds, shown only when the agenda has documents that are not papers yet.',
+        'Rules: agenda order, each document once, after the chosen papers, at most as many as a meeting may have; nothing saved until Save.',
+        'Server: no change; Save sends the papers list as before, and the server checks each document as it always has.',
+      ],
+    },
+  },
+  {
+    date: '2027-01-01',
+    area: 'Product',
     title: 'Tell people a sent paper changed',
     brief:
       'Once a meeting’s papers are sent, whoever sent them sees Changed since sent on a paper whose words changed after, and can tell everyone asked who may open it, once for each change.',
@@ -72,7 +92,7 @@ export const CHANGELOG: readonly Entry[] = [
     summary:
       'A paper marked as read stayed read even when its author rewrote it the night before the meeting, so the count said people had read words they had never seen. Now a read keeps the version of the words it was marked for, the way read and confirm rounds version a document. When the words change, whoever marked it read sees a quiet Changed since you read it on the paper, the Mark as read button shows it as not read, and their read drops out of the n of m read count. Your day lists the paper again under papers to read. Marking it again keeps the new words. Reads marked before this change have no version, and stay read. Only the papers you may open are checked, so nobody learns anything of a paper they cannot open.',
     checked:
-      'Unit tests check a read of the words now, a read of changed words, a read with no version, no read of your own and words not known. Database tests check a read of unchanged words staying read and marking it again changing nothing; a change to the words, in the stored copy or typed on the update log, showing the paper as changed and not read and leaving the read out of the count while another paper keeps its read; marking it again keeping the new version and counting again while another reader is still shown the change; a read with no version staying read and counted; and a paper moved to a private board leaving the list of someone who cannot open it. Your day tests check a read paper coming back once its words change and going again once marked read, and a read with no version staying off it. The existing papers, notes, sending, Your day, export, read and confirm and account deletion tests still pass. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+      'Unit tests check a read of the words now, a read of changed words, a read with no version, no read of your own and words not known. Database tests check a read of unchanged words staying read and marking it again changing nothing; a change to the words, in the stored copy or typed on the update log, showing the paper as changed and not read and leaving the read out of the count while another paper keeps its read; marking it again keeping the new version and counting again while another reader is still shown the change; a read with no version staying read and counted; and a paper moved to a private board leaving the list of someone who cannot open it. Your day tests check a read paper coming back once its words change and going again once marked read, and a read with no version staying off it. The existing papers, notes, sending, Your day, export, read and confirm and account deletion tests still pass. Lint, typecheck, knip and the docs link check pass. Seen on robis.me in the sandbox on a phone: a paper marked read showed 1 of 1 read; typing a line into its document made it say Changed since you read it with Mark as read not pressed and 0 of 1 read, and put it back on Your day; marking it again cleared the mark, pressed the button, showed 1 of 1 read and took it off Your day.',
     feature: {
       name: 'Changed since you read it',
       where: 'Meetings, a meeting’s Papers',
