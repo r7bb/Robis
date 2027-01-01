@@ -15,6 +15,8 @@ describe('labels', () => {
     for await (const file of new Glob(
       'frontend/{app,components,features,lib}/**/*.{ts,tsx,css}',
     ).scan('.')) {
+      // The message tables are words people read, not classes ("uppercase letters").
+      if (file.includes('/lib/i18n/messages/')) continue;
       const text = await Bun.file(file).text();
       if (UPPERCASE_CLASS.test(text)) found.push(file);
     }

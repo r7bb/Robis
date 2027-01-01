@@ -1,4 +1,6 @@
 import { describe, expect, test } from 'bun:test';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join } from 'node:path';
 import { parse } from '@robis/api/validate';
 import { checkWords } from '@robis/web/lib/check-words.ts';
 import { en } from '@robis/web/lib/i18n/messages/en.ts';
@@ -47,6 +49,7 @@ const BAD: readonly [string, z.ZodType, unknown][] = [
   ['form', z.object({ code: z.string().regex(/^\d+$/) }), { code: 'x' }],
   ['oneOf', z.object({ kind: z.enum(['bug', 'task']) }), { kind: 'x' }],
   ['multipleOf', z.object({ points: z.number().multipleOf(5) }), { points: 3 }],
+  ['notValid', z.object({ value: z.union([z.string(), z.number()]) }), { value: true }],
   ['unknownFields', z.object({}).strict(), { colour: 'red' }],
 ];
 
@@ -98,8 +101,11 @@ describe('the checks’ sentences', () => {
     );
   });
 
-  test('keeps the server’s words whole when any part is a check’s own message', () => {
-    const schema = z.object({ name: z.string().min(1, 'Name the agent'), points: z.number() });
+  test('keeps the server’s words whole when any part is a sentence it does not know', () => {
+    const schema = z.object({
+      name: z.string().min(1, 'Something only this check says'),
+      points: z.number(),
+    });
     expect(checkWords('es', serverWords(schema, { name: '', points: 'x' }))).toBeNull();
   });
 
@@ -108,5 +114,61 @@ describe('the checks’ sentences', () => {
     expect(genericRefusalWords('es', 'validation_failed', sent)).toBe('Title: es obligatorio.');
     expect(genericRefusalWords('en', 'validation_failed', sent)).toBeNull();
     expect(genericRefusalWords('es', 'validation_failed', 'Something else')).toBeNull();
+  });
+});
+
+/**
+ * A check's own message ("Name the agent") is kept with its Spanish by
+ * its words (`refusal.own.<which>`). Each must be words a check in the
+ * contracts or the API really sets, so a reworded one fails here.
+ */
+const OWN = Object.entries(en).filter(([key]) => key.startsWith('refusal.own.'));
+
+function sourceText(dir: string): string {
+  return readdirSync(dir)
+    .flatMap((entry) => {
+      const path = join(dir, entry);
+      if (statSync(path).isDirectory()) return [sourceText(path)];
+      return entry.endsWith('.ts') ? [readFileSync(path, 'utf8')] : [];
+    })
+    .join('\n');
+}
+
+const SOURCE = ['shared/contracts/src', 'backend/api/src']
+  .map((dir) => sourceText(join(import.meta.dir, '..', dir)))
+  .join('\n');
+
+describe('a check’s own messages', () => {
+  test('are kept for the checks that set them', () => {
+    expect(OWN.length).toBeGreaterThan(100);
+  });
+
+  test('are each words a check sets, as written or with a lower-case start', () => {
+    const unsent = OWN.filter(([, words]) => {
+      const lower = words.charAt(0).toLowerCase() + words.slice(1);
+      return !SOURCE.includes(`'${words}'`) && !SOURCE.includes(`'${lower}'`);
+    });
+    expect(unsent.map(([key]) => key)).toEqual([]);
+  });
+
+  test('have Spanish of their own, opening with a capital and no full stop', () => {
+    const wrong = OWN.filter(([key, words]) => {
+      const spanish = es[key as keyof typeof es];
+      return spanish === words || !/^[A-ZÁÉÍÓÚÑ¿¡]/.test(spanish) || spanish.endsWith('.');
+    });
+    expect(wrong.map(([key]) => key)).toEqual([]);
+  });
+
+  test('read back in Spanish from the server, among field sentences too', () => {
+    const schema = z.object({
+      name: z.string().min(1, 'Name the agent'),
+      title: z.string().regex(/^\S/, 'a title is one line of text'),
+      points: z.number(),
+    });
+    const sent = serverWords(schema, { name: '', title: ' x', points: 'x' });
+    expect(sent).toBe('Name the agent. A title is one line of text. Points must be a number.');
+    expect(checkWords('es', sent)).toBe(
+      `${es['refusal.own.nameTheAgent']}. ${es['refusal.own.aTitleIsOneLineOfText']}. Points: debe ser un número.`,
+    );
   });
 });

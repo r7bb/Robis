@@ -164,6 +164,10 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **A check’s own reason reads as a sentence, in Spanish too.** Reasons a
+  check writes itself, such as Name the agent or A day is YYYY-MM-DD, no
+  longer come with the field written as code in front (name: Name the
+  agent), and with Spanish chosen all 115 of them read in Spanish.
 - **Why a request was turned away, in Spanish too.** With Spanish chosen,
   the plain reasons Robis gives when something sent does not pass its
   checks, such as Title is too long: at most 200 characters, now read in
@@ -172,10 +176,6 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
   sent to Robis does not pass its checks, the reason now reads Title is too
   long: at most 200 characters. instead of title: Too big: expected string
   to have <=200 characters.
-- **Losing the connection says so in plain words.** When Robis cannot be
-  reached, screens that showed Failed to fetch now say so and ask you to
-  check your connection, and a moment while Robis restarts reads Robis is
-  not answering just now instead of Request failed with 502.
 
 <!-- latest:end -->
 

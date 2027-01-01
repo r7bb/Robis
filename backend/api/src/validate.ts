@@ -55,8 +55,9 @@ function tooSmall(issue: Extract<RawIssue, { code: 'too_small' }>): string | und
 
 /**
  * What is wrong with a field, as the end of a sentence that starts with
- * its name ("is too long: at most 200 characters"); undefined keeps the
- * checker's own words. A schema's own message never reaches here.
+ * its name ("is too long: at most 200 characters"); undefined when there
+ * are no words for it but "is not valid". A schema's own message never
+ * reaches here.
  */
 function plainProblem(issue: RawIssue): string | undefined {
   switch (issue.code) {
@@ -79,9 +80,11 @@ function plainProblem(issue: RawIssue): string | undefined {
   }
 }
 
+/** Anything the checker has no plain words for is simply not valid. */
+const NOT_VALID = 'is not valid';
+
 function plainMessages(issue: RawIssue): string | undefined {
-  const problem = plainProblem(issue);
-  return problem === undefined ? undefined : `${PLAIN}${problem}`;
+  return `${PLAIN}${plainProblem(issue) ?? NOT_VALID}`;
 }
 
 /** "dueDate" as "due date". */
@@ -118,29 +121,24 @@ function sentence(issue: z.core.$ZodIssue): string {
   if (issue.message.startsWith(PLAIN)) {
     return `${subject(issue.path)} ${issue.message.slice(PLAIN.length)}.`;
   }
-  return `${issue.path.join('.') || 'body'}: ${issue.message}`;
-}
-
-/** Sentences one after the other; a schema's own words, which may end bare, are followed by a semicolon. */
-function joined(said: readonly string[]): string {
-  return said.reduce(
-    (all, next) => (all ? `${all}${all.endsWith('.') ? ' ' : '; '}${next}` : next),
-    '',
-  );
+  // A schema's own message is a sentence of its own ("Name the agent").
+  const own = issue.message.trim();
+  const opened = own.charAt(0).toUpperCase() + own.slice(1);
+  return /[.!?]$/.test(opened) ? opened : `${opened}.`;
 }
 
 /**
  * Parse untrusted input, converting a Zod failure into a 400 that names the
  * offending fields in plain sentences ("Title is too long: at most 200
- * characters."). A message the schema sets itself is kept as written, with
- * the field's path in front. Handlers get a fully typed value and never see
+ * characters."). A message the schema sets itself is kept as written, as a
+ * sentence of its own. Handlers get a fully typed value and never see
  * `unknown`.
  */
 export function parse<T extends z.ZodType>(schema: T, input: unknown): z.infer<T> {
   const result = schema.safeParse(input, { error: plainMessages });
 
   if (!result.success) {
-    throw ApiError.badRequest(joined(result.error.issues.map(sentence)), 'validation_failed');
+    throw ApiError.badRequest(result.error.issues.map(sentence).join(' '), 'validation_failed');
   }
 
   return result.data;

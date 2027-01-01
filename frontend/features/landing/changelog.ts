@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2027-01-01',
     area: 'Product',
+    title: 'A check’s own reason reads as a sentence, in Spanish too',
+    brief:
+      'Reasons a check writes itself, such as Name the agent or A day is YYYY-MM-DD, no longer come with the field written as code in front (name: Name the agent), and with Spanish chosen all 115 of them read in Spanish.',
+    summary:
+      'Many of Robis’s checks say in their own words what they want. Those words came after the field’s name as the code writes it, and stayed in English. Each is now a sentence of its own with a capital and a full stop, one after the other with the plain reasons, and the app keeps the Spanish for all 115, so a reason made of them and of the plain ones reads wholly in Spanish. Anything the checks still have no words for now says the field is not valid instead of the checking library’s text. The Spanish is a draft for a native speaker to read, like the rest.',
+    checked:
+      'Tests check that a check’s own message is kept as a sentence and opened with a capital, that anything without words says not valid, that each of the 115 kept sentences is words a check in the contracts or the API really sets, that each has Spanish of its own, and that a reason mixing them with plain sentences reads back wholly in Spanish. The existing refusal and check tests still pass. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+  },
+  {
+    date: '2027-01-01',
+    area: 'Product',
     title: 'Why a request was turned away, in Spanish too',
     brief:
       'With Spanish chosen, the plain reasons Robis gives when something sent does not pass its checks, such as Title is too long: at most 200 characters, now read in Spanish with the field’s name kept.',
@@ -63,7 +74,7 @@ export const CHANGELOG: readonly Entry[] = [
     summary:
       'Forms check most things before they send, but anything that got through, and every call from a script or an agent, came back in the checking library’s own words, with the field written as code. Each problem now reads as a sentence that names the field in words: too long or too short with the limit, needed, a whole number, one of a list, an email or web address, or fields Robis does not know. A field inside a list says which one, such as Title (in items 2). A message a check sets itself, such as Name the agent, is kept as written. The refusal’s code stays validation_failed, so nothing that reads it changes.',
     checked:
-      'Tests put twenty kinds of bad input through the API’s checks and read each sentence, and check that a check’s own message is kept, that two problems read one after the other, that the code and status stay the same, and that good input passes untouched. The tests that send bad input through real routes read only the code, and pass. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+      'Tests put twenty kinds of bad input through the API’s checks and read each sentence, and check that a check’s own message is kept, that two problems read one after the other, that the code and status stay the same, and that good input passes untouched. The tests that send bad input through real routes read only the code, and pass. Lint, typecheck, knip and the docs link check pass. Seen on robis.me after the change: a sign-in sent with a malformed address and no password was answered Email must be an email address. Password is needed.',
   },
   {
     date: '2027-01-01',

@@ -96,7 +96,7 @@ describe('a refused request', () => {
 
   test('keeps a schema’s own message as written', () => {
     const schema = z.object({ name: z.string().trim().min(1, 'Name the agent') });
-    expect(words(schema, { name: ' ' })).toBe('name: Name the agent');
+    expect(words(schema, { name: ' ' })).toBe('Name the agent.');
   });
 
   test('puts two problems one after the other', () => {
@@ -109,8 +109,18 @@ describe('a refused request', () => {
   test('puts a schema’s own message and a plain one apart', () => {
     const schema = z.object({ name: z.string().min(1, 'Name the agent'), points: z.number() });
     expect(words(schema, { name: '', points: 'x' })).toBe(
-      'name: Name the agent; Points must be a number.',
+      'Name the agent. Points must be a number.',
     );
+  });
+
+  test('starts a schema’s own message with a capital', () => {
+    const schema = z.object({ title: z.string().regex(/^\S/, 'a title is one line of text') });
+    expect(words(schema, { title: ' x' })).toBe('A title is one line of text.');
+  });
+
+  test('says a problem it has no words for is not valid', () => {
+    const schema = z.object({ value: z.union([z.string(), z.number()]) });
+    expect(words(schema, { value: true })).toBe('Value is not valid.');
   });
 
   test('passes good input through untouched', () => {

@@ -3,9 +3,10 @@
  * in the reader's language. The server writes one sentence per problem,
  * "<field> <problem>.", one after the other; each problem's English is kept
  * in the app's tables (`refusal.check.<which>`), so a sentence is read back
- * by its problem and said again with the field's name kept as sent. If any
- * part is not one of those sentences (a check's own message, say), the
- * server's words are kept whole. No React here.
+ * by its problem and said again with the field's name kept as sent. A
+ * check's own message is a sentence of its own, kept whole by its words
+ * (`refusal.own.<which>`). If any part is neither, the server's words are
+ * kept whole. No React here.
  */
 
 import type { Locale } from './i18n/locales.ts';
@@ -13,10 +14,12 @@ import { en, type MessageKey } from './i18n/messages/en.ts';
 import { translate } from './i18n/translate.ts';
 
 const PREFIX = 'refusal.check.';
+/** A check's own message, a whole sentence with no field's name before it. */
+const OWN = 'refusal.own.';
 const SENTENCE: MessageKey = 'refusal.check.sentence';
 const THE_REQUEST: MessageKey = 'refusal.check.theRequest';
 
-type Problem = { readonly key: MessageKey; readonly pattern: RegExp };
+type Problem = { readonly key: MessageKey; readonly pattern: RegExp; readonly own: boolean };
 
 const literal = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -34,21 +37,39 @@ function problemPattern(words: string): RegExp {
 let problems: readonly Problem[] | null = null;
 
 function knownProblems(): readonly Problem[] {
-  problems ??= (Object.keys(en) as MessageKey[])
-    .filter((key) => key.startsWith(PREFIX) && key !== SENTENCE && key !== THE_REQUEST)
-    .map((key) => ({ key, pattern: problemPattern(en[key]) }));
+  if (problems) return problems;
+  const keys = Object.keys(en) as MessageKey[];
+  // A check's own sentence first: it is matched whole, so it is never read as a field's.
+  problems = [
+    ...keys
+      .filter((key) => key.startsWith(OWN))
+      .map((key) => ({ key, pattern: new RegExp(`^${literal(en[key])}\\.(?: |$)`), own: true })),
+    ...keys
+      .filter((key) => key.startsWith(PREFIX) && key !== SENTENCE && key !== THE_REQUEST)
+      .map((key) => ({ key, pattern: problemPattern(en[key]), own: false })),
+  ];
   return problems;
 }
 
 /** The first sentence of what is left, read back, or null when it is not one of the checks'. */
 function firstSentence(
   rest: string,
-): { readonly key: MessageKey; readonly match: RegExpExecArray } | null {
-  for (const { key, pattern } of knownProblems()) {
-    const match = pattern.exec(rest);
-    if (match) return { key, match };
+): { readonly problem: Problem; readonly match: RegExpExecArray } | null {
+  for (const problem of knownProblems()) {
+    const match = problem.pattern.exec(rest);
+    if (match) return { problem, match };
   }
   return null;
+}
+
+function sentence(locale: Locale, problem: Problem, match: RegExpExecArray): string {
+  if (problem.own) return `${translate(locale, problem.key)}.`;
+  const { field = '', ...vars } = match.groups ?? {};
+  const name = field === en[THE_REQUEST] ? translate(locale, THE_REQUEST) : field;
+  return translate(locale, SENTENCE, {
+    field: name,
+    problem: translate(locale, problem.key, vars),
+  });
 }
 
 /** The checks' sentences in the reader's language, or null to keep the server's words. */
@@ -58,11 +79,7 @@ export function checkWords(locale: Locale, message: string): string | null {
   while (rest) {
     const found = firstSentence(rest);
     if (!found) return null;
-    const { field = '', ...vars } = found.match.groups ?? {};
-    const name = field === en[THE_REQUEST] ? translate(locale, THE_REQUEST) : field;
-    said.push(
-      translate(locale, SENTENCE, { field: name, problem: translate(locale, found.key, vars) }),
-    );
+    said.push(sentence(locale, found.problem, found.match));
     rest = rest.slice(found.match[0].length);
   }
   return said.length ? said.join(' ') : null;
