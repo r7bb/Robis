@@ -7,7 +7,7 @@ import { SANDBOX_HOLDS } from '@robis/web/features/sandbox/sandbox-model.ts';
 import { agreeWords } from '@robis/web/lib/agree-words.ts';
 import { en } from '@robis/web/lib/i18n/messages/en.ts';
 import { es } from '@robis/web/lib/i18n/messages/es.ts';
-import { doorTitle, pageTitle } from '@robis/web/lib/tab-title.ts';
+import { doorTitle, pageTitle, TRY_TITLE } from '@robis/web/lib/tab-title.ts';
 
 /**
  * The try page, where the Spanish sign-in page's "Prueba Robis primero"
@@ -72,17 +72,24 @@ describe('the tab of signing in and trying', () => {
     'utf8',
   );
 
-  test('is named in Spanish by both pages once they run', () => {
-    expect(FORM).toContain("useTranslatedTitle(locale, t('tab.try'))");
+  test('is named by both pages in every language, in Spanish too', () => {
+    expect(FORM).toContain("usePageTitle(t('tab.try'))");
     expect(login).toContain(
-      "useTranslatedTitle(locale, t(mode === 'login' ? 'tab.signIn' : 'tab.createAccount'))",
+      "usePageTitle(t(mode === 'login' ? 'tab.signIn' : 'tab.createAccount'))",
     );
     expect(pageTitle(es['tab.signIn'])).toBe('Iniciar sesión · Robis');
     expect(pageTitle(es['tab.try'])).toBe('Probar · Robis');
   });
 
-  test('keeps the server’s English words, so an English tab reads as before', () => {
+  /*
+   * Once named only outside English, an English page let go of its tab,
+   * and letting go leaves plain Robis: the server's "Try Robis" was lost.
+   * Named in English too, with the server's own words, it stays as served.
+   */
+  test('reads in English exactly as the server named it', () => {
     expect(pageTitle(en['tab.signIn'])).toBe(doorTitle('login'));
     expect(pageTitle(en['tab.createAccount'])).toBe(doorTitle('register'));
+    expect(pageTitle(en['tab.try'])).toBe(TRY_TITLE);
+    for (const form of [FORM, login]) expect(form).not.toContain("locale === 'en' ? null");
   });
 });

@@ -36,6 +36,7 @@ export const HOW_IT_WORKS_TITLE = pageTitle('How it works');
 export const ACCESSIBILITY_TITLE = pageTitle('Accessibility');
 export const WHATS_NEW_TITLE = pageTitle('What’s new');
 export const FINISH_SIGNUP_TITLE = pageTitle('Finish signing up');
+export const TRY_TITLE = pageTitle('Try it');
 
 type Door = 'login' | 'register';
 

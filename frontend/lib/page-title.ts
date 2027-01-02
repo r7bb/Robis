@@ -47,12 +47,3 @@ export function usePageTitle(...parts: readonly (string | null | undefined)[]) {
     [id],
   );
 }
-
-/**
- * The tab of a page the server names in English (signing in, trying
- * Robis): in another language, the page names it again in that language
- * once it runs in the browser. In English it leaves the server's title be.
- */
-export function useTranslatedTitle(locale: string, words: string) {
-  usePageTitle(locale === 'en' ? null : words);
-}

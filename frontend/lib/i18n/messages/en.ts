@@ -688,7 +688,7 @@ export const en = {
   'sandbox.couldNotEnd': 'Could not end it just now',
   'tab.signIn': 'Sign in',
   'tab.createAccount': 'Create an account',
-  'tab.try': 'Try',
+  'tab.try': 'Try it',
   'try.subtitle': 'Try Robis without an account.',
   'try.notOffered': 'Trying Robis without an account is not offered on this server.',
   'try.signInOrCreate': 'Sign in or create an account',

@@ -14,7 +14,7 @@ import {
 import { FrontDoor } from '../../components/front-door/front-door.tsx';
 import { ApiError, call } from '../../lib/api.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
-import { useTranslatedTitle } from '../../lib/page-title.ts';
+import { usePageTitle } from '../../lib/page-title.ts';
 import {
   type ReturnedProblem,
   returnedProblem,
@@ -22,7 +22,6 @@ import {
   withoutReturn,
 } from '../../lib/sign-in-problems.ts';
 import { getSyncEngine } from '../../lib/sync.ts';
-import { doorTitle } from '../../lib/tab-title.ts';
 import { AskInvite } from './ask-invite.tsx';
 import { CodeStep } from './code-step.tsx';
 import { PasskeyButton } from './passkey-button.tsx';
@@ -44,10 +43,12 @@ export type Mode = 'login' | 'register';
 export function LoginForm({ initialMode }: { initialMode: Mode }) {
   const router = useRouter();
   const queryClient = useQueryClient();
-  const { t, locale } = useT();
+  const { t } = useT();
 
   const [mode, setMode] = useState<Mode>(initialMode);
-  useTranslatedTitle(locale, t(mode === 'login' ? 'tab.signIn' : 'tab.createAccount'));
+  // The server names the tab in English; this names it in the chosen language,
+  // and again when the page switches between signing in and creating an account.
+  usePageTitle(t(mode === 'login' ? 'tab.signIn' : 'tab.createAccount'));
   const [email, setEmail] = useState('');
   const [inviteCode, setInviteCode] = useState('');
   const { inviteOnly, sandbox, providers } = useSignupMode(mode === 'register');
@@ -119,7 +120,6 @@ export function LoginForm({ initialMode }: { initialMode: Mode }) {
     const next = mode === 'login' ? 'register' : 'login';
     setMode(next);
     showModeInAddress(next);
-    document.title = doorTitle(next);
     setError(null);
     setSentTo(null);
   }

@@ -10,7 +10,7 @@ import { FrontDoor } from '../../components/front-door/front-door.tsx';
 import { agreeWords } from '../../lib/agree-words.ts';
 import { ApiError, call } from '../../lib/api.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
-import { useTranslatedTitle } from '../../lib/page-title.ts';
+import { usePageTitle } from '../../lib/page-title.ts';
 import { getSyncEngine } from '../../lib/sync.ts';
 import { type Carried, carriedDestination, carriedNote, readCarried } from './carried.ts';
 import { noteSandbox } from './sandbox-cookie.ts';
@@ -26,7 +26,8 @@ const LINK = 'whitespace-nowrap text-content underline underline-offset-2';
  */
 export function TryForm() {
   const { t, locale } = useT();
-  useTranslatedTitle(locale, t('tab.try'));
+  // The server names the tab in English; this names it in the chosen language.
+  usePageTitle(t('tab.try'));
   const router = useRouter();
   const queryClient = useQueryClient();
   const offered = useQuery({

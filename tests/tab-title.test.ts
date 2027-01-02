@@ -38,6 +38,9 @@ describe('page titles', () => {
   });
 
   test('switching between sign in and create an account retitles the tab', () => {
-    expect(source('login/login-form.tsx')).toContain('document.title = doorTitle(next)');
+    // The mode picks the words, so the tab follows each switch.
+    expect(source('login/login-form.tsx')).toContain(
+      "usePageTitle(t(mode === 'login' ? 'tab.signIn' : 'tab.createAccount'))",
+    );
   });
 });

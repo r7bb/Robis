@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **The sign-in and try tabs have their names back in English**
+  (2027-01-02). The change that named these two tabs in Spanish left them
+  reading just Robis in English. They read Sign in · Robis and Try it ·
+  Robis again.
 - **The sign-in and try tabs say so in Spanish** (2027-01-01). With Spanish
   chosen, the browser tab of the sign-in page now reads Iniciar sesión ·
   Robis, and the tab for trying Robis reads Probar · Robis, instead of their

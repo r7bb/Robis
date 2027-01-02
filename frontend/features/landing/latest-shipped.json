@@ -1,5 +1,12 @@
 [
   {
+    "date": "2027-01-02",
+    "area": "Product",
+    "title": "The sign-in and try tabs have their names back in English",
+    "brief": "The change that named these two tabs in Spanish left them reading just Robis in English. They read Sign in · Robis and Try it · Robis again.",
+    "slug": "the-sign-in-and-try-tabs-have-their-names-back-in-english"
+  },
+  {
     "date": "2027-01-01",
     "area": "Product",
     "title": "The sign-in and try tabs say so in Spanish",
@@ -12,12 +19,5 @@
     "title": "Trying Robis reads in Spanish",
     "brief": "With Spanish chosen, the page for trying Robis without an account is now in Spanish too, from what a sandbox holds to the age and terms question and the start button.",
     "slug": "trying-robis-reads-in-spanish"
-  },
-  {
-    "date": "2027-01-01",
-    "area": "Security",
-    "title": "Erasing a deleted account no longer fails at random",
-    "brief": "Clearing a deleted account’s details from the audit trail could sometimes fail with a permission error. The check that keeps the trail unchanged now only looks where it needs to, so the clearing goes through.",
-    "slug": "erasing-a-deleted-account-no-longer-fails-at-random"
   }
 ]

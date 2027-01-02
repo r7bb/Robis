@@ -164,16 +164,15 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **The sign-in and try tabs have their names back in English.** The change
+  that named these two tabs in Spanish left them reading just Robis in
+  English. They read Sign in · Robis and Try it · Robis again.
 - **The sign-in and try tabs say so in Spanish.** With Spanish chosen, the
   browser tab of the sign-in page now reads Iniciar sesión · Robis, and the
   tab for trying Robis reads Probar · Robis, instead of their English names.
 - **Trying Robis reads in Spanish.** With Spanish chosen, the page for
   trying Robis without an account is now in Spanish too, from what a sandbox
   holds to the age and terms question and the start button.
-- **Erasing a deleted account no longer fails at random.** Clearing a
-  deleted account’s details from the audit trail could sometimes fail with a
-  permission error. The check that keeps the trail unchanged now only looks
-  where it needs to, so the clearing goes through.
 
 <!-- latest:end -->
 

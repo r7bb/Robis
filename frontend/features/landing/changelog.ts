@@ -44,6 +44,17 @@ export type Entry = {
 
 export const CHANGELOG: readonly Entry[] = [
   {
+    date: '2027-01-02',
+    area: 'Product',
+    title: 'The sign-in and try tabs have their names back in English',
+    brief:
+      'The change that named these two tabs in Spanish left them reading just Robis in English. They read Sign in · Robis and Try it · Robis again.',
+    summary:
+      'Naming the tab only outside English meant an English page let go of its tab, and a page that lets go leaves plain Robis, so the names the server gave were lost as soon as the page ran. Both pages now name their tab in every language, in English with the same words the server uses, so nothing changes as the page starts. The try page’s English tab reads Try it · Robis, in the same form as every other tab, where it read Try Robis.',
+    checked:
+      'Found on robis.me: the English try tab read Robis. The tests now check that each page names its tab in every language and that the English words give exactly the server’s title. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+  },
+  {
     date: '2027-01-01',
     area: 'Product',
     title: 'The sign-in and try tabs say so in Spanish',
