@@ -3,6 +3,7 @@ import { boardLayoutSchema, plainLayout } from '@robis/shared';
 import { switchView } from '@robis/web/features/board/board-view.ts';
 import {
   foldedAway,
+  foldKey,
   MAX_INDENT,
   nestRows,
   tableNestedFromParams,
@@ -30,14 +31,14 @@ describe('nesting the rows', () => {
     const sorted = [row('b2', 'b'), row('a'), row('b1', 'b'), row('b'), row('c')];
     const { rows, places } = nestRows(sorted);
     expect(ids(rows)).toEqual(['a', 'b', 'b2', 'b1', 'c']);
-    expect(places.get('b2')).toEqual({ depth: 1, parentKey: 'B' });
+    expect(places.get('b2')).toEqual({ depth: 1, parentKey: 'B', parentId: 'b' });
     expect(places.has('b')).toBe(false);
   });
 
   test('puts a sub-issue’s own sub-issues under it, one level deeper', () => {
     const { rows, places } = nestRows([row('c', 'b'), row('b', 'a'), row('a')]);
     expect(ids(rows)).toEqual(['a', 'b', 'c']);
-    expect(places.get('c')).toEqual({ depth: 2, parentKey: 'B' });
+    expect(places.get('c')).toEqual({ depth: 2, parentKey: 'B', parentId: 'b' });
   });
 
   test('indents no deeper than its limit, so a title keeps its room', () => {
@@ -58,7 +59,7 @@ describe('nesting the rows', () => {
     // The loop's first row starts it at the top level, the other under it.
     expect(ids(rows)).toEqual(['s', 'c', 'a', 'b']);
     expect(places.has('a')).toBe(false);
-    expect(places.get('b')).toEqual({ depth: 1, parentKey: 'A' });
+    expect(places.get('b')).toEqual({ depth: 1, parentKey: 'A', parentId: 'a' });
     expect(places.has('s')).toBe(false);
   });
 
@@ -100,6 +101,41 @@ describe('folding a parent’s sub-issues', () => {
   test('folds the rows a loop put under its first row', () => {
     const { rows, below } = nestRows([row('a', 'b'), row('b', 'a')]);
     expect([...foldedAway(rows, below, ['a'])]).toEqual(['b']);
+  });
+
+  test('folds an open parent on Left and brings a folded one back on Right', () => {
+    const { places, below } = nestRows(tree);
+    expect(foldKey('ArrowLeft', 'a', { places, below, folded: [] })).toEqual({
+      kind: 'fold',
+      id: 'a',
+    });
+    expect(foldKey('ArrowRight', 'a', { places, below, folded: ['a'] })).toEqual({
+      kind: 'unfold',
+      id: 'a',
+    });
+  });
+
+  test('goes up to the parent on Left from a sub-issue with nothing open under it', () => {
+    const { places, below } = nestRows(tree);
+    expect(foldKey('ArrowLeft', 'd', { places, below, folded: [] })).toEqual({
+      kind: 'parent',
+      id: 'b',
+    });
+    // b is folded, so Left goes on up to a.
+    expect(foldKey('ArrowLeft', 'b', { places, below, folded: ['b'] })).toEqual({
+      kind: 'parent',
+      id: 'a',
+    });
+  });
+
+  test('leaves the key alone where there is nothing to fold, open or go up to', () => {
+    const { places, below } = nestRows(tree);
+    expect(foldKey('ArrowRight', 'a', { places, below, folded: [] })).toBeNull();
+    expect(foldKey('ArrowLeft', 'e', { places, below, folded: [] })).toBeNull();
+    expect(foldKey('ArrowRight', 'd', { places, below, folded: [] })).toBeNull();
+    expect(foldKey('Enter', 'a', { places, below, folded: [] })).toBeNull();
+    const flat = { places: new Map(), below: new Map(), folded: [] };
+    expect(foldKey('ArrowLeft', 'a', flat)).toBeNull();
   });
 
   test('is said in Spanish too, one and many', () => {

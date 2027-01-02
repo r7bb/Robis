@@ -1,8 +1,9 @@
 'use client';
 
 import { ArrowElbowDownRightIcon, CaretDownIcon, CaretRightIcon } from '@phosphor-icons/react';
+import type { KeyboardEvent } from 'react';
 import { useT } from '../../lib/i18n/locale-context.tsx';
-import type { NestPlace, NestView } from './table-nest.ts';
+import { foldKey, type NestPlace, type NestView } from './table-nest.ts';
 
 /**
  * The table's choice to put each sub-issue under its parent, beside Group
@@ -63,6 +64,26 @@ export function ParentFold({
       <Caret size={12} weight="bold" aria-hidden="true" />
     </button>
   );
+}
+
+/**
+ * The arrow keys on a focused row (see foldKey). True when the key was
+ * used, so the row's own keys leave it alone; keys from a control inside
+ * the row, or with a modifier, are not ours.
+ */
+export function onNestKey(event: KeyboardEvent<HTMLElement>, id: string, nest: NestView): boolean {
+  if (event.target !== event.currentTarget) return false;
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return false;
+  const move = foldKey(event.key, id, nest);
+  if (!move) return false;
+  event.preventDefault();
+  if (move.kind === 'parent') {
+    const selector = `[data-card="${CSS.escape(move.id)}"]`;
+    event.currentTarget.ownerDocument.querySelector<HTMLElement>(selector)?.focus();
+  } else {
+    nest.onFold(move.id);
+  }
+  return true;
 }
 
 /** While a parent's sub-issues are folded away, how many. */

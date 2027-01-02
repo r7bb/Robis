@@ -32,7 +32,14 @@ import { groupEstimate } from './folded-groups.ts';
 import { HIDEABLE_COLUMNS, shownColumns } from './table-columns.ts';
 import { groupName, type RowGroup, type TableGroup } from './table-group.ts';
 import type { NestView } from './table-nest.ts';
-import { FoldedCount, type NestChoice, NestMark, NestPick, ParentFold } from './table-nest-ui.tsx';
+import {
+  FoldedCount,
+  type NestChoice,
+  NestMark,
+  NestPick,
+  onNestKey,
+  ParentFold,
+} from './table-nest-ui.tsx';
 import {
   ariaSort,
   columnName,
@@ -415,7 +422,9 @@ function WideRow({
       tabIndex={-1}
       aria-label={`${issue.key} ${issue.title}`}
       aria-current={peeked === issue.id || undefined}
-      onKeyDown={(event) => onRowKey(event, issue)}
+      onKeyDown={(event) => {
+        if (!onNestKey(event, issue.id, cell.nest)) onRowKey(event, issue);
+      }}
       onClick={(event) => onRowClick(event, issue, onOpen)}
       className={ROW}
     >
@@ -763,7 +772,9 @@ function PhoneItem({
       data-status={issue.status}
       tabIndex={-1}
       aria-label={`${issue.key} ${issue.title}`}
-      onKeyDown={(event) => onRowKey(event, issue)}
+      onKeyDown={(event) => {
+        if (!onNestKey(event, issue.id, nest)) onRowKey(event, issue);
+      }}
       className="flex min-h-14 items-center gap-3 px-3 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-soft"
     >
       {selecting ? <PickBox issue={issue} picked={isSelected(issue.id)} onPick={onSelect} /> : null}

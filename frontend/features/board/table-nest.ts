@@ -20,8 +20,8 @@ export function tableNestedFromParams(params: Params): boolean {
   return params.get(NESTED_PARAM) === NESTED_YES;
 }
 
-/** Where a sub-issue sits: how deep, and the key of the parent it follows. */
-export type NestPlace = { depth: number; parentKey: string };
+/** Where a sub-issue sits: how deep, and the parent it follows. */
+export type NestPlace = { depth: number; parentKey: string; parentId: string };
 
 type Nestable = { id: string; key: string; parentId?: string | null };
 
@@ -60,13 +60,19 @@ export function nestRows<T extends Nestable>(
   const places = new Map<string, NestPlace>();
   const below = new Map<string, number>();
   const placed = new Set<string>();
-  const visit = (row: T, depth: number, parentKey: string | null) => {
+  const visit = (row: T, depth: number, parent: T | null) => {
     if (placed.has(row.id)) return;
     placed.add(row.id);
     ordered.push(row);
-    if (parentKey !== null) places.set(row.id, { depth: Math.min(depth, MAX_INDENT), parentKey });
+    if (parent !== null) {
+      places.set(row.id, {
+        depth: Math.min(depth, MAX_INDENT),
+        parentKey: parent.key,
+        parentId: parent.id,
+      });
+    }
     const before = ordered.length;
-    for (const child of children.get(row.id) ?? []) visit(child, depth + 1, row.key);
+    for (const child of children.get(row.id) ?? []) visit(child, depth + 1, row);
     const under = ordered.length - before;
     if (under > 0) below.set(row.id, under);
   };
@@ -102,4 +108,27 @@ export function foldedAway(
     }
   });
   return away;
+}
+
+/** What an arrow key does on a row of the nested table. */
+export type FoldMove = { kind: 'fold' | 'unfold' | 'parent'; id: string };
+
+/**
+ * The tree's arrow keys on a focused row: Left folds a parent whose
+ * sub-issues are shown, or else goes up to the row's parent; Right brings
+ * a folded parent's sub-issues back. Null when the key has nothing to do,
+ * so it keeps its usual job.
+ */
+export function foldKey(
+  key: string,
+  id: string,
+  nest: Pick<NestView, 'places' | 'below' | 'folded'>,
+): FoldMove | null {
+  const isParent = nest.below.has(id);
+  const open = isParent && !nest.folded.includes(id);
+  if (key === 'ArrowRight') return isParent && !open ? { kind: 'unfold', id } : null;
+  if (key !== 'ArrowLeft') return null;
+  if (open) return { kind: 'fold', id };
+  const parent = nest.places.get(id)?.parentId;
+  return parent ? { kind: 'parent', id: parent } : null;
 }
