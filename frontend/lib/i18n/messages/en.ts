@@ -6910,6 +6910,10 @@ export const en = {
   'rules.save': 'Save the rule',
   'rules.cancel': 'Cancel',
   'rules.whatItDid': 'What it did',
+  'rules.copy': 'Copy',
+  'rules.copyLabel': 'Copy the rule {name} into a new one',
+  'rules.copyName': '{name}, copy',
+  'rules.newCopy': 'A new rule, copied from “{name}”',
   'rules.edit': 'Edit',
   'rules.deleteCascade':
     'What it did goes with it, and it stops acting at once. To keep it for later, turn it off instead.',

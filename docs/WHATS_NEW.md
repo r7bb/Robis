@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Copy an automation rule** (2027-01-02). Each rule on the automations
+  page has a Copy, which fills the new-rule form with everything the rule
+  does, ready to change and add as a second rule.
 - **Deleting a rule asks first** (2027-01-02). An automation rule’s delete
   now opens the same confirmation as every other delete, naming the rule and
   suggesting turning it off to keep it.

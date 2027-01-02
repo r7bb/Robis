@@ -3,7 +3,7 @@
 import { contracts } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { DeleteButton } from '../../components/delete-button.tsx';
 import { EmptyView } from '../../components/empty-view.tsx';
 import { call } from '../../lib/api.ts';
@@ -13,6 +13,7 @@ import { useInSandbox } from '../sandbox/use-in-sandbox.ts';
 import { HookAddress, HookControls } from './hook-address.tsx';
 import { START } from './rule-draft.ts';
 import {
+  asCopy,
   type Editor,
   editorFromDraft,
   editorOf,
@@ -35,6 +36,9 @@ import { useLabelNames } from './use-rule-options.ts';
 
 /** A webhook address just made, shown once on its rule. */
 type Fresh = { ruleId: string; token: string } | null;
+
+/** A rule copied into the new-rule form; `n` makes each copy a fresh form. */
+type Copy = { editor: Editor; from: string; n: number } | null;
 
 const KEY = (workspaceId: string) => ['automations', workspaceId] as const;
 
@@ -142,6 +146,7 @@ function RuleRow({
   members,
   fresh,
   setFresh,
+  onCopy,
 }: {
   workspaceId: string;
   rule: Rule;
@@ -149,6 +154,7 @@ function RuleRow({
   members: Member[];
   fresh: Fresh;
   setFresh: (fresh: Fresh) => void;
+  onCopy: (editor: Editor) => void;
 }) {
   const { t } = useT();
   const client = useQueryClient();
@@ -172,7 +178,8 @@ function RuleRow({
   // A failed delete is said in its dialog, which stays open.
   const failed = toggle.error;
   // Only a rule the form can say in full is offered for changing.
-  const editor = sandbox ? null : editorOf(rule);
+  const copyable = editorOf(rule);
+  const editor = sandbox ? null : copyable;
   if (editing && editor) {
     return (
       <li>
@@ -206,6 +213,17 @@ function RuleRow({
           {editor ? (
             <button type="button" className={QUIET} onClick={() => setEditing(true)}>
               {t('rules.edit')}
+            </button>
+          ) : null}
+          {/* A copy is only a filled form, so a sandbox may make one to try. */}
+          {copyable ? (
+            <button
+              type="button"
+              className={QUIET}
+              aria-label={t('rules.copyLabel', { name: rule.name })}
+              onClick={() => onCopy(copyable)}
+            >
+              {t('rules.copy')}
             </button>
           ) : null}
           {sandbox ? null : (
@@ -263,10 +281,14 @@ function NewRule({
   workspaceId,
   members,
   onToken,
+  copy,
+  onCopied,
 }: {
   workspaceId: string;
   members: Member[];
   onToken: (fresh: Fresh) => void;
+  copy: Copy;
+  onCopied: () => void;
 }) {
   const { t } = useT();
   const client = useQueryClient();
@@ -275,6 +297,14 @@ function NewRule({
   const search = useSearchParams();
   // A rule made on the landing and carried into this sandbox fills the form once.
   const [carried, setCarried] = useState(() => carriedRule(search.toString()));
+  // A copy just made: bring its form into view with the name ready to change.
+  useEffect(() => {
+    if (!copy) return;
+    const name = document.querySelector<HTMLInputElement>('form[aria-labelledby="new-rule"] input');
+    name?.scrollIntoView({ block: 'center' });
+    name?.focus();
+    name?.select();
+  }, [copy]);
   const create = useMutation({
     mutationFn: (editor: Editor) =>
       call(contracts['automations.create'], {
@@ -284,12 +314,18 @@ function NewRule({
   });
   return (
     <RuleForm
-      key={carried ? 'carried' : 'new'}
+      key={copy ? `copy-${copy.n}` : carried ? 'carried' : 'new'}
       workspaceId={workspaceId}
       members={members}
-      initial={editorFromDraft(carried ?? START)}
+      initial={copy ? copy.editor : editorFromDraft(carried ?? START)}
       id="new-rule"
-      heading={carried ? t('rules.newCarried') : t('rules.new')}
+      heading={
+        copy
+          ? t('rules.newCopy', { name: copy.from })
+          : carried
+            ? t('rules.newCarried')
+            : t('rules.new')
+      }
       saveLabel={t('rules.add')}
       saving={create.isPending}
       error={create.error}
@@ -297,6 +333,7 @@ function NewRule({
         create.mutate(editor, {
           onSuccess: ({ rule, webhookToken }) => {
             done();
+            onCopied();
             if (webhookToken) onToken({ ruleId: rule.id, token: webhookToken });
             if (carried) {
               setCarried(null);
@@ -317,6 +354,7 @@ export function RulesView({ workspaceId }: { workspaceId: string }) {
   });
   const { list, nameOf } = useNames(workspaceId);
   const [fresh, setFresh] = useState<Fresh>(null);
+  const [copy, setCopy] = useState<Copy>(null);
   const { t } = useT();
   return (
     <div className="space-y-5">
@@ -337,11 +375,24 @@ export function RulesView({ workspaceId }: { workspaceId: string }) {
               members={list}
               fresh={fresh}
               setFresh={setFresh}
+              onCopy={(editor) =>
+                setCopy({
+                  editor: asCopy(editor, t('rules.copyName', { name: rule.name })),
+                  from: rule.name,
+                  n: (copy?.n ?? 0) + 1,
+                })
+              }
             />
           ))}
         </ul>
       )}
-      <NewRule workspaceId={workspaceId} members={list} onToken={setFresh} />
+      <NewRule
+        workspaceId={workspaceId}
+        members={list}
+        onToken={setFresh}
+        copy={copy}
+        onCopied={() => setCopy(null)}
+      />
       <p className="max-w-[65ch] text-xs leading-relaxed text-faint">{t('rules.note')}</p>
       <p className="max-w-[65ch] text-xs leading-relaxed text-faint">{t('rules.noteMore')}</p>
     </div>

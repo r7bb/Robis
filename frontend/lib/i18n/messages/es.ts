@@ -7019,6 +7019,10 @@ export const es: Record<MessageKey, string> = {
   'rules.save': 'Guardar la regla',
   'rules.cancel': 'Cancelar',
   'rules.whatItDid': 'Lo que hizo',
+  'rules.copy': 'Copiar',
+  'rules.copyLabel': 'Copiar la regla {name} en una nueva',
+  'rules.copyName': '{name}, copia',
+  'rules.newCopy': 'Una regla nueva, copiada de “{name}”',
   'rules.edit': 'Editar',
   'rules.deleteCascade':
     'Lo que hizo se va con ella, y deja de actuar en el acto. Para guardarla para más adelante, apágala en su lugar.',

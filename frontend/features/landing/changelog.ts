@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2027-01-02',
     area: 'Product',
+    title: 'Copy an automation rule',
+    brief:
+      'Each rule on the automations page has a Copy, which fills the new-rule form with everything the rule does, ready to change and add as a second rule.',
+    summary:
+      'Making a rule much like one you have meant filling the whole form again. Now Copy beside a rule fills the new-rule form with its trigger, condition, actions, branches and schedule, named as a copy, brings the form into view with the name selected to change, and says which rule it came from. Nothing is saved until you add it, and the copy shares nothing with the first: a webhook gets its own signing secret and an incoming webhook its own address. It works in a sandbox too, where a copy can be tried on the last two weeks though not saved.',
+    checked:
+      'New tests check that a copy keeps everything the rule does under the new name and leaves the rule unchanged, that a long name is cut to fit, that Copy is offered for any rule the form can show, in a sandbox too, and fills the new-rule form, and that the button’s name for a screen reader begins with its own word, in English and Spanish. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+  },
+  {
+    date: '2027-01-02',
+    area: 'Product',
     title: 'Deleting a rule asks first',
     brief:
       'An automation rule’s delete now opens the same confirmation as every other delete, naming the rule and suggesting turning it off to keep it.',

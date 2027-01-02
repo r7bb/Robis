@@ -432,3 +432,15 @@ export function missingLabels(
   if (labels === null) return [];
   return [...labelsNamedIn(rule)].filter((name) => namesNoLabel(name, labels)).sort();
 }
+
+/** The longest name a rule may have. */
+export const RULE_NAME_MAX = 80;
+
+/**
+ * A saved rule's editor as the start of a new rule, under a new name cut to
+ * fit: a copy to change, with nothing shared with the rule it came from (a
+ * webhook's signing secret and an incoming address stay the server's).
+ */
+export function asCopy(editor: Editor, name: string): Editor {
+  return { ...editor, name: name.slice(0, RULE_NAME_MAX).trim() };
+}

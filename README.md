@@ -164,15 +164,15 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **Copy an automation rule.** Each rule on the automations page has a Copy,
+  which fills the new-rule form with everything the rule does, ready to
+  change and add as a second rule.
 - **Deleting a rule asks first.** An automation rule’s delete now opens the
   same confirmation as every other delete, naming the rule and suggesting
   turning it off to keep it.
 - **Rules say when a label they name is gone.** On the automations page, a
   rule that waits for a label no longer in the workspace now says so under
   its sentence, since it cannot match until that label exists again.
-- **Rules offer your labels by name.** When a rule’s condition is about a
-  label, the field now offers the workspace’s labels as you type, and says
-  so when no label is called what you typed.
 
 <!-- latest:end -->
 
