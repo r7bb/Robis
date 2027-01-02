@@ -29,9 +29,8 @@ export function useStoredList<T>(key: string | null, read: (stored: string | nul
     }
   }, [key, read]);
 
-  const toggle = useCallback(
-    (item: T) => {
-      const next = toggleIn(list, item);
+  const replace = useCallback(
+    (next: T[]) => {
       setList(next);
       if (!key) return;
       try {
@@ -40,8 +39,9 @@ export function useStoredList<T>(key: string | null, read: (stored: string | nul
         // Blocked storage: kept for now, gone next time.
       }
     },
-    [key, list],
+    [key],
   );
+  const toggle = useCallback((item: T) => replace(toggleIn(list, item)), [replace, list]);
 
-  return { list, toggle };
+  return { list, toggle, replace };
 }

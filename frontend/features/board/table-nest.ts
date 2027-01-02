@@ -35,6 +35,8 @@ export type NestView = {
   /** The rows out of sight under a folded parent. */
   away: ReadonlySet<string>;
   onFold: (id: string) => void;
+  /** Folds every parent, or opens them all once every one is folded. */
+  onFoldAll: () => void;
 };
 
 /**
@@ -131,4 +133,27 @@ export function foldKey(
   if (open) return { kind: 'fold', id };
   const parent = nest.places.get(id)?.parentId;
   return parent ? { kind: 'parent', id: parent } : null;
+}
+
+/** Whether every parent in the table has its sub-issues folded away. */
+export function everyFolded(
+  below: ReadonlyMap<string, number>,
+  folded: readonly string[],
+): boolean {
+  if (below.size === 0) return false;
+  const shut = new Set(folded);
+  return [...below.keys()].every((id) => shut.has(id));
+}
+
+/**
+ * The folded list after Fold all: every parent added, or, once every one
+ * is folded, every one taken out. Ids not in the table now are left alone.
+ */
+export function foldAllNext(
+  below: ReadonlyMap<string, number>,
+  folded: readonly string[],
+): string[] {
+  if (everyFolded(below, folded)) return folded.filter((id) => !below.has(id));
+  const more = [...below.keys()].filter((id) => !folded.includes(id));
+  return [...folded, ...more];
 }

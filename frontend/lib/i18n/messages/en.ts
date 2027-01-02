@@ -4121,6 +4121,8 @@ export const en = {
   'table.nested': 'Sub-issues under their parent',
   'table.subIssueOf': 'Sub-issue of {key}',
   'table.subIssuesOf': 'Sub-issues of {key}',
+  'table.foldAll': 'Fold all',
+  'table.openAll': 'Open all',
   'table.foldedSubIssues.one': '{count} sub-issue folded',
   'table.foldedSubIssues.other': '{count} sub-issues folded',
   'table.nothing': 'Nothing',

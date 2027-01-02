@@ -33,6 +33,7 @@ import { HIDEABLE_COLUMNS, shownColumns } from './table-columns.ts';
 import { groupName, type RowGroup, type TableGroup } from './table-group.ts';
 import type { NestView } from './table-nest.ts';
 import {
+  FoldAll,
   FoldedCount,
   type NestChoice,
   NestMark,
@@ -151,6 +152,7 @@ export function BoardTable({
             <ColumnsPick hidden={hidden} onColumn={onColumn} />
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
               <NestPick nested={nested} onNested={onNested} />
+              <FoldAll nest={shared.nest} />
               <GroupPick group={group} onGroup={onGroup} />
             </div>
           </div>
@@ -721,7 +723,10 @@ function PhoneList({
           <GroupPick group={group} onGroup={onGroup} tall />
         </div>
       </div>
-      <NestPick nested={nested} onNested={onNested} tall />
+      <div className="flex flex-wrap items-center gap-x-4">
+        <NestPick nested={nested} onNested={onNested} tall />
+        <FoldAll nest={item.nest} tall />
+      </div>
       {groups ? (
         groups.map((part) => {
           const open = !folded.includes(part.key);

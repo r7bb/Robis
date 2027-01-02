@@ -4202,6 +4202,8 @@ export const es: Record<MessageKey, string> = {
   'table.nested': 'Subtareas bajo su tarea principal',
   'table.subIssueOf': 'Subtarea de {key}',
   'table.subIssuesOf': 'Subtareas de {key}',
+  'table.foldAll': 'Plegar todas',
+  'table.openAll': 'Abrir todas',
   'table.foldedSubIssues.one': '{count} subtarea plegada',
   'table.foldedSubIssues.other': '{count} subtareas plegadas',
   'table.nothing': 'Nada',

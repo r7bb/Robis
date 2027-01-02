@@ -2,6 +2,8 @@ import { describe, expect, test } from 'bun:test';
 import { boardLayoutSchema, plainLayout } from '@robis/shared';
 import { switchView } from '@robis/web/features/board/board-view.ts';
 import {
+  everyFolded,
+  foldAllNext,
   foldedAway,
   foldKey,
   MAX_INDENT,
@@ -138,9 +140,28 @@ describe('folding a parent’s sub-issues', () => {
     expect(foldKey('ArrowLeft', 'a', flat)).toBeNull();
   });
 
+  test('Fold all folds every parent, keeping what was already folded', () => {
+    const { below } = nestRows(tree);
+    expect(everyFolded(below, ['b'])).toBe(false);
+    expect(foldAllNext(below, ['b', 'elsewhere'])).toEqual(['b', 'elsewhere', 'a']);
+  });
+
+  test('Open all, once every parent is folded, opens them and leaves ids not in the table alone', () => {
+    const { below } = nestRows(tree);
+    expect(everyFolded(below, ['a', 'b'])).toBe(true);
+    expect(foldAllNext(below, ['a', 'elsewhere', 'b'])).toEqual(['elsewhere']);
+  });
+
+  test('has nothing to fold when no row has sub-issues under it', () => {
+    expect(everyFolded(new Map(), [])).toBe(false);
+    expect(foldAllNext(new Map(), ['x'])).toEqual(['x']);
+  });
+
   test('is said in Spanish too, one and many', () => {
     for (const key of [
       'table.subIssuesOf',
+      'table.foldAll',
+      'table.openAll',
       'table.foldedSubIssues.one',
       'table.foldedSubIssues.other',
     ] as const) {

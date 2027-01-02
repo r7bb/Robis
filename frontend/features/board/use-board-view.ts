@@ -12,6 +12,7 @@ import { openRows, useFoldedGroups, useFoldedParents } from './folded-groups.ts'
 import { useHiddenColumns } from './table-columns.ts';
 import { groupRows, type TableGroup, tableGroupFromParams } from './table-group.ts';
 import {
+  foldAllNext,
   foldedAway,
   NESTED_YES,
   type NestPlace,
@@ -122,6 +123,7 @@ export function useBoardView(
     folded: parentFolds.folded,
     away,
     onFold: parentFolds.toggle,
+    onFoldAll: () => parentFolds.replace(foldAllNext(below, parentFolds.folded)),
   };
   const span =
     view === 'timeline' && today

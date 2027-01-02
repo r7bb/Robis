@@ -3,7 +3,7 @@
 import { ArrowElbowDownRightIcon, CaretDownIcon, CaretRightIcon } from '@phosphor-icons/react';
 import type { KeyboardEvent } from 'react';
 import { useT } from '../../lib/i18n/locale-context.tsx';
-import { foldKey, type NestPlace, type NestView } from './table-nest.ts';
+import { everyFolded, foldKey, type NestPlace, type NestView } from './table-nest.ts';
 
 /**
  * The table's choice to put each sub-issue under its parent, beside Group
@@ -62,6 +62,29 @@ export function ParentFold({
       className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded text-faint transition-colors duration-[var(--micro)] hover:bg-raised hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
     >
       <Caret size={12} weight="bold" aria-hidden="true" />
+    </button>
+  );
+}
+
+/** Folds every parent's sub-issues, or opens them all; only while some row has any. */
+export function FoldAll({ nest, tall = false }: { nest: NestView; tall?: boolean }) {
+  const { t } = useT();
+  if (nest.below.size === 0) return null;
+  const all = everyFolded(nest.below, nest.folded);
+  return (
+    <button
+      type="button"
+      onClick={nest.onFoldAll}
+      className={`inline-flex items-center gap-1.5 rounded px-2 text-muted transition-colors duration-[var(--micro)] hover:bg-raised hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft ${
+        tall ? 'h-11 text-sm' : 'h-8 text-xs'
+      }`}
+    >
+      {all ? (
+        <CaretDownIcon size={12} weight="bold" aria-hidden="true" />
+      ) : (
+        <CaretRightIcon size={12} weight="bold" aria-hidden="true" />
+      )}
+      {t(all ? 'table.openAll' : 'table.foldAll')}
     </button>
   );
 }
