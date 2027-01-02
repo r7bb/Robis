@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Y copies a card’s link on the board** (2027-01-02). With a card focused
+  on a board, in the table or on the timeline, Y now copies the issue’s
+  link, as it already did on the issue’s own page.
 - **Copy an automation rule** (2027-01-02). Each rule on the automations
   page has a Copy, which fills the new-rule form with everything the rule
   does, ready to change and add as a second rule.

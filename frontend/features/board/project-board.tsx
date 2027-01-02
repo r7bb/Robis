@@ -107,6 +107,7 @@ import { CardContextMenu } from './card-context-menu.tsx';
 import { cardEvents } from './card-events.ts';
 import { CardFields } from './card-fields.tsx';
 import { CardFooter } from './card-footer.tsx';
+import { CopiedNote, useCardLinkCopy } from './card-link-copy.tsx';
 import { HeldCardMenu } from './card-menu.tsx';
 import { flashChanged } from './card-motion.ts';
 import { ColumnArrows } from './column-arrows.tsx';
@@ -389,6 +390,7 @@ export function ProjectBoard({
 
   // The board's single keys (C2), each gated as its button is.
   const assignToMe = useAssignToMe(workspaceId, myId, board.refresh);
+  const linkCopy = useCardLinkCopy(workspaceId);
   const { keepFocusOn } = useBoardKeyboard({
     role,
     // J and K in the peek show the next issue there.
@@ -407,6 +409,7 @@ export function ProjectBoard({
       selection.toggle(id);
     },
     assignToMe,
+    copyLink: linkCopy.copyLink,
     openPalette: useOpenPalette(),
     openHelp: () => setHelpOpen(true),
     selecting: selection.on,
@@ -587,6 +590,7 @@ export function ProjectBoard({
         canEdit={canEdit}
       />
       <MoveUndo move={undo.shown} onUndo={undo.undo} onDismiss={undo.dismiss} />
+      <CopiedNote note={linkCopy.note} />
       {selection.on && (
         <BulkBar
           workspaceId={workspaceId}

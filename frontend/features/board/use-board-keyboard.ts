@@ -76,6 +76,7 @@ export function useBoardKeyboard({
   lift,
   select,
   assignToMe,
+  copyLink,
   openPalette,
   openHelp,
   selecting,
@@ -94,6 +95,8 @@ export function useBoardKeyboard({
   select: (id: string) => void;
   /** I on a card: it goes to you, or you come off it; null until it is known who you are. */
   assignToMe: ((card: Card) => void) | null;
+  /** Y on a card: its link goes to the clipboard. */
+  copyLink: (card: Card) => void;
   openPalette: (() => void) | null;
   openHelp: () => void;
   selecting: boolean;
@@ -174,6 +177,7 @@ export function useBoardKeyboard({
           if (!c.pending) assignToMe(c);
         })
       : undefined,
+    'copy-link': onCard(copyLink),
     // Its own button, so deleting is confirmed exactly as by pointer.
     delete: onCard((c) =>
       card(c.id)?.querySelector<HTMLElement>('button[data-delete-kind="issue"]')?.click(),

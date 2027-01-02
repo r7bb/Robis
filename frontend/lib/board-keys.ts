@@ -18,6 +18,7 @@ export type BoardKeyId =
   | 'lift'
   | 'select'
   | 'assign-me'
+  | 'copy-link'
   | 'priority'
   | 'delete'
   | 'filter'
@@ -87,6 +88,7 @@ export const BOARD_SHORTCUTS: readonly BoardShortcut[] = [
     section: 'Cards',
     action: 'editIssue',
   },
+  { id: 'copy-link', keys: ['Y'], does: 'Copy its link', section: 'Cards' },
   {
     id: 'priority',
     keys: ['P', '1'],
@@ -128,6 +130,8 @@ const LETTERS: Record<string, BoardKeyId> = {
 };
 
 const KEYS: Record<string, BoardKeyId> = {
+  // Only a plain Y: Shift-Y is the issue page's copy of its branch name.
+  y: 'copy-link',
   Delete: 'delete',
   Backspace: 'delete',
   '/': 'palette',

@@ -23,6 +23,7 @@ const DOES: Record<BoardKeyId, MessageKey> = {
   lift: 'keys.does.lift',
   select: 'keys.does.select',
   'assign-me': 'keys.does.assignMe',
+  'copy-link': 'keys.does.copyLink',
   priority: 'keys.does.priority',
   delete: 'keys.does.delete',
   filter: 'keys.does.filter',

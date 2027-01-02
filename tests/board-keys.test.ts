@@ -106,7 +106,7 @@ describe('the help lists what you may do', () => {
     }
   });
 
-  test('a guest can still move around, open cards, filter and ask for help', () => {
+  test('a guest can still move around, open cards, copy a link, filter and ask for help', () => {
     expect(shortcutsFor('GUEST').map((s) => s.id)).toEqual([
       'next',
       'previous',
@@ -114,6 +114,7 @@ describe('the help lists what you may do', () => {
       'right',
       'open',
       'menu',
+      'copy-link',
       'filter',
       'views',
       'palette',

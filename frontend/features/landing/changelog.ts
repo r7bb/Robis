@@ -46,13 +46,24 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2027-01-02',
     area: 'Product',
+    title: 'Y copies a card’s link on the board',
+    brief:
+      'With a card focused on a board, in the table or on the timeline, Y now copies the issue’s link, as it already did on the issue’s own page.',
+    summary:
+      'Copying an issue’s link from the board meant its menu or opening it. Now Y on a focused card puts its link on the clipboard, and a short note at the foot of the board says Link to WR-4 copied, or that it could not copy, heard by a screen reader without moving focus off the card. It is a plain Y only, so Shift-Y keeps copying the branch name in the peek, and guests may use it too. The shortcuts list (?) shows it.',
+    checked:
+      'New tests check that a plain Y means copy the link and Shift-Y or a held Command or Control does not, that it reaches the focused card and the note is drawn on the board, the note in English and Spanish, and that a guest’s shortcuts now include it. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+  },
+  {
+    date: '2027-01-02',
+    area: 'Product',
     title: 'Copy an automation rule',
     brief:
       'Each rule on the automations page has a Copy, which fills the new-rule form with everything the rule does, ready to change and add as a second rule.',
     summary:
       'Making a rule much like one you have meant filling the whole form again. Now Copy beside a rule fills the new-rule form with its trigger, condition, actions, branches and schedule, named as a copy, brings the form into view with the name selected to change, and says which rule it came from. Nothing is saved until you add it, and the copy shares nothing with the first: a webhook gets its own signing secret and an incoming webhook its own address. It works in a sandbox too, where a copy can be tried on the last two weeks though not saved.',
     checked:
-      'New tests check that a copy keeps everything the rule does under the new name and leaves the rule unchanged, that a long name is cut to fit, that Copy is offered for any rule the form can show, in a sandbox too, and fills the new-rule form, and that the button’s name for a screen reader begins with its own word, in English and Spanish. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+      'New tests check that a copy keeps everything the rule does under the new name and leaves the rule unchanged, that a long name is cut to fit, that Copy is offered for any rule the form can show, in a sandbox too, and fills the new-rule form, and that the button’s name for a screen reader begins with its own word, in English and Spanish. Lint, typecheck, knip and the docs link check pass. Seen on robis.me after the change, in a sandbox: Copy beside the demo rule filled the form with when an issue is filed, priority is urgent and its comment, under the heading A new rule, copied from “Urgent work gets a daily word”, with the name Urgent work gets a daily word, copy selected and ready to change.',
   },
   {
     date: '2027-01-02',
@@ -63,7 +74,7 @@ export const CHANGELOG: readonly Entry[] = [
     summary:
       'The Delete beside a rule on the automations page removed it at once, with its month of history, on a single press. It now opens the confirmation every other delete in Robis uses, naming the rule, saying that what it did goes with it and that it stops acting at once, and suggesting turning it off instead to keep it for later. Cancel is where the focus starts, so a stray Enter deletes nothing, and if the delete fails the reason stays in the dialog.',
     checked:
-      'New tests check that the rules page deletes through the confirmation and no longer on a single press, and the words in English and Spanish; the existing tests for the shared delete dialog still pass. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+      'New tests check that the rules page deletes through the confirmation and no longer on a single press, and the words in English and Spanish; the existing tests for the shared delete dialog still pass. Lint, typecheck, knip and the docs link check pass. Seen on robis.me after the change, in a sandbox: the bin beside the demo rule is named Delete rule Urgent work gets a daily word, opens the dialog with the rule’s name and the line about its history, starts on Cancel, and Escape left the rule where it was.',
   },
   {
     date: '2027-01-02',
@@ -74,7 +85,7 @@ export const CHANGELOG: readonly Entry[] = [
     summary:
       'Deleting a label leaves the rules that named it waiting for something no issue can carry, and nothing showed it. Now each rule on the automations page checks the labels it names, in its own conditions and in each branch, against the workspace’s labels, without minding case, and lists any that are missing in a line under the rule: No label is called “old”, so this rule cannot match until one is. Making the label again, or changing the rule, clears the line.',
     checked:
-      'New tests check which names a rule lists as missing, from its conditions and its branches and in any case, that nothing is listed while the labels load, and the line in English and Spanish, one name or several. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+      'New tests check which names a rule lists as missing, from its conditions and its branches and in any case, that nothing is listed while the labels load, and the line in English and Spanish, one name or several. Lint, typecheck, knip and the docs link check pass. A sandbox cannot save a rule naming a label, so the line was not seen on robis.me; the change is live there since 2 January.',
   },
   {
     date: '2027-01-02',
