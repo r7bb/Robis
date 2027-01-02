@@ -6,6 +6,7 @@ import {
   foldAllNext,
   foldedAway,
   foldKey,
+  hiddenUnder,
   MAX_INDENT,
   nestRows,
   tableNestedFromParams,
@@ -93,6 +94,13 @@ describe('folding a parent’s sub-issues', () => {
     const { rows, below } = nestRows(tree);
     expect(foldedAway(rows, below, ['a'], 'd').has('d')).toBe(false);
     expect(foldedAway(rows, below, ['a'], 'd').has('b')).toBe(true);
+  });
+
+  test('counts only the rows really out of sight under each folded parent', () => {
+    const { rows, below } = nestRows(tree);
+    const away = foldedAway(rows, below, ['a', 'b'], 'd');
+    // d is in the peek, so a has two rows away (b and c), and b none.
+    expect(hiddenUnder(rows, below, away)).toEqual(new Map([['a', 2]]));
   });
 
   test('ignores a folded row that has nothing under it, or is not in the list', () => {

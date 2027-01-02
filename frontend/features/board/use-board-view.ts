@@ -14,6 +14,7 @@ import { groupRows, type TableGroup, tableGroupFromParams } from './table-group.
 import {
   foldAllNext,
   foldedAway,
+  hiddenUnder,
   NESTED_YES,
   type NestPlace,
   type NestView,
@@ -94,13 +95,15 @@ export function useBoardView(
   const nestedPlaces = new Map<string, NestPlace>();
   const below = new Map<string, number>();
   const away = new Set<string>();
+  const hidden = new Map<string, number>();
   const nest = <T extends LocalIssue>(rows: readonly T[]): T[] => {
     if (!tableNested) return [...rows];
     const nested = nestRows(rows);
     for (const [id, place] of nested.places) nestedPlaces.set(id, place);
     for (const [id, under] of nested.below) below.set(id, under);
-    for (const id of foldedAway(nested.rows, nested.below, parentFolds.folded, peeked))
-      away.add(id);
+    const gone = foldedAway(nested.rows, nested.below, parentFolds.folded, peeked);
+    for (const id of gone) away.add(id);
+    for (const [id, count] of hiddenUnder(nested.rows, nested.below, gone)) hidden.set(id, count);
     return nested.rows;
   };
   const sorted = tableGroup ? inOrder : nest(inOrder);
@@ -122,6 +125,7 @@ export function useBoardView(
     below,
     folded: parentFolds.folded,
     away,
+    hidden,
     onFold: parentFolds.toggle,
     onFoldAll: () => parentFolds.replace(foldAllNext(below, parentFolds.folded)),
   };

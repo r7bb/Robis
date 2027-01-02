@@ -34,6 +34,8 @@ export type NestView = {
   folded: readonly string[];
   /** The rows out of sight under a folded parent. */
   away: ReadonlySet<string>;
+  /** How many rows are out of sight under each folded parent. */
+  hidden: ReadonlyMap<string, number>;
   onFold: (id: string) => void;
   /** Folds every parent, or opens them all once every one is folded. */
   onFoldAll: () => void;
@@ -156,4 +158,23 @@ export function foldAllNext(
   if (everyFolded(below, folded)) return folded.filter((id) => !below.has(id));
   const more = [...below.keys()].filter((id) => !folded.includes(id));
   return [...folded, ...more];
+}
+
+/**
+ * How many rows are out of sight under each parent: all of them when it is
+ * folded, less the issue in the peek, which stays. Parents with none away
+ * are left out, so a fold that only hides the peeked row says nothing.
+ */
+export function hiddenUnder(
+  rows: readonly { id: string }[],
+  below: ReadonlyMap<string, number>,
+  away: ReadonlySet<string>,
+): Map<string, number> {
+  const hidden = new Map<string, number>();
+  rows.forEach((row, index) => {
+    const under = below.get(row.id) ?? 0;
+    const count = rows.slice(index + 1, index + 1 + under).filter((r) => away.has(r.id)).length;
+    if (count > 0 && !away.has(row.id)) hidden.set(row.id, count);
+  });
+  return hidden;
 }

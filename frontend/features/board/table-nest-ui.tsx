@@ -109,11 +109,11 @@ export function onNestKey(event: KeyboardEvent<HTMLElement>, id: string, nest: N
   return true;
 }
 
-/** While a parent's sub-issues are folded away, how many. */
+/** While a parent's sub-issues are folded away, how many are out of sight. */
 export function FoldedCount({ id, nest }: { id: string; nest: NestView }) {
   const { plural } = useT();
-  const under = nest.below.get(id) ?? 0;
-  if (under === 0 || !nest.folded.includes(id)) return null;
+  const under = nest.hidden.get(id) ?? 0;
+  if (under === 0) return null;
   return (
     <span className="shrink-0 whitespace-nowrap font-sans text-xs tabular-nums text-faint">
       {plural('table.foldedSubIssues', under)}
