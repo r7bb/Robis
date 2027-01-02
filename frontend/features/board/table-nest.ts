@@ -38,7 +38,10 @@ export function nestRows<T extends Nestable>(
   for (const row of rows) {
     const parent = row.parentId;
     if (!parent || parent === row.id || !byId.has(parent)) continue;
-    children.set(parent, [...(children.get(parent) ?? []), row]);
+    // Built here and only read after, so pushing in place is safe and keeps it linear.
+    const siblings = children.get(parent);
+    if (siblings) siblings.push(row);
+    else children.set(parent, [row]);
   }
   const ordered: T[] = [];
   const places = new Map<string, NestPlace>();

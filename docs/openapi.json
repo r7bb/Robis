@@ -11077,6 +11077,12 @@
                                   "cycle"
                                 ]
                               },
+                              "nested": {
+                                "type": "string",
+                                "enum": [
+                                  "yes"
+                                ]
+                              },
                               "group": {
                                 "type": "string",
                                 "enum": [
@@ -11376,6 +11382,12 @@
                           "cycle"
                         ]
                       },
+                      "nested": {
+                        "type": "string",
+                        "enum": [
+                          "yes"
+                        ]
+                      },
                       "group": {
                         "type": "string",
                         "enum": [
@@ -11621,6 +11633,12 @@
                                 "priority",
                                 "assignee",
                                 "cycle"
+                              ]
+                            },
+                            "nested": {
+                              "type": "string",
+                              "enum": [
+                                "yes"
                               ]
                             },
                             "group": {
@@ -11954,6 +11972,12 @@
                                 "priority",
                                 "assignee",
                                 "cycle"
+                              ]
+                            },
+                            "nested": {
+                              "type": "string",
+                              "enum": [
+                                "yes"
                               ]
                             },
                             "group": {
@@ -55357,6 +55381,12 @@
                                           "cycle"
                                         ]
                                       },
+                                      "nested": {
+                                        "type": "string",
+                                        "enum": [
+                                          "yes"
+                                        ]
+                                      },
                                       "group": {
                                         "type": "string",
                                         "enum": [
@@ -55802,6 +55832,12 @@
                                           "priority",
                                           "assignee",
                                           "cycle"
+                                        ]
+                                      },
+                                      "nested": {
+                                        "type": "string",
+                                        "enum": [
+                                          "yes"
                                         ]
                                       },
                                       "group": {

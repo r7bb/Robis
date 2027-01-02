@@ -53,9 +53,12 @@ describe('nesting the rows', () => {
   });
 
   test('keeps every row, even in a loop of parents or one that names itself', () => {
-    const { rows } = nestRows([row('a', 'b'), row('b', 'a'), row('s', 's'), row('c')]);
-    expect(ids(rows).sort()).toEqual(['a', 'b', 'c', 's']);
-    expect(rows).toHaveLength(4);
+    const { rows, places } = nestRows([row('a', 'b'), row('b', 'a'), row('s', 's'), row('c')]);
+    // The loop's first row starts it at the top level, the other under it.
+    expect(ids(rows)).toEqual(['s', 'c', 'a', 'b']);
+    expect(places.has('a')).toBe(false);
+    expect(places.get('b')).toEqual({ depth: 1, parentKey: 'A' });
+    expect(places.has('s')).toBe(false);
   });
 
   test('keeps the list as it was when nothing in it is a sub-issue', () => {
