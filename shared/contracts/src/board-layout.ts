@@ -3,7 +3,7 @@ import { z } from 'zod';
 /**
  * How a board is laid out, beside what it shows: as columns, a table, a
  * timeline or a graph, and each one's own settings (the board's order, the
- * table's sort and grouping, the timeline's rows). It lives in the page's address,
+ * table's sort, grouping and sub-issues under their parent, the timeline's rows). It lives in the page's address,
  * and a saved view keeps it with its filter, so a view opens as it was kept.
  */
 
@@ -37,6 +37,8 @@ export const boardLayoutSchema = z.object({
   by: z.enum(TABLE_COLUMNS).optional(),
   dir: z.enum(['asc', 'desc']).optional(),
   grouped: z.enum(TABLE_GROUPS).optional(),
+  /** The table with each sub-issue under its parent. */
+  nested: z.enum(['yes']).optional(),
   group: z.enum(TIMELINE_GROUPS).optional(),
 });
 export type BoardLayout = z.infer<typeof boardLayoutSchema>;
@@ -59,6 +61,7 @@ export function plainLayout(layout: BoardLayout): BoardLayout {
     by,
     dir: by ? layout.dir : undefined,
     grouped: table ? layout.grouped : undefined,
+    nested: table ? layout.nested : undefined,
     group: view === 'timeline' && layout.group === 'status' ? 'status' : undefined,
   };
   return Object.fromEntries(

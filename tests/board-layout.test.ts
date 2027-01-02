@@ -54,6 +54,7 @@ describe('a board’s layout, as a saved view keeps it', () => {
       by: null,
       dir: null,
       grouped: null,
+      nested: null,
       group: 'status',
     });
   });

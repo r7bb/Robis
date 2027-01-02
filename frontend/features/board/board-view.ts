@@ -9,6 +9,7 @@ import type { Locale } from '../../lib/i18n/locales.ts';
 import { translate } from '../../lib/i18n/translate.ts';
 import { GRAPH_FOCUS_PARAM } from '../../lib/links.ts';
 import { COLUMN_PARAM } from './column-strip.ts';
+import { NESTED_PARAM } from './table-nest.ts';
 
 /**
  * How a board is shown: as columns (the board), as a table of rows, on a
@@ -32,7 +33,7 @@ type Params = { get(key: string): string | null };
 const OWN_KEYS: Record<BoardView, readonly string[]> = {
   // The column a phone shows (use-opening-column.ts).
   board: [COLUMN_PARAM],
-  table: ['by', 'dir', 'grouped'],
+  table: ['by', 'dir', 'grouped', NESTED_PARAM],
   timeline: ['group'],
   graph: [GRAPH_FOCUS_PARAM],
 };

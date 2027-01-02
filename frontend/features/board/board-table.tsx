@@ -31,6 +31,8 @@ import { BoardStatusBadge } from './board-status-badge.tsx';
 import { groupEstimate } from './folded-groups.ts';
 import { HIDEABLE_COLUMNS, shownColumns } from './table-columns.ts';
 import { groupName, type RowGroup, type TableGroup } from './table-group.ts';
+import type { NestPlace } from './table-nest.ts';
+import { type NestChoice, NestMark, NestPick } from './table-nest-ui.tsx';
 import {
   ariaSort,
   columnName,
@@ -93,6 +95,8 @@ type Shared = {
   fields: readonly BoardFieldLike[];
   /** Members' names, for a person field's cells. */
   names: ReadonlyMap<string, string>;
+  /** Where each sub-issue sits under its parent, when the table nests them. */
+  places: ReadonlyMap<string, NestPlace>;
 };
 
 type GroupChoice = { group: TableGroup | null; onGroup: (next: TableGroup | null) => void };
@@ -104,11 +108,14 @@ export function BoardTable({
   cycleNames,
   group,
   onGroup,
+  nested,
+  onNested,
   hidden,
   onColumn,
   ...shared
 }: Shared &
   GroupChoice &
+  NestChoice &
   ColumnChoice & {
     sort: TableSort;
     onSort: (next: TableSort) => void;
@@ -122,12 +129,23 @@ export function BoardTable({
       {(shared.groups?.length ?? shared.rows.length) === 0 ? (
         <p className="text-sm text-faint">{t('table.noIssues')}</p>
       ) : fit === 'list' ? (
-        <PhoneList sort={sort} onSort={onSort} group={group} onGroup={onGroup} {...shared} />
+        <PhoneList
+          sort={sort}
+          onSort={onSort}
+          group={group}
+          onGroup={onGroup}
+          nested={nested}
+          onNested={onNested}
+          {...shared}
+        />
       ) : (
         <>
           <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
             <ColumnsPick hidden={hidden} onColumn={onColumn} />
-            <GroupPick group={group} onGroup={onGroup} />
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+              <NestPick nested={nested} onNested={onNested} />
+              <GroupPick group={group} onGroup={onGroup} />
+            </div>
           </div>
           <WideTable
             fit={fit}
@@ -277,6 +295,7 @@ function WideTable({
   columns,
   fields,
   names,
+  places,
 }: Shared & {
   fit: 'full' | 'compact';
   sort: TableSort;
@@ -301,6 +320,7 @@ function WideTable({
     columns,
     fields,
     names,
+    places,
   };
   return (
     <div className="overflow-x-auto overscroll-x-contain rounded-xl border border-line/70 bg-raised/60 shadow-card">
@@ -424,7 +444,11 @@ function Cell({
   onTitleClick,
   fit,
   cycleNames,
-}: Pick<RowProps, 'workspaceId' | 'avatars' | 'peeked' | 'onTitleClick' | 'fit' | 'cycleNames'> & {
+  places,
+}: Pick<
+  RowProps,
+  'workspaceId' | 'avatars' | 'peeked' | 'onTitleClick' | 'fit' | 'cycleNames' | 'places'
+> & {
   column: TableColumn;
   issue: LocalIssue;
 }) {
@@ -441,7 +465,17 @@ function Cell({
     case 'title':
       return (
         <td className="px-3 py-2">
-          <Title workspaceId={workspaceId} issue={issue} peeked={peeked} onClick={onTitleClick} />
+          <span className="flex min-w-0 items-center gap-1.5">
+            <NestMark place={places.get(issue.id)} />
+            <span className="min-w-0 flex-1">
+              <Title
+                workspaceId={workspaceId}
+                issue={issue}
+                peeked={peeked}
+                onClick={onTitleClick}
+              />
+            </span>
+          </span>
         </td>
       );
     case 'status':
@@ -659,10 +693,12 @@ function PhoneList({
   onSort,
   group,
   onGroup,
+  nested,
+  onNested,
   folded,
   onFold,
   ...item
-}: Shared & GroupChoice & { sort: TableSort; onSort: (next: TableSort) => void }) {
+}: Shared & GroupChoice & NestChoice & { sort: TableSort; onSort: (next: TableSort) => void }) {
   const list = 'divide-y divide-line/60 overflow-hidden rounded-lg border border-line bg-raised/50';
   return (
     <>
@@ -674,6 +710,7 @@ function PhoneList({
           <GroupPick group={group} onGroup={onGroup} tall />
         </div>
       </div>
+      <NestPick nested={nested} onNested={onNested} tall />
       {groups ? (
         groups.map((part) => {
           const open = !folded.includes(part.key);
@@ -714,6 +751,7 @@ function PhoneItem({
   selecting,
   isSelected,
   onSelect,
+  places,
 }: Omit<Shared, 'rows' | 'groups' | 'folded' | 'onFold' | 'onOpen'> & { issue: LocalIssue }) {
   return (
     <li
@@ -731,6 +769,7 @@ function PhoneItem({
         avatars={avatars}
         peeked={peeked}
         onClick={onTitleClick}
+        place={places.get(issue.id)}
       />
     </li>
   );
@@ -742,15 +781,18 @@ function PhoneRow({
   avatars,
   peeked,
   onClick,
+  place,
 }: {
   workspaceId: string;
   issue: LocalIssue;
   avatars: ReadonlyMap<string, AvatarRef>;
   peeked: string | null;
   onClick: (event: MouseEvent, id: string) => void;
+  place: NestPlace | undefined;
 }) {
   const body = (
     <>
+      <NestMark place={place} />
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-1 font-mono text-[0.625rem] text-faint">
           <TypeMark workspaceId={workspaceId} typeId={issue.typeId} size={11} />

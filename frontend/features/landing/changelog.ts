@@ -46,13 +46,24 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2027-01-02',
     area: 'Product',
+    title: 'Sub-issues under their parent in the table',
+    brief:
+      'A board’s table can now put each sub-issue right under its parent, indented, so a piece of work and its parts read together instead of scattered by the sort.',
+    summary:
+      'Tick Sub-issues under their parent beside Group by, on a wide screen or a phone. Each sub-issue then follows its parent, and its own sub-issues follow it, one step further in, in the table’s order among siblings; past three levels the indent stops growing so the title keeps its room. It works with the sort and with Group by: in groups, a sub-issue sits under its parent only when both are in the same group, and one whose parent is filtered out or in another group stays where the table put it. A screen reader hears which issue each one belongs to. Like Group by, the choice is kept in the page’s address, so a link opens the table the same way, and a saved view of the table keeps it.',
+    checked:
+      'New tests check the order (a sub-issue right after its parent, siblings in the table’s order, grandchildren one level deeper, the indent’s limit), that a sub-issue without its parent in the list stays in place, that every row is kept even in a loop of parents, that only nested=yes turns it on, that a saved view keeps it for the table only and that leaving the table drops it, and that it is said in Spanish. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+  },
+  {
+    date: '2027-01-02',
+    area: 'Product',
     title: 'The sign-in and try tabs have their names back in English',
     brief:
       'The change that named these two tabs in Spanish left them reading just Robis in English. They read Sign in · Robis and Try it · Robis again.',
     summary:
       'Naming the tab only outside English meant an English page let go of its tab, and a page that lets go leaves plain Robis, so the names the server gave were lost as soon as the page ran. Both pages now name their tab in every language, in English with the same words the server uses, so nothing changes as the page starts. The try page’s English tab reads Try it · Robis, in the same form as every other tab, where it read Try Robis.',
     checked:
-      'Found on robis.me: the English try tab read Robis. The tests now check that each page names its tab in every language and that the English words give exactly the server’s title. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+      'Found on robis.me: the English try tab read Robis. The tests now check that each page names its tab in every language and that the English words give exactly the server’s title. Lint, typecheck, knip and the docs link check pass. Seen on robis.me after the fix: in English the tabs read Try it · Robis, Sign in · Robis and, after switching, Create an account · Robis; with Spanish chosen the try tab read Probar · Robis.',
   },
   {
     date: '2027-01-01',

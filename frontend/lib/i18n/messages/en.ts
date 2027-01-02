@@ -4118,6 +4118,8 @@ export const en = {
   'table.col.cycle': 'Cycle',
   'table.noIssues': 'No issues to show.',
   'table.groupBy': 'Group by',
+  'table.nested': 'Sub-issues under their parent',
+  'table.subIssueOf': 'Sub-issue of {key}',
   'table.nothing': 'Nothing',
   'table.columns': 'Columns',
   'table.hidden.one': '{count} hidden',

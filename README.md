@@ -164,15 +164,15 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **Sub-issues under their parent in the table.** A board’s table can now
+  put each sub-issue right under its parent, indented, so a piece of work
+  and its parts read together instead of scattered by the sort.
 - **The sign-in and try tabs have their names back in English.** The change
   that named these two tabs in Spanish left them reading just Robis in
   English. They read Sign in · Robis and Try it · Robis again.
 - **The sign-in and try tabs say so in Spanish.** With Spanish chosen, the
   browser tab of the sign-in page now reads Iniciar sesión · Robis, and the
   tab for trying Robis reads Probar · Robis, instead of their English names.
-- **Trying Robis reads in Spanish.** With Spanish chosen, the page for
-  trying Robis without an account is now in Spanish too, from what a sandbox
-  holds to the age and terms question and the start button.
 
 <!-- latest:end -->
 

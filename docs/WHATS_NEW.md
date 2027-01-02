@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Sub-issues under their parent in the table** (2027-01-02). A board’s
+  table can now put each sub-issue right under its parent, indented, so a
+  piece of work and its parts read together instead of scattered by the
+  sort.
 - **The sign-in and try tabs have their names back in English**
   (2027-01-02). The change that named these two tabs in Spanish left them
   reading just Robis in English. They read Sign in · Robis and Try it ·

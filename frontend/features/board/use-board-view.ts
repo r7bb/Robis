@@ -11,6 +11,7 @@ import { type BoardView, switchView, viewFromParams, withParams } from './board-
 import { openRows, useFoldedGroups } from './folded-groups.ts';
 import { useHiddenColumns } from './table-columns.ts';
 import { groupRows, type TableGroup, tableGroupFromParams } from './table-group.ts';
+import { NESTED_YES, type NestPlace, nestRows, tableNestedFromParams } from './table-nest.ts';
 import {
   sortRows,
   type TableColumn,
@@ -46,6 +47,7 @@ export function useBoardView(
   const view = viewFromParams(params);
   const tableSort = tableSortFromParams(params);
   const tableGroup = tableGroupFromParams(params);
+  const tableNested = tableNestedFromParams(params);
   const group = groupFromParams(params);
   const folds = useFoldedGroups(projectId, tableGroup);
   const columns = useHiddenColumns(projectId);
@@ -63,6 +65,8 @@ export function useBoardView(
     go(withParams(window.location.search, tableSortParams(next)));
   const setTableGroup = (next: TableGroup | null) =>
     go(withParams(window.location.search, { grouped: next }));
+  const setTableNested = (next: boolean) =>
+    go(withParams(window.location.search, { nested: next ? NESTED_YES : null }));
   // Hiding the column the table is sorted by goes back to the board's order,
   // which no hidden header could show or undo.
   const toggleColumn = (column: TableColumn) => {
@@ -75,12 +79,25 @@ export function useBoardView(
   // The cycles come earliest first, so their place is when they run.
   const cycleOrder = new Map(cycles.map((cycle, index) => [cycle.id, index]));
   const cycleNames = new Map(cycles.map((cycle) => [cycle.id, cycle.name]));
-  const sorted = view === 'table' ? sortRows(issues, tableSort, cycleOrder, scale) : [];
+  const inOrder = view === 'table' ? sortRows(issues, tableSort, cycleOrder, scale) : [];
+  // Sub-issues under their parent, within each group when grouped, so a
+  // row is only ever indented under a parent shown just above it.
+  const nestedPlaces = new Map<string, NestPlace>();
+  const nest = <T extends LocalIssue>(rows: readonly T[]): T[] => {
+    if (!tableNested) return [...rows];
+    const nested = nestRows(rows);
+    for (const [id, place] of nested.places) nestedPlaces.set(id, place);
+    return nested.rows;
+  };
+  const sorted = tableGroup ? inOrder : nest(inOrder);
   // In groups, each group keeps the table's order, and J and K go group by
   // group, past the folded ones.
   const tableGroups =
     tableGroup && sorted.length > 0
-      ? groupRows(sorted, tableGroup, { cycleNames, cycleOrder, locale })
+      ? groupRows(sorted, tableGroup, { cycleNames, cycleOrder, locale }).map((part) => ({
+          ...part,
+          rows: nest(part.rows),
+        }))
       : null;
   const rows = tableGroups ? openRows(tableGroups, folds.folded, peeked) : sorted;
   const span =
@@ -112,6 +129,10 @@ export function useBoardView(
     setTableSort,
     tableGroup,
     setTableGroup,
+    tableNested,
+    setTableNested,
+    /** Where each sub-issue sits under its parent, when the table nests them. */
+    nestedPlaces,
     tableGroups,
     foldedGroups: folds.folded,
     toggleGroup: folds.toggle,
