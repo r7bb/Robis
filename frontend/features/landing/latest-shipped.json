@@ -2,6 +2,13 @@
   {
     "date": "2027-01-02",
     "area": "Product",
+    "title": "Shift-Y copies a card’s branch name",
+    "brief": "With a card focused on a board, Shift-Y now copies the git branch name for the issue, its key first, as it already did on the issue’s own page.",
+    "slug": "shift-y-copies-a-cards-branch-name"
+  },
+  {
+    "date": "2027-01-02",
+    "area": "Product",
     "title": "Y copies a card’s link on the board",
     "brief": "With a card focused on a board, in the table or on the timeline, Y now copies the issue’s link, as it already did on the issue’s own page.",
     "slug": "y-copies-a-cards-link-on-the-board"
@@ -12,12 +19,5 @@
     "title": "Copy an automation rule",
     "brief": "Each rule on the automations page has a Copy, which fills the new-rule form with everything the rule does, ready to change and add as a second rule.",
     "slug": "copy-an-automation-rule"
-  },
-  {
-    "date": "2027-01-02",
-    "area": "Product",
-    "title": "Deleting a rule asks first",
-    "brief": "An automation rule’s delete now opens the same confirmation as every other delete, naming the rule and suggesting turning it off to keep it.",
-    "slug": "deleting-a-rule-asks-first"
   }
 ]

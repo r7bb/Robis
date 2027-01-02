@@ -239,7 +239,8 @@ function RuleRow({
           <DeleteButton
             kind="rule"
             name={rule.name}
-            cascade={t('rules.deleteCascade')}
+            // A sandbox has no switch to turn a rule off, so it is not suggested there.
+            cascade={t(sandbox ? 'rules.deleteCascadeSandbox' : 'rules.deleteCascade')}
             onConfirm={async () => {
               await remove.mutateAsync();
             }}

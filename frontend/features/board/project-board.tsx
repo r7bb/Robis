@@ -410,6 +410,7 @@ export function ProjectBoard({
     },
     assignToMe,
     copyLink: linkCopy.copyLink,
+    copyBranch: linkCopy.copyBranch,
     openPalette: useOpenPalette(),
     openHelp: () => setHelpOpen(true),
     selecting: selection.on,

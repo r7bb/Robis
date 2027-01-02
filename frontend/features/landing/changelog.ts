@@ -46,13 +46,24 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2027-01-02',
     area: 'Product',
+    title: 'Shift-Y copies a card’s branch name',
+    brief:
+      'With a card focused on a board, Shift-Y now copies the git branch name for the issue, its key first, as it already did on the issue’s own page.',
+    summary:
+      'Starting work on an issue from the board meant opening it to copy its branch name. Now Shift-Y on a focused card copies the same name the issue’s page gives, its key and then the words of its title, so a pull request from that branch links itself to the issue, and the note at the foot of the board says Branch name for WR-4 copied. Y alone still copies the link. Both are in the shortcuts list (?).',
+    checked:
+      'New tests check that Shift-Y means copy the branch name while a plain Y copies the link, that it reaches the focused card and uses the issue page’s own branch name, the note in English and Spanish, and that a guest’s shortcuts include it. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+  },
+  {
+    date: '2027-01-02',
+    area: 'Product',
     title: 'Y copies a card’s link on the board',
     brief:
       'With a card focused on a board, in the table or on the timeline, Y now copies the issue’s link, as it already did on the issue’s own page.',
     summary:
       'Copying an issue’s link from the board meant its menu or opening it. Now Y on a focused card puts its link on the clipboard, and a short note at the foot of the board says Link to WR-4 copied, or that it could not copy, heard by a screen reader without moving focus off the card. It is a plain Y only, so Shift-Y keeps copying the branch name in the peek, and guests may use it too. The shortcuts list (?) shows it.',
     checked:
-      'New tests check that a plain Y means copy the link and Shift-Y or a held Command or Control does not, that it reaches the focused card and the note is drawn on the board, the note in English and Spanish, and that a guest’s shortcuts now include it. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+      'New tests check that a plain Y means copy the link and Shift-Y or a held Command or Control does not, that it reaches the focused card and the note is drawn on the board, the note in English and Spanish, and that a guest’s shortcuts now include it. Lint, typecheck, knip and the docs link check pass. Seen on robis.me after the change, in a sandbox: Y on the focused WR-12 card showed Link to WR-12 copied at the foot of the board, with focus left on the card.',
   },
   {
     date: '2027-01-02',
@@ -72,7 +83,7 @@ export const CHANGELOG: readonly Entry[] = [
     brief:
       'An automation rule’s delete now opens the same confirmation as every other delete, naming the rule and suggesting turning it off to keep it.',
     summary:
-      'The Delete beside a rule on the automations page removed it at once, with its month of history, on a single press. It now opens the confirmation every other delete in Robis uses, naming the rule, saying that what it did goes with it and that it stops acting at once, and suggesting turning it off instead to keep it for later. Cancel is where the focus starts, so a stray Enter deletes nothing, and if the delete fails the reason stays in the dialog.',
+      'The Delete beside a rule on the automations page removed it at once, with its month of history, on a single press. It now opens the confirmation every other delete in Robis uses, naming the rule, saying that what it did goes with it and that it stops acting at once, and suggesting turning it off instead to keep it for later. Cancel is where the focus starts, so a stray Enter deletes nothing, and if the delete fails the reason stays in the dialog. In a sandbox, which has no switch to turn a rule off, that suggestion is left out.',
     checked:
       'New tests check that the rules page deletes through the confirmation and no longer on a single press, and the words in English and Spanish; the existing tests for the shared delete dialog still pass. Lint, typecheck, knip and the docs link check pass. Seen on robis.me after the change, in a sandbox: the bin beside the demo rule is named Delete rule Urgent work gets a daily word, opens the dialog with the rule’s name and the line about its history, starts on Cancel, and Escape left the rule where it was.',
   },

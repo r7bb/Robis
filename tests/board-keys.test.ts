@@ -115,6 +115,7 @@ describe('the help lists what you may do', () => {
       'open',
       'menu',
       'copy-link',
+      'copy-branch',
       'filter',
       'views',
       'palette',

@@ -27,4 +27,12 @@ describe('deleting an automation rule', () => {
     expect(translate('es', 'delete.kind.rule')).toBe('regla');
     expect(translate('es', 'rules.deleteCascade')).toContain('apágala');
   });
+
+  test('in a sandbox, which has no switch to turn it off, the gentler way is left unsaid', () => {
+    expect(view).toContain(
+      "cascade={t(sandbox ? 'rules.deleteCascadeSandbox' : 'rules.deleteCascade')}",
+    );
+    expect(translate('en', 'rules.deleteCascadeSandbox')).not.toContain('turn it off');
+    expect(translate('es', 'rules.deleteCascadeSandbox')).not.toContain('apágala');
+  });
 });

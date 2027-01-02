@@ -4107,6 +4107,7 @@ export const es: Record<MessageKey, string> = {
   'card.delete': 'Borrar',
   'card.openNewTab': 'Abrir en una pestaña nueva',
   'card.copyLink': 'Copiar enlace',
+  'card.branchCopiedKey': 'Nombre de rama de {key} copiado',
   'card.linkCopiedKey': 'Enlace a {key} copiado',
   'card.linkCopied': 'Enlace copiado',
   'card.copyFailed': 'No se pudo copiar',
@@ -4184,6 +4185,7 @@ export const es: Record<MessageKey, string> = {
   'keys.does.lift': 'Levantarla; las flechas la mueven, Espacio la suelta',
   'keys.does.select': 'Seleccionarla para cambiar varias a la vez',
   'keys.does.assignMe': 'Quedártela, o quitarte de ella',
+  'keys.does.copyBranch': 'Copiar el nombre de su rama, para un pull request',
   'keys.does.copyLink': 'Copiar su enlace',
   'keys.does.priority': 'Su prioridad: P, luego 1 urgente, 2 alta, 3 media, 4 baja o 0 ninguna',
   'keys.does.delete': 'Borrarla, tras confirmar',
@@ -7028,6 +7030,7 @@ export const es: Record<MessageKey, string> = {
   'rules.edit': 'Editar',
   'rules.deleteCascade':
     'Lo que hizo se va con ella, y deja de actuar en el acto. Para guardarla para más adelante, apágala en su lugar.',
+  'rules.deleteCascadeSandbox': 'Lo que hizo se va con ella, y deja de actuar en el acto.',
   'rules.new': 'Una regla nueva',
   'rules.newCarried': 'Una regla nueva, la que trajiste',
   'rules.add': 'Añadir la regla',

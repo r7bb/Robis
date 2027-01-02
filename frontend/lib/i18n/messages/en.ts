@@ -4026,6 +4026,7 @@ export const en = {
   'card.delete': 'Delete',
   'card.openNewTab': 'Open in a new tab',
   'card.copyLink': 'Copy link',
+  'card.branchCopiedKey': 'Branch name for {key} copied',
   'card.linkCopiedKey': 'Link to {key} copied',
   'card.linkCopied': 'Link copied',
   'card.copyFailed': 'Could not copy',
@@ -4103,6 +4104,7 @@ export const en = {
   'keys.does.lift': 'Pick it up; arrows move it, Space puts it down',
   'keys.does.select': 'Select it for a change to several',
   'keys.does.assignMe': 'Give it to yourself, or take yourself off it',
+  'keys.does.copyBranch': 'Copy its branch name, for a pull request',
   'keys.does.copyLink': 'Copy its link',
   'keys.does.priority': 'Its priority: P, then 1 urgent, 2 high, 3 medium, 4 low, or 0 none',
   'keys.does.delete': 'Delete it, after you confirm',
@@ -6919,6 +6921,7 @@ export const en = {
   'rules.edit': 'Edit',
   'rules.deleteCascade':
     'What it did goes with it, and it stops acting at once. To keep it for later, turn it off instead.',
+  'rules.deleteCascadeSandbox': 'What it did goes with it, and it stops acting at once.',
   'rules.new': 'A new rule',
   'rules.newCarried': 'A new rule, brought with you',
   'rules.add': 'Add the rule',

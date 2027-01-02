@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Shift-Y copies a card’s branch name** (2027-01-02). With a card focused
+  on a board, Shift-Y now copies the git branch name for the issue, its key
+  first, as it already did on the issue’s own page.
 - **Y copies a card’s link on the board** (2027-01-02). With a card focused
   on a board, in the table or on the timeline, Y now copies the issue’s
   link, as it already did on the issue’s own page.

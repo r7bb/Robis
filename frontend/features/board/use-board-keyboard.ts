@@ -14,6 +14,7 @@ import { useBoardShortcuts } from './use-board-shortcuts.ts';
 type Card = {
   id: string;
   key: string;
+  title: string;
   status: IssueStatus;
   position: string | null;
   pending: boolean;
@@ -77,6 +78,7 @@ export function useBoardKeyboard({
   select,
   assignToMe,
   copyLink,
+  copyBranch,
   openPalette,
   openHelp,
   selecting,
@@ -97,6 +99,8 @@ export function useBoardKeyboard({
   assignToMe: ((card: Card) => void) | null;
   /** Y on a card: its link goes to the clipboard. */
   copyLink: (card: Card) => void;
+  /** Shift-Y on a card: its branch name goes to the clipboard. */
+  copyBranch: (card: Card) => void;
   openPalette: (() => void) | null;
   openHelp: () => void;
   selecting: boolean;
@@ -178,6 +182,7 @@ export function useBoardKeyboard({
         })
       : undefined,
     'copy-link': onCard(copyLink),
+    'copy-branch': onCard(copyBranch),
     // Its own button, so deleting is confirmed exactly as by pointer.
     delete: onCard((c) =>
       card(c.id)?.querySelector<HTMLElement>('button[data-delete-kind="issue"]')?.click(),
