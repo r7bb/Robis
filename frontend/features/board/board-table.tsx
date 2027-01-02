@@ -17,7 +17,7 @@ import {
 } from '@robis/shared';
 import type { LocalIssue } from '@robis/sync';
 import Link from 'next/link';
-import { type KeyboardEvent, type MouseEvent, useId, useState } from 'react';
+import { type KeyboardEvent, type MouseEvent, type ReactNode, useId, useState } from 'react';
 import { Avatar } from '../../components/ui/avatar.tsx';
 import { PriorityBadge } from '../../components/ui/badges.tsx';
 import { DueChip } from '../../components/ui/due-chip.tsx';
@@ -31,8 +31,8 @@ import { BoardStatusBadge } from './board-status-badge.tsx';
 import { groupEstimate } from './folded-groups.ts';
 import { HIDEABLE_COLUMNS, shownColumns } from './table-columns.ts';
 import { groupName, type RowGroup, type TableGroup } from './table-group.ts';
-import type { NestPlace } from './table-nest.ts';
-import { type NestChoice, NestMark, NestPick } from './table-nest-ui.tsx';
+import type { NestView } from './table-nest.ts';
+import { FoldedCount, type NestChoice, NestMark, NestPick, ParentFold } from './table-nest-ui.tsx';
 import {
   ariaSort,
   columnName,
@@ -95,8 +95,8 @@ type Shared = {
   fields: readonly BoardFieldLike[];
   /** Members' names, for a person field's cells. */
   names: ReadonlyMap<string, string>;
-  /** Where each sub-issue sits under its parent, when the table nests them. */
-  places: ReadonlyMap<string, NestPlace>;
+  /** Where each sub-issue sits under its parent, and what is folded, when the table nests them. */
+  nest: NestView;
 };
 
 type GroupChoice = { group: TableGroup | null; onGroup: (next: TableGroup | null) => void };
@@ -295,7 +295,7 @@ function WideTable({
   columns,
   fields,
   names,
-  places,
+  nest,
 }: Shared & {
   fit: 'full' | 'compact';
   sort: TableSort;
@@ -320,7 +320,7 @@ function WideTable({
     columns,
     fields,
     names,
-    places,
+    nest,
   };
   return (
     <div className="overflow-x-auto overscroll-x-contain rounded-xl border border-line/70 bg-raised/60 shadow-card">
@@ -367,9 +367,9 @@ function WideTable({
                   </th>
                 </tr>
                 {open
-                  ? group.rows.map((issue) => (
-                      <WideRow key={issue.id} issue={issue} {...rowProps} />
-                    ))
+                  ? group.rows
+                      .filter((issue) => !nest.away.has(issue.id))
+                      .map((issue) => <WideRow key={issue.id} issue={issue} {...rowProps} />)
                   : null}
               </tbody>
             );
@@ -444,10 +444,10 @@ function Cell({
   onTitleClick,
   fit,
   cycleNames,
-  places,
+  nest,
 }: Pick<
   RowProps,
-  'workspaceId' | 'avatars' | 'peeked' | 'onTitleClick' | 'fit' | 'cycleNames' | 'places'
+  'workspaceId' | 'avatars' | 'peeked' | 'onTitleClick' | 'fit' | 'cycleNames' | 'nest'
 > & {
   column: TableColumn;
   issue: LocalIssue;
@@ -466,7 +466,8 @@ function Cell({
       return (
         <td className="px-3 py-2">
           <span className="flex min-w-0 items-center gap-1.5">
-            <NestMark place={places.get(issue.id)} />
+            <NestMark place={nest.places.get(issue.id)} />
+            <ParentFold id={issue.id} issueKey={issue.key} nest={nest} />
             <span className="min-w-0 flex-1">
               <Title
                 workspaceId={workspaceId}
@@ -475,6 +476,7 @@ function Cell({
                 onClick={onTitleClick}
               />
             </span>
+            <FoldedCount id={issue.id} nest={nest} />
           </span>
         </td>
       );
@@ -721,9 +723,11 @@ function PhoneList({
               </h3>
               {open ? (
                 <ul className={list}>
-                  {part.rows.map((issue) => (
-                    <PhoneItem key={issue.id} issue={issue} {...item} />
-                  ))}
+                  {part.rows
+                    .filter((issue) => !item.nest.away.has(issue.id))
+                    .map((issue) => (
+                      <PhoneItem key={issue.id} issue={issue} {...item} />
+                    ))}
                 </ul>
               ) : null}
             </section>
@@ -751,7 +755,7 @@ function PhoneItem({
   selecting,
   isSelected,
   onSelect,
-  places,
+  nest,
 }: Omit<Shared, 'rows' | 'groups' | 'folded' | 'onFold' | 'onOpen'> & { issue: LocalIssue }) {
   return (
     <li
@@ -763,13 +767,15 @@ function PhoneItem({
       className="flex min-h-14 items-center gap-3 px-3 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-soft"
     >
       {selecting ? <PickBox issue={issue} picked={isSelected(issue.id)} onPick={onSelect} /> : null}
+      <NestMark place={nest.places.get(issue.id)} />
+      <ParentFold id={issue.id} issueKey={issue.key} nest={nest} />
       <PhoneRow
         workspaceId={workspaceId}
         issue={issue}
         avatars={avatars}
         peeked={peeked}
         onClick={onTitleClick}
-        place={places.get(issue.id)}
+        folded={<FoldedCount id={issue.id} nest={nest} />}
       />
     </li>
   );
@@ -781,22 +787,23 @@ function PhoneRow({
   avatars,
   peeked,
   onClick,
-  place,
+  folded,
 }: {
   workspaceId: string;
   issue: LocalIssue;
   avatars: ReadonlyMap<string, AvatarRef>;
   peeked: string | null;
   onClick: (event: MouseEvent, id: string) => void;
-  place: NestPlace | undefined;
+  /** How many sub-issues are folded under it, if any. */
+  folded: ReactNode;
 }) {
   const body = (
     <>
-      <NestMark place={place} />
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-1 font-mono text-[0.625rem] text-faint">
           <TypeMark workspaceId={workspaceId} typeId={issue.typeId} size={11} />
           {issue.key}
+          {folded}
         </span>
         <span data-morph-title className="block truncate text-sm text-content">
           {issue.title}

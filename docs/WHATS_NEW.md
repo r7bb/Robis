@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Fold a parent’s sub-issues in the table** (2027-01-02). With sub-issues
+  under their parent, a parent row in the table now has a caret that folds
+  its sub-issues away, so a long piece of work can be read as one line.
 - **Sub-issues under their parent in the table** (2027-01-02). A board’s
   table can now put each sub-issue right under its parent, indented, so a
   piece of work and its parts read together instead of scattered by the

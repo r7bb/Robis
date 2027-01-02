@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { boardLayoutSchema, plainLayout } from '@robis/shared';
 import { switchView } from '@robis/web/features/board/board-view.ts';
 import {
+  foldedAway,
   MAX_INDENT,
   nestRows,
   tableNestedFromParams,
@@ -64,6 +65,54 @@ describe('nesting the rows', () => {
   test('keeps the list as it was when nothing in it is a sub-issue', () => {
     const flat = [row('a'), row('b'), row('c')];
     expect(nestRows(flat).rows).toEqual(flat);
+  });
+});
+
+describe('folding a parent’s sub-issues', () => {
+  // a has b and c; b has d; e stands alone.
+  const tree = [row('a'), row('b', 'a'), row('d', 'b'), row('c', 'a'), row('e')];
+
+  test('counts every row under each parent, at any depth', () => {
+    const { below } = nestRows(tree);
+    expect(below.get('a')).toBe(3);
+    expect(below.get('b')).toBe(1);
+    expect(below.has('d')).toBe(false);
+    expect(below.has('e')).toBe(false);
+  });
+
+  test('puts away everything under a folded parent, at any depth, and nothing else', () => {
+    const { rows, below } = nestRows(tree);
+    expect([...foldedAway(rows, below, ['a'])]).toEqual(['b', 'd', 'c']);
+    expect([...foldedAway(rows, below, ['b'])]).toEqual(['d']);
+  });
+
+  test('keeps the issue in the peek in its place, so J and K go on from it', () => {
+    const { rows, below } = nestRows(tree);
+    expect(foldedAway(rows, below, ['a'], 'd').has('d')).toBe(false);
+    expect(foldedAway(rows, below, ['a'], 'd').has('b')).toBe(true);
+  });
+
+  test('ignores a folded row that has nothing under it, or is not in the list', () => {
+    const { rows, below } = nestRows(tree);
+    expect(foldedAway(rows, below, ['e', 'gone']).size).toBe(0);
+  });
+
+  test('folds the rows a loop put under its first row', () => {
+    const { rows, below } = nestRows([row('a', 'b'), row('b', 'a')]);
+    expect([...foldedAway(rows, below, ['a'])]).toEqual(['b']);
+  });
+
+  test('is said in Spanish too, one and many', () => {
+    for (const key of [
+      'table.subIssuesOf',
+      'table.foldedSubIssues.one',
+      'table.foldedSubIssues.other',
+    ] as const) {
+      expect(es[key]).toBeTruthy();
+      expect(es[key]).not.toBe(en[key]);
+    }
+    expect(es['table.subIssuesOf']).toContain('{key}');
+    expect(es['table.foldedSubIssues.other']).toContain('{count}');
   });
 });
 

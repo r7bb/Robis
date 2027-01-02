@@ -88,7 +88,7 @@ export function OtherView({
           onGroup={views.setTableGroup}
           nested={views.tableNested}
           onNested={views.setTableNested}
-          places={views.nestedPlaces}
+          nest={views.nest}
           cycleNames={views.cycleNames}
           avatars={avatars}
           peeked={peeked}

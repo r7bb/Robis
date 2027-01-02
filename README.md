@@ -164,15 +164,15 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **Fold a parent’s sub-issues in the table.** With sub-issues under their
+  parent, a parent row in the table now has a caret that folds its
+  sub-issues away, so a long piece of work can be read as one line.
 - **Sub-issues under their parent in the table.** A board’s table can now
   put each sub-issue right under its parent, indented, so a piece of work
   and its parts read together instead of scattered by the sort.
 - **The sign-in and try tabs have their names back in English.** The change
   that named these two tabs in Spanish left them reading just Robis in
   English. They read Sign in · Robis and Try it · Robis again.
-- **The sign-in and try tabs say so in Spanish.** With Spanish chosen, the
-  browser tab of the sign-in page now reads Iniciar sesión · Robis, and the
-  tab for trying Robis reads Probar · Robis, instead of their English names.
 
 <!-- latest:end -->
 

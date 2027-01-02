@@ -46,13 +46,24 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2027-01-02',
     area: 'Product',
+    title: 'Fold a parent’s sub-issues in the table',
+    brief:
+      'With sub-issues under their parent, a parent row in the table now has a caret that folds its sub-issues away, so a long piece of work can be read as one line.',
+    summary:
+      'When the table puts sub-issues under their parent, each parent row gets a small caret before its title. Click it and everything under that parent, at any depth, is folded away, and the row says how many, such as 3 sub-issues folded; click again to bring them back. Rows with nothing under them keep the caret’s room so the titles stay in line. Folded rows are out of J and K’s path too, except the issue open in the peek, which stays in its place. What is folded is remembered for each board on this device, like folded groups, and works on a phone as well as a wide screen. A screen reader hears the caret as Sub-issues of the parent’s key, and whether they are shown.',
+    checked:
+      'New tests check that every row under a parent is counted at any depth, that folding a parent puts away everything under it and nothing else, that the issue in the peek stays, that folding a row with nothing under it changes nothing, that a loop of parents folds too, and that the new words are said in Spanish, one and many. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+  },
+  {
+    date: '2027-01-02',
+    area: 'Product',
     title: 'Sub-issues under their parent in the table',
     brief:
       'A board’s table can now put each sub-issue right under its parent, indented, so a piece of work and its parts read together instead of scattered by the sort.',
     summary:
       'Tick Sub-issues under their parent beside Group by, on a wide screen or a phone. Each sub-issue then follows its parent, and its own sub-issues follow it, one step further in, in the table’s order among siblings; past three levels the indent stops growing so the title keeps its room. It works with the sort and with Group by: in groups, a sub-issue sits under its parent only when both are in the same group, and one whose parent is filtered out or in another group stays where the table put it. A screen reader hears which issue each one belongs to. Like Group by, the choice is kept in the page’s address, so a link opens the table the same way, and a saved view of the table keeps it.',
     checked:
-      'New tests check the order (a sub-issue right after its parent, siblings in the table’s order, grandchildren one level deeper, the indent’s limit), that a sub-issue without its parent in the list stays in place, that every row is kept even in a loop of parents, that only nested=yes turns it on, that a saved view keeps it for the table only and that leaving the table drops it, and that it is said in Spanish. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+      'New tests check the order (a sub-issue right after its parent, siblings in the table’s order, grandchildren one level deeper, the indent’s limit), that a sub-issue without its parent in the list stays in place, that every row is kept even in a loop of parents, that only nested=yes turns it on, that a saved view keeps it for the table only and that leaving the table drops it, and that it is said in Spanish. Lint, typecheck, knip and the docs link check pass. Seen on robis.me after the change, in a sandbox with two sub-issues added under one demo issue and one under the first of those: with the box ticked, both the wide table and the narrow list showed them right under their parent, the second level one step further in, and a screen reader’s text read Sub-issue of WR-3.',
   },
   {
     date: '2027-01-02',

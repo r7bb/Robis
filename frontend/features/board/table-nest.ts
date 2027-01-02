@@ -3,7 +3,8 @@
  * sub-issue follows its parent, and its own sub-issues follow it, in the
  * table's order among brothers and sisters. A sub-issue whose parent is not
  * in the same list (filtered out, on another board, or in another group)
- * stays where the table put it. No React here.
+ * stays where the table put it. A parent can fold its sub-issues away,
+ * remembered per board on this device. No React here.
  */
 
 export const NESTED_PARAM = 'nested';
@@ -24,15 +25,27 @@ export type NestPlace = { depth: number; parentKey: string };
 
 type Nestable = { id: string; key: string; parentId?: string | null };
 
+/** What the table needs to draw nested rows: where each sits, and what folds. */
+export type NestView = {
+  places: ReadonlyMap<string, NestPlace>;
+  /** How many rows sit under each parent, at any depth; parents only. */
+  below: ReadonlyMap<string, number>;
+  /** The parents folded, by id. */
+  folded: readonly string[];
+  /** The rows out of sight under a folded parent. */
+  away: ReadonlySet<string>;
+  onFold: (id: string) => void;
+};
+
 /**
- * The rows with each sub-issue after its parent, and where each nested one
- * sits. Every row is kept: in a loop of parents (which the server refuses,
+ * The rows with each sub-issue after its parent, where each nested one
+ * sits, and how many rows sit under each parent. Every row is kept: in a loop of parents (which the server refuses,
  * but a list being synced might briefly hold), the first is put at the top
  * level and the rest under it.
  */
 export function nestRows<T extends Nestable>(
   rows: readonly T[],
-): { rows: T[]; places: Map<string, NestPlace> } {
+): { rows: T[]; places: Map<string, NestPlace>; below: Map<string, number> } {
   const byId = new Map(rows.map((row) => [row.id, row]));
   const children = new Map<string, T[]>();
   for (const row of rows) {
@@ -45,13 +58,17 @@ export function nestRows<T extends Nestable>(
   }
   const ordered: T[] = [];
   const places = new Map<string, NestPlace>();
+  const below = new Map<string, number>();
   const placed = new Set<string>();
   const visit = (row: T, depth: number, parentKey: string | null) => {
     if (placed.has(row.id)) return;
     placed.add(row.id);
     ordered.push(row);
     if (parentKey !== null) places.set(row.id, { depth: Math.min(depth, MAX_INDENT), parentKey });
+    const before = ordered.length;
     for (const child of children.get(row.id) ?? []) visit(child, depth + 1, row.key);
+    const under = ordered.length - before;
+    if (under > 0) below.set(row.id, under);
   };
   for (const row of rows) {
     const parent = row.parentId;
@@ -60,5 +77,29 @@ export function nestRows<T extends Nestable>(
   }
   // Only rows in a loop are left: the first of each starts it at the top level.
   for (const row of rows) visit(row, 0, null);
-  return { rows: ordered, places };
+  return { rows: ordered, places, below };
+}
+
+/**
+ * The rows out of sight because a parent above them is folded. The rows
+ * under a parent come straight after it (see nestRows), so a folded one
+ * puts away the next `below` rows. The issue in the peek stays, so J and K
+ * there still go on to the next row shown.
+ */
+export function foldedAway(
+  rows: readonly { id: string }[],
+  below: ReadonlyMap<string, number>,
+  folded: readonly string[],
+  peeked: string | null = null,
+): Set<string> {
+  const shut = new Set(folded);
+  const away = new Set<string>();
+  rows.forEach((row, index) => {
+    const under = below.get(row.id) ?? 0;
+    if (under === 0 || !shut.has(row.id)) return;
+    for (const hidden of rows.slice(index + 1, index + 1 + under)) {
+      if (hidden.id !== peeked) away.add(hidden.id);
+    }
+  });
+  return away;
 }

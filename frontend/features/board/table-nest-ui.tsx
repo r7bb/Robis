@@ -1,8 +1,8 @@
 'use client';
 
-import { ArrowElbowDownRightIcon } from '@phosphor-icons/react';
+import { ArrowElbowDownRightIcon, CaretDownIcon, CaretRightIcon } from '@phosphor-icons/react';
 import { useT } from '../../lib/i18n/locale-context.tsx';
-import type { NestPlace } from './table-nest.ts';
+import type { NestPlace, NestView } from './table-nest.ts';
 
 /**
  * The table's choice to put each sub-issue under its parent, beside Group
@@ -28,6 +28,52 @@ export function NestPick({ nested, onNested, tall = false }: NestChoice & { tall
       />
       {t('table.nested')}
     </label>
+  );
+}
+
+/**
+ * A parent's fold: a caret that puts its sub-issues away or brings them
+ * back. A row with none keeps the caret's room while any row has one, so
+ * the titles stay in line.
+ */
+export function ParentFold({
+  id,
+  issueKey,
+  nest,
+}: {
+  id: string;
+  issueKey: string;
+  nest: NestView;
+}) {
+  const { t } = useT();
+  if (nest.below.size === 0) return null;
+  if (!nest.below.has(id)) return <span className="h-6 w-6 shrink-0" aria-hidden="true" />;
+  const open = !nest.folded.includes(id);
+  const Caret = open ? CaretDownIcon : CaretRightIcon;
+  const name = t('table.subIssuesOf', { key: issueKey });
+  return (
+    <button
+      type="button"
+      aria-expanded={open}
+      aria-label={name}
+      title={name}
+      onClick={() => nest.onFold(id)}
+      className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded text-faint transition-colors duration-[var(--micro)] hover:bg-raised hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+    >
+      <Caret size={12} weight="bold" aria-hidden="true" />
+    </button>
+  );
+}
+
+/** While a parent's sub-issues are folded away, how many. */
+export function FoldedCount({ id, nest }: { id: string; nest: NestView }) {
+  const { plural } = useT();
+  const under = nest.below.get(id) ?? 0;
+  if (under === 0 || !nest.folded.includes(id)) return null;
+  return (
+    <span className="shrink-0 whitespace-nowrap font-sans text-xs tabular-nums text-faint">
+      {plural('table.foldedSubIssues', under)}
+    </span>
   );
 }
 

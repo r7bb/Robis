@@ -8,10 +8,17 @@ import { GRAPH_FOCUS_PARAM } from '../../lib/links.ts';
 import { useToday } from '../../lib/use-today.ts';
 import type { Cycle } from '../cycles/use-cycles.ts';
 import { type BoardView, switchView, viewFromParams, withParams } from './board-view.ts';
-import { openRows, useFoldedGroups } from './folded-groups.ts';
+import { openRows, useFoldedGroups, useFoldedParents } from './folded-groups.ts';
 import { useHiddenColumns } from './table-columns.ts';
 import { groupRows, type TableGroup, tableGroupFromParams } from './table-group.ts';
-import { NESTED_YES, type NestPlace, nestRows, tableNestedFromParams } from './table-nest.ts';
+import {
+  foldedAway,
+  NESTED_YES,
+  type NestPlace,
+  type NestView,
+  nestRows,
+  tableNestedFromParams,
+} from './table-nest.ts';
 import {
   sortRows,
   type TableColumn,
@@ -50,6 +57,7 @@ export function useBoardView(
   const tableNested = tableNestedFromParams(params);
   const group = groupFromParams(params);
   const folds = useFoldedGroups(projectId, tableGroup);
+  const parentFolds = useFoldedParents(projectId, tableNested);
   const columns = useHiddenColumns(projectId);
   // Null until the page is on the device: the server cannot know its day.
   const today = useToday();
@@ -83,10 +91,15 @@ export function useBoardView(
   // Sub-issues under their parent, within each group when grouped, so a
   // row is only ever indented under a parent shown just above it.
   const nestedPlaces = new Map<string, NestPlace>();
+  const below = new Map<string, number>();
+  const away = new Set<string>();
   const nest = <T extends LocalIssue>(rows: readonly T[]): T[] => {
     if (!tableNested) return [...rows];
     const nested = nestRows(rows);
     for (const [id, place] of nested.places) nestedPlaces.set(id, place);
+    for (const [id, under] of nested.below) below.set(id, under);
+    for (const id of foldedAway(nested.rows, nested.below, parentFolds.folded, peeked))
+      away.add(id);
     return nested.rows;
   };
   const sorted = tableGroup ? inOrder : nest(inOrder);
@@ -99,7 +112,17 @@ export function useBoardView(
           rows: nest(part.rows),
         }))
       : null;
-  const rows = tableGroups ? openRows(tableGroups, folds.folded, peeked) : sorted;
+  // Rows folded under a parent are out of sight and out of J and K's path.
+  const rows = (tableGroups ? openRows(tableGroups, folds.folded, peeked) : sorted).filter(
+    (issue) => !away.has(issue.id),
+  );
+  const nestView: NestView = {
+    places: nestedPlaces,
+    below,
+    folded: parentFolds.folded,
+    away,
+    onFold: parentFolds.toggle,
+  };
   const span =
     view === 'timeline' && today
       ? timelineSpan(
@@ -131,8 +154,8 @@ export function useBoardView(
     setTableGroup,
     tableNested,
     setTableNested,
-    /** Where each sub-issue sits under its parent, when the table nests them. */
-    nestedPlaces,
+    /** Where each sub-issue sits under its parent, and what is folded, when the table nests them. */
+    nest: nestView,
     tableGroups,
     foldedGroups: folds.folded,
     toggleGroup: folds.toggle,

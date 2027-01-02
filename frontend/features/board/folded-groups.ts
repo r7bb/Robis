@@ -55,6 +55,18 @@ export function groupEstimate(
 
 const storageKey = (projectId: string, by: TableGroup) => `robis:folded-groups:${projectId}:${by}`;
 
+const parentsKey = (projectId: string) => `robis:folded-parents:${projectId}`;
+
+/**
+ * The parents in the table whose sub-issues are folded away, per board on
+ * this device; only kept while the table nests them. The same short list of
+ * keys as the groups, so it reads back the same way.
+ */
+export function useFoldedParents(projectId: string, nested: boolean) {
+  const { list, toggle } = useStoredList(nested ? parentsKey(projectId) : null, readFoldedGroups);
+  return { folded: list, toggle };
+}
+
 /** The folded groups of this board as grouped now. */
 export function useFoldedGroups(projectId: string, by: TableGroup | null) {
   const { list, toggle } = useStoredList(by ? storageKey(projectId, by) : null, readFoldedGroups);
