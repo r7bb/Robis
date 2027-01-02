@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A card’s menu copies its branch name** (2027-01-02). Right-clicking a
+  card now offers Copy branch name beside Copy link, with the Y and Shift-Y
+  keys that do the same printed next to each.
 - **Shift-Y copies a card’s branch name** (2027-01-02). With a card focused
   on a board, Shift-Y now copies the git branch name for the issue, its key
   first, as it already did on the issue’s own page.

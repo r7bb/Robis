@@ -1,6 +1,6 @@
 'use client';
 
-import type { IssuePriority, IssueStatus } from '@robis/shared';
+import { branchName, type IssuePriority, type IssueStatus } from '@robis/shared';
 import { type RefObject, useEffect, useRef, useState } from 'react';
 import { ActionMenu, type MenuClose, type MenuPoint } from '../../components/action-menu.tsx';
 import { priorityLabel, statusLabel } from '../../components/ui/badges.tsx';
@@ -50,6 +50,8 @@ export function CardContextMenu({
   useOpeners(strip, (id, at, card) => setOpen({ id, at, card }));
 
   const card = open ? cards.find((c) => c.id === open.id) : undefined;
+  // The name Shift-Y copies, when the board knows the card's key and title.
+  const branch = card?.key && card.title ? branchName(card.key, card.title) : null;
   const actions: MenuAction[] = card
     ? cardChoices(
         card,
@@ -65,6 +67,14 @@ export function CardContextMenu({
                   new URL(issueHref(workspaceId, card.id), window.location.origin).href,
                 )
               : Promise.reject(new Error('No clipboard here')),
+          ...(branch
+            ? {
+                copyBranch: () =>
+                  navigator.clipboard
+                    ? navigator.clipboard.writeText(branch)
+                    : Promise.reject(new Error('No clipboard here')),
+              }
+            : {}),
           move: (status) => onMove(card.id, status),
           priority: (priority) => onPriority(card.id, priority),
           take: () => onTake?.(card),

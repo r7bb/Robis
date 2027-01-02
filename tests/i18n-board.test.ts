@@ -156,17 +156,20 @@ describe('the board’s sentences in Spanish', () => {
       open: noop,
       openNewTab: noop,
       copyLink: async () => {},
+      copyBranch: async () => {},
       move: noop,
       priority: noop,
       take: noop,
     };
     const choices = cardChoices(card, ['TODO'], 'me', names, acts, true, 'es');
-    expect(choices.map((c) => c.label).slice(0, 4)).toEqual([
+    expect(choices.map((c) => c.label).slice(0, 5)).toEqual([
       'Abrir',
       'Abrir en una pestaña nueva',
       'Quedármela',
       'Copiar enlace',
+      'Copiar el nombre de la rama',
     ]);
+    expect(choices[4]?.done).toBe('Nombre de rama copiado');
     expect(choices.find((c) => c.group)?.group).toBe('Mover a');
   });
 

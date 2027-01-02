@@ -12,6 +12,9 @@ export type MenuCard = {
   assigneeId: string | null;
   /** Made offline and not yet saved: nothing to link to or take. */
   pending?: boolean;
+  /** Its key and title, for the branch name it offers to copy. */
+  key?: string;
+  title?: string;
 };
 
 /** What the board does for each choice. */
@@ -20,6 +23,8 @@ export type CardActs = {
   openNewTab: () => void;
   /** Settles once the link is on the clipboard, or could not be put there. */
   copyLink: () => Promise<unknown>;
+  /** The same for its git branch name; not offered where the board cannot name one. */
+  copyBranch?: () => Promise<unknown>;
   move: (status: IssueStatus) => void;
   priority: (priority: IssuePriority) => void;
   take: () => void;
@@ -49,8 +54,8 @@ const NOTHING = () => {};
 
 /**
  * A card's menu on a right click, as its held menu on a phone has it:
- * open it (here or in a new tab), take it or give it back, copy its link,
- * then each column to move it to and each priority, its own marked.
+ * open it (here or in a new tab), take it or give it back, copy its link
+ * or its branch name, then each column to move it to and each priority, its own marked.
  * Choosing where it already is changes nothing.
  */
 export function cardChoices(
@@ -81,8 +86,20 @@ export function cardChoices(
       ? [
           {
             label: say('card.copyLink'),
+            keys: ['Y'],
             run: acts.copyLink,
             done: say('card.linkCopied'),
+            failed: say('card.copyFailed'),
+          },
+        ]
+      : []),
+    ...(saved && acts.copyBranch
+      ? [
+          {
+            label: say('card.copyBranch'),
+            keys: ['Shift', 'Y'],
+            run: acts.copyBranch,
+            done: say('card.branchCopied'),
             failed: say('card.copyFailed'),
           },
         ]

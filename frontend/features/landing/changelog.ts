@@ -46,13 +46,24 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2027-01-02',
     area: 'Product',
+    title: 'A card’s menu copies its branch name',
+    brief:
+      'Right-clicking a card now offers Copy branch name beside Copy link, with the Y and Shift-Y keys that do the same printed next to each.',
+    summary:
+      'Shift-Y copies a card’s git branch name from the keyboard; now the card’s menu, on a right click or Shift-F10, has Copy branch name too, just after Copy link, and says Branch name copied once it is on the clipboard. Both choices print the key that does the same, Y and Shift-Y, as the menu already did for moving a card and its priority. A card not yet saved offers neither.',
+    checked:
+      'New tests check that the menu offers the branch name after the link with Shift-Y beside it, that choosing it copies, that an unsaved card or a board that cannot name the branch does not offer it, that the Y and Shift-Y printed do the same on the board, and the words in Spanish through the existing board words test. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+  },
+  {
+    date: '2027-01-02',
+    area: 'Product',
     title: 'Shift-Y copies a card’s branch name',
     brief:
       'With a card focused on a board, Shift-Y now copies the git branch name for the issue, its key first, as it already did on the issue’s own page.',
     summary:
       'Starting work on an issue from the board meant opening it to copy its branch name. Now Shift-Y on a focused card copies the same name the issue’s page gives, its key and then the words of its title, so a pull request from that branch links itself to the issue, and the note at the foot of the board says Branch name for WR-4 copied. Y alone still copies the link. Both are in the shortcuts list (?).',
     checked:
-      'New tests check that Shift-Y means copy the branch name while a plain Y copies the link, that it reaches the focused card and uses the issue page’s own branch name, the note in English and Spanish, and that a guest’s shortcuts include it. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+      'New tests check that Shift-Y means copy the branch name while a plain Y copies the link, that it reaches the focused card and uses the issue page’s own branch name, the note in English and Spanish, and that a guest’s shortcuts include it. Lint, typecheck, knip and the docs link check pass. Seen on robis.me after the change, in a sandbox: Shift-Y on the focused WR-12 card showed Branch name for WR-12 copied, with focus left on the card; the sandbox’s rule delete dialog no longer suggests turning the rule off.',
   },
   {
     date: '2027-01-02',

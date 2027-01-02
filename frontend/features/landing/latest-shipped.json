@@ -2,6 +2,13 @@
   {
     "date": "2027-01-02",
     "area": "Product",
+    "title": "A card’s menu copies its branch name",
+    "brief": "Right-clicking a card now offers Copy branch name beside Copy link, with the Y and Shift-Y keys that do the same printed next to each.",
+    "slug": "a-cards-menu-copies-its-branch-name"
+  },
+  {
+    "date": "2027-01-02",
+    "area": "Product",
     "title": "Shift-Y copies a card’s branch name",
     "brief": "With a card focused on a board, Shift-Y now copies the git branch name for the issue, its key first, as it already did on the issue’s own page.",
     "slug": "shift-y-copies-a-cards-branch-name"
@@ -12,12 +19,5 @@
     "title": "Y copies a card’s link on the board",
     "brief": "With a card focused on a board, in the table or on the timeline, Y now copies the issue’s link, as it already did on the issue’s own page.",
     "slug": "y-copies-a-cards-link-on-the-board"
-  },
-  {
-    "date": "2027-01-02",
-    "area": "Product",
-    "title": "Copy an automation rule",
-    "brief": "Each rule on the automations page has a Copy, which fills the new-rule form with everything the rule does, ready to change and add as a second rule.",
-    "slug": "copy-an-automation-rule"
   }
 ]

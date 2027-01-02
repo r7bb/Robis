@@ -164,15 +164,15 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **A card’s menu copies its branch name.** Right-clicking a card now offers
+  Copy branch name beside Copy link, with the Y and Shift-Y keys that do the
+  same printed next to each.
 - **Shift-Y copies a card’s branch name.** With a card focused on a board,
   Shift-Y now copies the git branch name for the issue, its key first, as it
   already did on the issue’s own page.
 - **Y copies a card’s link on the board.** With a card focused on a board,
   in the table or on the timeline, Y now copies the issue’s link, as it
   already did on the issue’s own page.
-- **Copy an automation rule.** Each rule on the automations page has a Copy,
-  which fills the new-rule form with everything the rule does, ready to
-  change and add as a second rule.
 
 <!-- latest:end -->
 

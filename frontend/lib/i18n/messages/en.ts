@@ -4025,6 +4025,8 @@ export const en = {
   'card.cancel': 'Cancel',
   'card.delete': 'Delete',
   'card.openNewTab': 'Open in a new tab',
+  'card.copyBranch': 'Copy branch name',
+  'card.branchCopied': 'Branch name copied',
   'card.copyLink': 'Copy link',
   'card.branchCopiedKey': 'Branch name for {key} copied',
   'card.linkCopiedKey': 'Link to {key} copied',

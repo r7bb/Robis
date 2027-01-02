@@ -81,12 +81,12 @@ describe('a card’s menu prints the board key beside each choice', () => {
     acts([]),
   );
 
-  test('every column and priority has its key, and opening and taking have theirs', () => {
+  test('every column and priority has its key, and opening, taking and copying have theirs', () => {
     expect(choices.map((c) => [c.label, c.keys?.join(' ') ?? ''])).toEqual([
       ['Open', 'Enter'],
       ['Open in a new tab', ''],
       ['Take it', 'I'],
-      ['Copy link', ''],
+      ['Copy link', 'Y'],
       ['todo', '1'],
       ['in_progress', '2'],
       ['in_review', '3'],
@@ -128,5 +128,37 @@ describe('a card’s menu prints the board key beside each choice', () => {
     const palette = readFileSync('frontend/features/command/command-palette.tsx', 'utf8');
     expect(palette).toContain('aria-keyshortcuts={command.keys?.length === 1');
     expect(palette).toContain('<Kbd key={key}>{key}</Kbd>');
+  });
+});
+
+describe('copying a card’s branch name from its menu', () => {
+  const withBranch = (log: string[]): CardActs => ({
+    ...acts(log),
+    copyBranch: async () => log.push('branch'),
+  });
+
+  test('is offered after the link, with Shift-Y beside it, where the board can name the branch', () => {
+    const choices = cardChoices(card, ['TODO'], 'me', names, withBranch([]));
+    const at = choices.findIndex((c) => c.label === 'Copy branch name');
+    expect(choices[at - 1]?.label).toBe('Copy link');
+    expect(choices[at]?.keys).toEqual(['Shift', 'Y']);
+    expect(choices[at]?.done).toBe('Branch name copied');
+  });
+
+  test('runs the copy, and is not offered for an unsaved card or without a branch to name', async () => {
+    const log: string[] = [];
+    const choices = cardChoices(card, ['TODO'], 'me', names, withBranch(log));
+    await choices.find((c) => c.label === 'Copy branch name')?.run();
+    expect(log).toEqual(['branch']);
+    const unsaved = cardChoices({ ...card, pending: true }, ['TODO'], 'me', names, withBranch([]));
+    expect(unsaved.some((c) => c.label === 'Copy branch name')).toBe(false);
+    const none = cardChoices(card, ['TODO'], 'me', names, acts([]));
+    expect(none.some((c) => c.label === 'Copy branch name')).toBe(false);
+  });
+
+  test('the Y and Shift-Y printed do the same on the board', () => {
+    const NO = { ctrlKey: false, metaKey: false, altKey: false };
+    expect(boardKeyFor({ key: 'y', ...NO })?.id).toBe('copy-link');
+    expect(boardKeyFor({ key: 'Y', ...NO })?.id).toBe('copy-branch');
   });
 });

@@ -4106,6 +4106,8 @@ export const es: Record<MessageKey, string> = {
   'card.cancel': 'Cancelar',
   'card.delete': 'Borrar',
   'card.openNewTab': 'Abrir en una pestaña nueva',
+  'card.copyBranch': 'Copiar el nombre de la rama',
+  'card.branchCopied': 'Nombre de rama copiado',
   'card.copyLink': 'Copiar enlace',
   'card.branchCopiedKey': 'Nombre de rama de {key} copiado',
   'card.linkCopiedKey': 'Enlace a {key} copiado',
