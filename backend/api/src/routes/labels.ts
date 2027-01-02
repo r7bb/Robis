@@ -1,5 +1,6 @@
 import {
   type AuditActor,
+  automationRules,
   boardVisibleTo,
   closedStatusList,
   type Database,
@@ -15,7 +16,7 @@ import {
   recordAudit,
   type Tx,
 } from '@robis/database';
-import { contracts, isUuid, LABEL_ISSUES_SHOWN } from '@robis/shared';
+import { contracts, isUuid, LABEL_ISSUES_SHOWN, labelsNamedIn, relabelRule } from '@robis/shared';
 import { and, asc, count, desc, eq, inArray, sql } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { serve, shape } from '../contract.ts';
@@ -141,6 +142,67 @@ type LabelChange = {
   description?: string | null;
 };
 
+/** A rule's parts that can name a label (see automation-labels.ts). */
+const RULE_PARTS = {
+  conditions: automationRules.conditions,
+  action: automationRules.action,
+  moreActions: automationRules.moreActions,
+  branches: automationRules.branches,
+};
+
+/**
+ * Rules name a label by its words, so when a label is renamed or merged,
+ * each of the workspace's rules naming it is made to name the new words,
+ * in the caller's transaction, and each rule's own history says why. Anyone
+ * who may rename the label may do this to a rule they could not otherwise
+ * edit: the rule only follows the label, as its writer meant. Rules are
+ * locked in id order, so two renames at once wait rather than deadlock.
+ * How many rules changed.
+ */
+async function relabelRules(
+  tx: Tx,
+  actor: AuditActor,
+  { workspaceId, from, to }: { workspaceId: string; from: string; to: string },
+) {
+  const rules = await tx
+    .select({ id: automationRules.id, name: automationRules.name, ...RULE_PARTS })
+    .from(automationRules)
+    .where(eq(automationRules.workspaceId, workspaceId))
+    .orderBy(asc(automationRules.id))
+    .for('update');
+  const changed = rules.flatMap((rule) => {
+    const next = relabelRule(rule, from, to);
+    return next ? [{ rule, next }] : [];
+  });
+  for (const { rule, next } of changed) {
+    await tx
+      .update(automationRules)
+      .set({ ...next, updatedAt: new Date() })
+      .where(eq(automationRules.id, rule.id));
+    await recordAudit(tx, actor, {
+      workspaceId,
+      entityType: 'automation',
+      entityId: rule.id,
+      eventType: 'automation.updated',
+      payload: { name: rule.name, fields: ['conditions'], label: { from, to } },
+    });
+  }
+  return changed.length;
+}
+
+/** How many of the workspace's rules name each label, by its name in lower case. */
+async function rulesNaming(db: Database, workspaceId: string) {
+  const rules = await db
+    .select(RULE_PARTS)
+    .from(automationRules)
+    .where(eq(automationRules.workspaceId, workspaceId));
+  const counts = new Map<string, number>();
+  for (const name of rules.flatMap((rule) => [...labelsNamedIn(rule)])) {
+    counts.set(name, (counts.get(name) ?? 0) + 1);
+  }
+  return counts;
+}
+
 /**
  * Change a label in the caller's transaction and record it, naming it as
  * it was too, so the trail reads as a rename. Only this workspace's label.
@@ -162,6 +224,7 @@ async function editLabel(
     })
     .where(mine)
     .returning(LABEL_ROW);
+  const rules = await relabelRules(tx, actor, { workspaceId, from: before.name, to: row!.name });
   await recordAudit(tx, actor, {
     workspaceId,
     entityType: 'label',
@@ -170,6 +233,7 @@ async function editLabel(
     payload: {
       name: row!.name,
       from: before.name,
+      rules,
       colour: row!.colour,
       // Which fields, not their text: a description-only edit still shows.
       changed: Object.entries(change)
@@ -212,12 +276,13 @@ async function mergeLabel(
   `);
   await tx.delete(labels).where(and(eq(labels.id, labelId), eq(labels.workspaceId, workspaceId)));
   const count = Number(moved.count ?? 0);
+  const rules = await relabelRules(tx, actor, { workspaceId, from: from.name, to: kept.name });
   await recordAudit(tx, actor, {
     workspaceId,
     entityType: 'label',
     entityId: labelId,
     eventType: 'label.merged',
-    payload: { name: from.name, into: kept.name, intoId: into, issues: count },
+    payload: { name: from.name, into: kept.name, intoId: into, issues: count, rules },
   });
   const [label] = await tx.select(LABEL_ROW).from(labels).where(eq(labels.id, into));
   return { label: label!, moved: count };
@@ -282,7 +347,7 @@ export async function labelRoutes(app: FastifyInstance, opts: { db: Database }) 
     app,
     contracts['labels.list'],
     { preHandler: [requireAuth, requireMembership(db, 'issue:read')] },
-    async (request) => {
+    async (request, { query }) => {
       const { workspaceId } = currentMembership(request);
       const viewerId = currentUser(request).id;
       const rows = await db
@@ -295,7 +360,12 @@ export async function labelRoutes(app: FastifyInstance, opts: { db: Database }) 
         .from(labels)
         .where(eq(labels.workspaceId, workspaceId))
         .orderBy(asc(labels.name));
-      return { labels: rows };
+      // Only the Labels page asks: the pickers refetch this often.
+      if (query.with !== 'rules') return { labels: rows.map((row) => ({ ...row, rules: 0 })) };
+      const rules = await rulesNaming(db, workspaceId);
+      return {
+        labels: rows.map((row) => ({ ...row, rules: rules.get(row.name.toLowerCase()) ?? 0 })),
+      };
     },
   );
 

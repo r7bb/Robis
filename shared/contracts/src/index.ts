@@ -10,6 +10,7 @@ export * from './attendance.ts';
 export * from './audio.ts';
 export * from './auto-close.ts';
 export * from './auto-cycles.ts';
+export * from './automation-labels.ts';
 export * from './automation-match.ts';
 export * from './automation-paths.ts';
 export * from './automation-schedule.ts';

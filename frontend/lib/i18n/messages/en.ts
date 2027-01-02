@@ -4531,6 +4531,14 @@ export const en = {
   'labels.cascadeNone': 'No issue has it, so nothing else changes.',
   'labels.cascade.one': 'It comes off the one issue that has it.',
   'labels.cascade.other': 'It comes off the {count} issues that have it.',
+  'labels.rules.one': 'Named in {count} rule',
+  'labels.rules.other': 'Named in {count} rules',
+  'labels.renameRules.one': 'The rule naming it will follow a new name.',
+  'labels.renameRules.other': 'The {count} rules naming it will follow a new name.',
+  'labels.cascadeRules.one': '{count} automation rule names it and will stop matching.',
+  'labels.cascadeRules.other': '{count} automation rules name it and will stop matching.',
+  'labels.mergeRules.one': 'The rule naming {from} will name {into}.',
+  'labels.mergeRules.other': 'The {count} rules naming {from} will name {into}.',
   'labels.mergeNone': 'No issue has {from}, so it is simply deleted.',
   'labels.mergeSentence.one':
     'The one issue with {from} gets {into} instead, and {from} is deleted.',
@@ -6968,6 +6976,7 @@ export const en = {
   'ruleForm.on': 'On',
   'ruleForm.at': 'At',
   'ruleForm.timeZone': 'Time zone',
+  'ruleForm.noSuchLabel': 'No label is called “{name}” yet, so this matches nothing until one is.',
   'ruleForm.hoursNote': 'On the hour, counted from midnight on that zone’s clock.',
   'ruleForm.webhookNote':
     'The rule gets its own address once it is added. Anything that can send JSON to it sets the rule off, and the rule can read the fields it sends.',

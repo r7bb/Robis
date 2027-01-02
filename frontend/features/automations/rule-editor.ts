@@ -407,3 +407,14 @@ export function replaced<T>(items: readonly T[], index: number, item: T): T[] {
 export function without<T>(items: readonly T[], index: number): T[] {
   return items.filter((_, at) => at !== index);
 }
+
+/**
+ * True when a label condition names a label the workspace does not have,
+ * so the rule would match nothing until one is made. Rules match label
+ * names without minding case; while the labels load (null) nothing is said.
+ */
+export function namesNoLabel(value: string, labels: readonly string[] | null): boolean {
+  const name = value.trim().toLowerCase();
+  if (labels === null || name === '') return false;
+  return !labels.some((label) => label.toLowerCase() === name);
+}

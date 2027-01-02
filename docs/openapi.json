@@ -10130,7 +10130,7 @@
     "/workspaces/{workspaceId}/labels": {
       "get": {
         "operationId": "labels.list",
-        "summary": "A workspace's labels, by name, each with how many issues carry it.",
+        "summary": "A workspace's labels, by name, each with how many issues carry it and, asked with=rules, how many automation rules name it.",
         "parameters": [
           {
             "name": "workspaceId",
@@ -10140,6 +10140,17 @@
               "type": "string",
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "with",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "rules"
+              ]
             }
           }
         ],
@@ -10201,6 +10212,12 @@
                             "type": "integer",
                             "minimum": 0,
                             "maximum": 9007199254740991
+                          },
+                          "rules": {
+                            "default": 0,
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
                           }
                         },
                         "required": [
@@ -10209,7 +10226,8 @@
                           "colour",
                           "description",
                           "createdAt",
-                          "issues"
+                          "issues",
+                          "rules"
                         ],
                         "additionalProperties": false
                       }
@@ -10360,7 +10378,7 @@
     "/workspaces/{workspaceId}/labels/{labelId}": {
       "patch": {
         "operationId": "labels.update",
-        "summary": "Change a label: its name (still unique in the workspace, whatever the case), colour or description.",
+        "summary": "Change a label: its name (still unique in the workspace, whatever the case; rules naming it follow), colour or description.",
         "parameters": [
           {
             "name": "workspaceId",
@@ -10526,7 +10544,7 @@
     "/workspaces/{workspaceId}/labels/{labelId}/merge": {
       "post": {
         "operationId": "labels.merge",
-        "summary": "Merge a label into another: every issue with it gets the other instead, and it is deleted.",
+        "summary": "Merge a label into another: every issue with it gets the other instead, rules naming it name the other, and it is deleted.",
         "parameters": [
           {
             "name": "workspaceId",

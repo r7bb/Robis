@@ -8,6 +8,7 @@ import {
   type ResponseOf,
 } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import Link from 'next/link';
 import { type FormEvent, useState } from 'react';
 import { DeleteButton } from '../../components/delete-button.tsx';
 import { LabelChip } from '../../components/ui/badges.tsx';
@@ -15,7 +16,7 @@ import { Button, ErrorState, InlineError } from '../../components/ui/primitives.
 import { call } from '../../lib/api.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import { findLabels, type LabelOrder } from '../../lib/label-filter.ts';
-import { labelCascade, labelUse } from '../../lib/label-title.ts';
+import { labelCascade, labelRules, labelUse, renameRules } from '../../lib/label-title.ts';
 import { LabelIssues } from './label-issues.tsx';
 import { MergePanel } from './merge-label.tsx';
 
@@ -30,8 +31,10 @@ const FIELD =
  */
 export function LabelsView({ workspaceId, canEdit }: { workspaceId: string; canEdit: boolean }) {
   const labels = useQuery({
-    queryKey: ['labels', workspaceId],
-    queryFn: () => call(contracts['labels.list'], { params: { workspaceId } }),
+    // Its own key: only this page asks for the rules naming each label.
+    queryKey: ['labels', workspaceId, 'with-rules'],
+    queryFn: () =>
+      call(contracts['labels.list'], { params: { workspaceId }, query: { with: 'rules' } }),
   });
   const { t, locale } = useT();
   if (labels.error) return <ErrorState message={(labels.error as Error).message} locale={locale} />;
@@ -168,6 +171,7 @@ function LabelRow({
                 open={showing}
                 onToggle={() => setShowing((was) => !was)}
               />
+              <RulesNaming workspaceId={workspaceId} rules={label.rules} />
             </span>
             <p className="mt-1 text-sm text-muted">
               {label.description ?? <span className="text-faint">{t('labels.noDescription')}</span>}
@@ -187,7 +191,7 @@ function LabelRow({
                 allowed
                 kind="label"
                 name={label.name}
-                cascade={labelCascade(label.issues, locale)}
+                cascade={labelCascade(label.issues, locale, label.rules)}
                 onConfirm={() => remove.mutateAsync()}
               />
             </div>
@@ -237,6 +241,24 @@ function LabelUse({
   );
 }
 
+/**
+ * How many automation rules name the label, a link to them; rules name a
+ * label by its words, so renaming or merging it changes them too.
+ */
+function RulesNaming({ workspaceId, rules }: { workspaceId: string; rules: number }) {
+  const { locale } = useT();
+  const text = labelRules(rules, locale);
+  if (!text) return null;
+  return (
+    <Link
+      href={`/workspaces/${workspaceId}/automations`}
+      className="rounded text-xs tabular-nums text-faint underline decoration-line underline-offset-2 transition-colors hover:text-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+    >
+      {text}
+    </Link>
+  );
+}
+
 function LabelForm({
   workspaceId,
   label,
@@ -251,7 +273,8 @@ function LabelForm({
   const [name, setName] = useState(label?.name ?? '');
   const [colour, setColour] = useState<LabelColour>(label?.colour ?? 'sky');
   const [description, setDescription] = useState(label?.description ?? '');
-  const { t } = useT();
+  const { t, locale } = useT();
+  const follows = label ? renameRules(label.rules, locale) : null;
   const save = useMutation({
     mutationFn: () => {
       const body = { name: name.trim(), colour, description };
@@ -304,6 +327,9 @@ function LabelForm({
         aria-label={t('labels.what')}
         className={FIELD}
       />
+      {follows && name.trim() !== label?.name ? (
+        <p className="text-xs text-faint sm:col-span-3">{follows}</p>
+      ) : null}
       <div className="flex items-center gap-2 sm:col-span-3">
         <Button size="sm" variant="primary" type="submit" disabled={save.isPending || !name.trim()}>
           {save.isPending ? t('labels.saving') : label ? t('labels.save') : t('labels.add')}

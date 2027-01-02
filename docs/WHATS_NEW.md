@@ -6,6 +6,13 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Rules offer your labels by name** (2027-01-02). When a rule’s condition
+  is about a label, the field now offers the workspace’s labels as you type,
+  and says so when no label is called what you typed.
+- **Automation rules follow a renamed or merged label** (2027-01-02). A rule
+  that names a label, such as when Bug is added, now keeps working when that
+  label is renamed or merged into another, and the Labels page says which
+  labels rules use.
 - **Sub-issue progress in the table** (2027-01-02). A parent’s row in a
   board’s table now shows how many of its sub-issues are done, as its card
   on the board already did.

@@ -46,6 +46,28 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2027-01-02',
     area: 'Product',
+    title: 'Rules offer your labels by name',
+    brief:
+      'When a rule’s condition is about a label, the field now offers the workspace’s labels as you type, and says so when no label is called what you typed.',
+    summary:
+      'A rule that waits for a label used to take any words, so a typo such as Bugg saved a rule that could never match. The label field now suggests the workspace’s labels while you type, and if the name you give matches none of them, without minding case, a line under the field says no label is called that yet, so the rule matches nothing until one is. You can still save it, for a label you mean to make later. A screen reader hears the line with the field.',
+    checked:
+      'New tests check when a name counts as matching no label (case and spaces aside, and nothing said while the labels load or before a name is typed), that the field offers the labels and is tied to the line, and the line in English and Spanish. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+  },
+  {
+    date: '2027-01-02',
+    area: 'Product',
+    title: 'Automation rules follow a renamed or merged label',
+    brief:
+      'A rule that names a label, such as when Bug is added, now keeps working when that label is renamed or merged into another, and the Labels page says which labels rules use.',
+    summary:
+      'Automation rules name a label by its words, so renaming Bug to Defect used to leave a rule waiting for a label no issue could carry any more, and it quietly stopped firing. Now renaming a label changes every rule of the workspace that names it, in the same change: in the rule’s conditions, in each branch and in a Move matching issues action, whatever case it was written in, while words in a title condition are left alone. Merging a label into another makes those rules name the one kept. The Labels page shows Named in 2 rules beside a label, linked to the automations; the rename form says the rules will follow, and deleting or merging a label says what becomes of the rules first. The audit trail records how many rules each rename or merge changed, and each rule’s own history says it changed with the label. Anyone who may rename a label keeps the rules naming it in step, even rules only administrators may edit: a rule only follows the label, as its writer meant.',
+    checked:
+      'New tests check the rename in every place a rule can name a label, that the rule given is left unchanged and a rule not naming it is nothing to do, that an odd stored shape is left alone, and the words in English and Spanish; against a database, that the labels list counts the rules naming each label in any case, that the count is only worked out when the Labels page asks, that a rename and a merge change the stored rules, record how many and write the rule’s own history, and that another workspace’s rules are left alone. Lint, typecheck, knip and the docs link check pass, and the label, audit, contract and automation tests pass against a throwaway database. Not yet seen on robis.me.',
+  },
+  {
+    date: '2027-01-02',
+    area: 'Product',
     title: 'Sub-issue progress in the table',
     brief:
       'A parent’s row in a board’s table now shows how many of its sub-issues are done, as its card on the board already did.',

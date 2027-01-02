@@ -2,22 +2,22 @@
   {
     "date": "2027-01-02",
     "area": "Product",
+    "title": "Rules offer your labels by name",
+    "brief": "When a rule’s condition is about a label, the field now offers the workspace’s labels as you type, and says so when no label is called what you typed.",
+    "slug": "rules-offer-your-labels-by-name"
+  },
+  {
+    "date": "2027-01-02",
+    "area": "Product",
+    "title": "Automation rules follow a renamed or merged label",
+    "brief": "A rule that names a label, such as when Bug is added, now keeps working when that label is renamed or merged into another, and the Labels page says which labels rules use.",
+    "slug": "automation-rules-follow-a-renamed-or-merged-label"
+  },
+  {
+    "date": "2027-01-02",
+    "area": "Product",
     "title": "Sub-issue progress in the table",
     "brief": "A parent’s row in a board’s table now shows how many of its sub-issues are done, as its card on the board already did.",
     "slug": "sub-issue-progress-in-the-table"
-  },
-  {
-    "date": "2027-01-02",
-    "area": "Product",
-    "title": "Fold a parent’s sub-issues in the table",
-    "brief": "With sub-issues under their parent, a parent row in the table now has a caret that folds its sub-issues away, so a long piece of work can be read as one line.",
-    "slug": "fold-a-parents-sub-issues-in-the-table"
-  },
-  {
-    "date": "2027-01-02",
-    "area": "Product",
-    "title": "Sub-issues under their parent in the table",
-    "brief": "A board’s table can now put each sub-issue right under its parent, indented, so a piece of work and its parts read together instead of scattered by the sort.",
-    "slug": "sub-issues-under-their-parent-in-the-table"
   }
 ]

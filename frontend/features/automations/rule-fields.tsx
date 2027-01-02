@@ -8,7 +8,7 @@ import {
   type RuleTrigger,
   SCHEDULE_HOURS,
 } from '@robis/shared';
-import type { ReactNode } from 'react';
+import { type ReactNode, useId } from 'react';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import type { MessageKey } from '../../lib/i18n/messages/en.ts';
 import { actionHint } from './rule-draft.ts';
@@ -18,6 +18,7 @@ import {
   blankAction,
   type ConditionDraft,
   firstValue,
+  namesNoLabel,
   type ScheduleDraft,
 } from './rule-editor.ts';
 import { weekdayName } from './rule-model.ts';
@@ -103,6 +104,45 @@ function PrioritySelect({ value, onChange }: { value: string; onChange: (v: stri
   );
 }
 
+/** A label's name, with the workspace's labels offered, and a word when none is called that. */
+function LabelValue({
+  value,
+  labels,
+  onChange,
+}: {
+  value: string;
+  labels: readonly string[] | null;
+  onChange: (value: string) => void;
+}) {
+  const { t } = useT();
+  const id = useId();
+  const unknown = namesNoLabel(value, labels);
+  return (
+    <>
+      <input
+        className={FIELD}
+        list={`${id}-labels`}
+        required
+        maxLength={200}
+        autoComplete="off"
+        aria-describedby={unknown ? `${id}-none` : undefined}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+      />
+      <datalist id={`${id}-labels`}>
+        {(labels ?? []).map((name) => (
+          <option key={name} value={name} />
+        ))}
+      </datalist>
+      {unknown ? (
+        <span id={`${id}-none`} className="mt-1 block">
+          {t('ruleForm.noSuchLabel', { name: value.trim() })}
+        </span>
+      ) : null}
+    </>
+  );
+}
+
 function ConditionValue({
   condition,
   options,
@@ -119,6 +159,9 @@ function ConditionValue({
   }
   if (condition.field === 'priority') {
     return <PrioritySelect value={condition.value} onChange={change} />;
+  }
+  if (condition.field === 'label') {
+    return <LabelValue value={condition.value} labels={options.labels} onChange={change} />;
   }
   if (condition.field === 'assignee') {
     return (

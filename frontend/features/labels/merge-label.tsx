@@ -62,7 +62,7 @@ export function MergePanel({
       </label>
       {target ? (
         <p className="text-xs text-muted">
-          {mergeSentence(label.name, target.name, label.issues, locale)}
+          {mergeSentence(label.name, target.name, label.issues, locale, label.rules)}
         </p>
       ) : null}
       <div className="flex items-center gap-2">

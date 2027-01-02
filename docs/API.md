@@ -3074,8 +3074,9 @@ Hints for a draft, from one call to the suggestion service: issues it may duplic
 
 ### `GET /workspaces/{workspaceId}/labels`
 
-A workspace's labels, by name, each with how many issues carry it.
+A workspace's labels, by name, each with how many issues carry it and, asked with=rules, how many automation rules name it.
 
+- Query: `with`
 - Answers: 200
 - Name: `labels.list`
 
@@ -3096,7 +3097,7 @@ Delete a label; it comes off every issue that had it.
 
 ### `PATCH /workspaces/{workspaceId}/labels/{labelId}`
 
-Change a label: its name (still unique in the workspace, whatever the case), colour or description.
+Change a label: its name (still unique in the workspace, whatever the case; rules naming it follow), colour or description.
 
 - Body: `name`, `colour`, `description`
 - Answers: 200
@@ -3111,7 +3112,7 @@ The issues a label is on, across every project: open work first, then most recen
 
 ### `POST /workspaces/{workspaceId}/labels/{labelId}/merge`
 
-Merge a label into another: every issue with it gets the other instead, and it is deleted.
+Merge a label into another: every issue with it gets the other instead, rules naming it name the other, and it is deleted.
 
 - Body: `into` (required)
 - Answers: 200

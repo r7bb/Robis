@@ -4614,6 +4614,15 @@ export const es: Record<MessageKey, string> = {
   'labels.cascadeNone': 'Ninguna tarea la tiene, así que nada más cambia.',
   'labels.cascade.one': 'Se quita de la única tarea que la tiene.',
   'labels.cascade.other': 'Se quita de las {count} tareas que la tienen.',
+  'labels.rules.one': 'Nombrada en {count} regla',
+  'labels.rules.other': 'Nombrada en {count} reglas',
+  'labels.renameRules.one': 'La regla que la nombra seguirá al nuevo nombre.',
+  'labels.renameRules.other': 'Las {count} reglas que la nombran seguirán al nuevo nombre.',
+  'labels.cascadeRules.one': '{count} regla de automatización la nombra y dejará de cumplirse.',
+  'labels.cascadeRules.other':
+    '{count} reglas de automatización la nombran y dejarán de cumplirse.',
+  'labels.mergeRules.one': 'La regla que nombra {from} pasará a nombrar {into}.',
+  'labels.mergeRules.other': 'Las {count} reglas que nombran {from} pasarán a nombrar {into}.',
   'labels.mergeNone': 'Ninguna tarea tiene {from}, así que simplemente se borra.',
   'labels.mergeSentence.one': 'La única tarea con {from} pasa a tener {into}, y {from} se borra.',
   'labels.mergeSentence.other':
@@ -7075,6 +7084,8 @@ export const es: Record<MessageKey, string> = {
   'ruleForm.on': 'El',
   'ruleForm.at': 'A las',
   'ruleForm.timeZone': 'Zona horaria',
+  'ruleForm.noSuchLabel':
+    'Aún no hay ninguna etiqueta llamada “{name}”, así que esto no coincide con nada hasta que la haya.',
   'ruleForm.hoursNote': 'En punto, contando desde la medianoche en el reloj de esa zona.',
   'ruleForm.webhookNote':
     'La regla recibe su propia dirección en cuanto se añade. Cualquier cosa que pueda enviarle JSON la pone en marcha, y la regla puede leer los campos que envía.',

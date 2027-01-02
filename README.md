@@ -164,15 +164,16 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **Rules offer your labels by name.** When a rule’s condition is about a
+  label, the field now offers the workspace’s labels as you type, and says
+  so when no label is called what you typed.
+- **Automation rules follow a renamed or merged label.** A rule that names a
+  label, such as when Bug is added, now keeps working when that label is
+  renamed or merged into another, and the Labels page says which labels
+  rules use.
 - **Sub-issue progress in the table.** A parent’s row in a board’s table now
   shows how many of its sub-issues are done, as its card on the board
   already did.
-- **Fold a parent’s sub-issues in the table.** With sub-issues under their
-  parent, a parent row in the table now has a caret that folds its
-  sub-issues away, so a long piece of work can be read as one line.
-- **Sub-issues under their parent in the table.** A board’s table can now
-  put each sub-issue right under its parent, indented, so a piece of work
-  and its parts read together instead of scattered by the sort.
 
 <!-- latest:end -->
 

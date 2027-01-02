@@ -102,6 +102,8 @@ describe('merging labels', () => {
       into: 'Bug',
       intoId: bug.id,
       issues: 1,
+      // No rule named Defect, so none was changed.
+      rules: 0,
     });
   });
 

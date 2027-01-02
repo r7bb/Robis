@@ -49,12 +49,18 @@ export const labelContracts = {
   'labels.list': contract({
     method: 'GET',
     path: '/workspaces/:workspaceId/labels',
-    summary: "A workspace's labels, by name, each with how many issues carry it.",
+    summary:
+      "A workspace's labels, by name, each with how many issues carry it and, asked with=rules, how many automation rules name it.",
     params: workspaceParams,
+    query: z.object({ with: z.enum(['rules']).optional() }),
     response: z.object({
       labels: z.array(
-        // How many issues carry it, so deleting or renaming it is weighed knowingly.
-        label.extend({ issues: z.number().int().nonnegative().default(0) }),
+        // How many issues carry it, and how many automation rules name it, so
+        // deleting or renaming it is weighed knowingly.
+        label.extend({
+          issues: z.number().int().nonnegative().default(0),
+          rules: z.number().int().nonnegative().default(0),
+        }),
       ),
     }),
   }),
@@ -75,7 +81,7 @@ export const labelContracts = {
     method: 'PATCH',
     path: '/workspaces/:workspaceId/labels/:labelId',
     summary:
-      'Change a label: its name (still unique in the workspace, whatever the case), colour or description.',
+      'Change a label: its name (still unique in the workspace, whatever the case; rules naming it follow), colour or description.',
     params: workspaceParams.extend({ labelId: z.string() }),
     body: z
       .object({
@@ -100,7 +106,7 @@ export const labelContracts = {
     method: 'POST',
     path: '/workspaces/:workspaceId/labels/:labelId/merge',
     summary:
-      'Merge a label into another: every issue with it gets the other instead, and it is deleted.',
+      'Merge a label into another: every issue with it gets the other instead, rules naming it name the other, and it is deleted.',
     params: workspaceParams.extend({ labelId: z.string() }),
     body: z.object({ into: uuid }),
     response: z.object({

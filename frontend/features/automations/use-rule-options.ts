@@ -8,7 +8,8 @@ import { useTemplates } from '../templates/use-templates.ts';
 
 /**
  * What the rule editor offers to choose from: people (passed in by the rules
- * page), boards, rooms and issue templates. Each loads once and is shared
+ * page), boards, rooms, issue templates and label names (null while they
+ * load). Each loads once and is shared
  * with the rest of the app through its usual key.
  */
 
@@ -19,6 +20,7 @@ export type RuleOptions = {
   boards: Option[];
   rooms: Option[];
   templates: Option[];
+  labels: string[] | null;
 };
 
 export function useRuleOptions(workspaceId: string, members: RuleOptions['members']): RuleOptions {
@@ -28,6 +30,10 @@ export function useRuleOptions(workspaceId: string, members: RuleOptions['member
   });
   const channels = useChannels(workspaceId);
   const templates = useTemplates(workspaceId);
+  const labels = useQuery({
+    queryKey: ['labels', workspaceId],
+    queryFn: () => call(contracts['labels.list'], { params: { workspaceId } }),
+  });
   return {
     members,
     boards: (projects.data?.projects ?? [])
@@ -41,5 +47,6 @@ export function useRuleOptions(workspaceId: string, members: RuleOptions['member
       id: template.id,
       name: template.name,
     })),
+    labels: labels.data ? labels.data.labels.map((label) => label.name) : null,
   };
 }
