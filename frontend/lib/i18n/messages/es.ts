@@ -4189,6 +4189,7 @@ export const es: Record<MessageKey, string> = {
   'keys.does.palette': 'Buscar o ejecutar un comando',
   'keys.does.help': 'Estos atajos',
   'keys.does.escape': 'Dejar de seleccionar',
+  'keys.does.fold': 'En la tabla, plegar las subtareas de una tarea principal, o abrirlas',
   'table.col.key': 'Clave',
   'table.col.title': 'Título',
   'table.col.status': 'Estado',

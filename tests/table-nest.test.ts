@@ -1,4 +1,6 @@
 import { describe, expect, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { boardLayoutSchema, plainLayout } from '@robis/shared';
 import { switchView } from '@robis/web/features/board/board-view.ts';
 import {
@@ -163,6 +165,18 @@ describe('folding a parent’s sub-issues', () => {
   test('has nothing to fold when no row has sub-issues under it', () => {
     expect(everyFolded(new Map(), [])).toBe(false);
     expect(foldAllNext(new Map(), ['x'])).toEqual(['x']);
+  });
+
+  test('are listed among the board’s shortcuts, both arrows, in each language', () => {
+    const help = readFileSync(
+      join(import.meta.dir, '../frontend/features/board/shortcut-help.tsx'),
+      'utf8',
+    ).replace(/\s+/g, ' ');
+    expect(help).toContain(
+      '{t(\'keys.does.fold\')}</dt> <dd className="flex shrink-0 gap-1"> <Kbd>←</Kbd> <Kbd>→</Kbd>',
+    );
+    expect(es['keys.does.fold']).toBeTruthy();
+    expect(es['keys.does.fold']).not.toBe(en['keys.does.fold']);
   });
 
   test('is said in Spanish too, one and many', () => {

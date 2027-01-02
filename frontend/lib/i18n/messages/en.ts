@@ -4108,6 +4108,7 @@ export const en = {
   'keys.does.palette': 'Search or run a command',
   'keys.does.help': 'These shortcuts',
   'keys.does.escape': 'Stop selecting',
+  'keys.does.fold': 'In the table, fold a parent’s sub-issues, or open them',
   'table.col.key': 'Key',
   'table.col.title': 'Title',
   'table.col.status': 'Status',

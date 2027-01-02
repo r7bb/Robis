@@ -83,6 +83,16 @@ export function ShortcutHelp({ role, onClose }: { role: Role | undefined; onClos
                     </dd>
                   </div>
                 ))}
+              {section === 'Cards' && (
+                // The table's own arrows (table-nest.ts foldKey), on a focused row.
+                <div className="flex items-start justify-between gap-3 text-sm">
+                  <dt className="text-muted">{t('keys.does.fold')}</dt>
+                  <dd className="flex shrink-0 gap-1">
+                    <Kbd>←</Kbd>
+                    <Kbd>→</Kbd>
+                  </dd>
+                </div>
+              )}
               {section === 'Board' && (
                 <div className="flex items-start justify-between gap-3 text-sm">
                   <dt className="text-muted">{t('keys.palette')}</dt>

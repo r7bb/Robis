@@ -23,16 +23,17 @@ concurrency:
 jobs:
   test:
     runs-on: ubuntu-latest
-    # The test files are split across three runners, each with its own
-    # Postgres and S3: one suite on one runner grew past 40 minutes, and two
-    # took from 24 to over 40 on a slow day. The first shard also runs the
-    # static checks, the second the load test and the web build; the third
-    # runs tests alone. All always run to the end.
+    # The test files are split across four runners, each with its own
+    # Postgres and S3: one suite on one runner grew past 40 minutes, two took
+    # from 24 to over 40 on a slow day, and three took 18 to 37 and once
+    # passed 40 with every test passing. The first shard also runs the static
+    # checks, the second the load test and the web build; the others run
+    # tests alone. All always run to the end.
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3]
-    name: test (${{ matrix.shard }} of 3)
+        shard: [1, 2, 3, 4]
+    name: test (${{ matrix.shard }} of 4)
     # A hang fails here instead of at the six hour default, with room for the
     # Test step's own limit.
     timeout-minutes: 60
@@ -150,13 +151,13 @@ jobs:
           echo "S3Mock did not start" && exit 1
 
       - name: Test
-        # Half the files each; a whole run took 15 to 40 minutes as runners
-        # vary, so 40 leaves room. A hang still fails this step and keeps its
+        # A quarter of the files each; a third took 18 to over 40 minutes as
+        # runners vary, so 40 leaves room. A hang still fails this step and keeps its
         # log, where a cancelled job keeps none. Each test and hook has 20
         # seconds, not five: on a slow runner, a test that writes 50,000 rows or
         # the first hook that builds the app came near five and sometimes passed it.
         timeout-minutes: 40
-        run: bun test --timeout 20000 --shard=${{ matrix.shard }}/3
+        run: bun test --timeout 20000 --shard=${{ matrix.shard }}/4
         env:
           S3_ENDPOINT: http://localhost:9090
           S3_BUCKET: robis-test
