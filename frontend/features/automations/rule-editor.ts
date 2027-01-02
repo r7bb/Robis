@@ -10,6 +10,7 @@ import {
   familyOf,
   type IssuePriority,
   type IssueStatus,
+  labelsNamedIn,
   type RuleTrigger,
 } from '@robis/shared';
 import type { Draft } from './rule-draft.ts';
@@ -417,4 +418,17 @@ export function namesNoLabel(value: string, labels: readonly string[] | null): b
   const name = value.trim().toLowerCase();
   if (labels === null || name === '') return false;
   return !labels.some((label) => label.toLowerCase() === name);
+}
+
+/**
+ * The labels a saved rule names that the workspace does not have, in lower
+ * case as rules match them: such a condition can never hold. Empty while
+ * the labels load (null).
+ */
+export function missingLabels(
+  rule: Pick<Rule, 'conditions' | 'action' | 'moreActions' | 'branches'>,
+  labels: readonly string[] | null,
+): string[] {
+  if (labels === null) return [];
+  return [...labelsNamedIn(rule)].filter((name) => namesNoLabel(name, labels)).sort();
 }

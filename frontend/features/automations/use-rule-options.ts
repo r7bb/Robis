@@ -30,10 +30,7 @@ export function useRuleOptions(workspaceId: string, members: RuleOptions['member
   });
   const channels = useChannels(workspaceId);
   const templates = useTemplates(workspaceId);
-  const labels = useQuery({
-    queryKey: ['labels', workspaceId],
-    queryFn: () => call(contracts['labels.list'], { params: { workspaceId } }),
-  });
+  const labels = useLabelNames(workspaceId);
   return {
     members,
     boards: (projects.data?.projects ?? [])
@@ -47,6 +44,15 @@ export function useRuleOptions(workspaceId: string, members: RuleOptions['member
       id: template.id,
       name: template.name,
     })),
-    labels: labels.data ? labels.data.labels.map((label) => label.name) : null,
+    labels,
   };
+}
+
+/** The workspace's label names, null while they load; shared with the rest of the app's label list. */
+export function useLabelNames(workspaceId: string): string[] | null {
+  const labels = useQuery({
+    queryKey: ['labels', workspaceId],
+    queryFn: () => call(contracts['labels.list'], { params: { workspaceId } }),
+  });
+  return labels.data ? labels.data.labels.map((label) => label.name) : null;
 }

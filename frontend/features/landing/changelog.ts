@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2027-01-02',
     area: 'Product',
+    title: 'Rules say when a label they name is gone',
+    brief:
+      'On the automations page, a rule that waits for a label no longer in the workspace now says so under its sentence, since it cannot match until that label exists again.',
+    summary:
+      'Deleting a label leaves the rules that named it waiting for something no issue can carry, and nothing showed it. Now each rule on the automations page checks the labels it names, in its own conditions and in each branch, against the workspace’s labels, without minding case, and lists any that are missing in a line under the rule: No label is called “old”, so this rule cannot match until one is. Making the label again, or changing the rule, clears the line.',
+    checked:
+      'New tests check which names a rule lists as missing, from its conditions and its branches and in any case, that nothing is listed while the labels load, and the line in English and Spanish, one name or several. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+  },
+  {
+    date: '2027-01-02',
+    area: 'Product',
     title: 'Rules offer your labels by name',
     brief:
       'When a rule’s condition is about a label, the field now offers the workspace’s labels as you type, and says so when no label is called what you typed.',

@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Rules say when a label they name is gone** (2027-01-02). On the
+  automations page, a rule that waits for a label no longer in the workspace
+  now says so under its sentence, since it cannot match until that label
+  exists again.
 - **Rules offer your labels by name** (2027-01-02). When a rule’s condition
   is about a label, the field now offers the workspace’s labels as you type,
   and says so when no label is called what you typed.

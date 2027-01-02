@@ -7009,6 +7009,10 @@ export const es: Record<MessageKey, string> = {
     'Un espacio de prueba puede probar una regla pero no guardarla, porque una regla actúa por su cuenta.',
   'ruleForm.createAccount': 'Crea una cuenta',
   'ruleForm.toAddRules': 'para añadir reglas.',
+  'rules.noSuchLabel.one':
+    'No hay ninguna etiqueta llamada {names}, así que esta regla no puede coincidir hasta que la haya.',
+  'rules.noSuchLabel.other':
+    'No hay etiquetas llamadas {names}, así que esta regla no puede coincidir hasta que las haya.',
   'rules.signingSecret': 'Secreto de firma: {secret}',
   'rules.change': 'Cambiar “{name}”',
   'rules.save': 'Guardar la regla',

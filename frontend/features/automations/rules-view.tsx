@@ -11,11 +11,18 @@ import { carriedRule } from '../sandbox/carried-rule.ts';
 import { useInSandbox } from '../sandbox/use-in-sandbox.ts';
 import { HookAddress, HookControls } from './hook-address.tsx';
 import { START } from './rule-draft.ts';
-import { type Editor, editorFromDraft, editorOf, ruleBodyOf } from './rule-editor.ts';
+import {
+  type Editor,
+  editorFromDraft,
+  editorOf,
+  missingLabels,
+  ruleBodyOf,
+} from './rule-editor.ts';
 import { type Member, RuleForm } from './rule-form.tsx';
 import { type Rule, ruleSentence, runsLine } from './rule-model.ts';
 import { RuleRuns } from './rule-runs.tsx';
 import { QUIET } from './rule-styles.ts';
+import { useLabelNames } from './use-rule-options.ts';
 
 /**
  * The rules page (B9), for administrators: every rule as one sentence,
@@ -43,9 +50,18 @@ function useNames(workspaceId: string) {
   };
 }
 
-function RuleSummary({ rule, nameOf }: { rule: Rule; nameOf: (id: string) => string }) {
-  const { t, locale } = useT();
+function RuleSummary({
+  workspaceId,
+  rule,
+  nameOf,
+}: {
+  workspaceId: string;
+  rule: Rule;
+  nameOf: (id: string) => string;
+}) {
+  const { t, locale, plural } = useT();
   const runs = runsLine(rule.runs, locale);
+  const missing = missingLabels(rule, useLabelNames(workspaceId));
   return (
     <div className="min-w-0">
       <p className="text-sm font-medium text-content">{rule.name}</p>
@@ -53,6 +69,13 @@ function RuleSummary({ rule, nameOf }: { rule: Rule; nameOf: (id: string) => str
         {ruleSentence(rule, nameOf, locale)}
       </p>
       {runs ? <p className="mt-1 text-xs text-faint">{runs}</p> : null}
+      {missing.length > 0 ? (
+        <p className="mt-1 text-pretty text-xs text-content">
+          {plural('rules.noSuchLabel', missing.length, {
+            names: missing.map((name) => `“${name}”`).join(', '),
+          })}
+        </p>
+      ) : null}
       {rule.action.kind === 'webhook' && rule.action.secret ? (
         <p className="mt-1 break-all font-mono text-[0.6875rem] text-faint">
           {t('rules.signingSecret', { secret: rule.action.secret })}
@@ -167,7 +190,7 @@ function RuleRow({
       className={`rounded-xl border border-line bg-raised p-4 ${rule.enabled ? '' : 'opacity-60'}`}
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <RuleSummary rule={rule} nameOf={nameOf} />
+        <RuleSummary workspaceId={workspaceId} rule={rule} nameOf={nameOf} />
         <div className="flex shrink-0 flex-wrap gap-1.5">
           <button
             type="button"

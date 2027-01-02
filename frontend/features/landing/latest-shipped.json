@@ -2,6 +2,13 @@
   {
     "date": "2027-01-02",
     "area": "Product",
+    "title": "Rules say when a label they name is gone",
+    "brief": "On the automations page, a rule that waits for a label no longer in the workspace now says so under its sentence, since it cannot match until that label exists again.",
+    "slug": "rules-say-when-a-label-they-name-is-gone"
+  },
+  {
+    "date": "2027-01-02",
+    "area": "Product",
     "title": "Rules offer your labels by name",
     "brief": "When a rule’s condition is about a label, the field now offers the workspace’s labels as you type, and says so when no label is called what you typed.",
     "slug": "rules-offer-your-labels-by-name"
@@ -12,12 +19,5 @@
     "title": "Automation rules follow a renamed or merged label",
     "brief": "A rule that names a label, such as when Bug is added, now keeps working when that label is renamed or merged into another, and the Labels page says which labels rules use.",
     "slug": "automation-rules-follow-a-renamed-or-merged-label"
-  },
-  {
-    "date": "2027-01-02",
-    "area": "Product",
-    "title": "Sub-issue progress in the table",
-    "brief": "A parent’s row in a board’s table now shows how many of its sub-issues are done, as its card on the board already did.",
-    "slug": "sub-issue-progress-in-the-table"
   }
 ]

@@ -164,6 +164,9 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **Rules say when a label they name is gone.** On the automations page, a
+  rule that waits for a label no longer in the workspace now says so under
+  its sentence, since it cannot match until that label exists again.
 - **Rules offer your labels by name.** When a rule’s condition is about a
   label, the field now offers the workspace’s labels as you type, and says
   so when no label is called what you typed.
@@ -171,9 +174,6 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
   label, such as when Bug is added, now keeps working when that label is
   renamed or merged into another, and the Labels page says which labels
   rules use.
-- **Sub-issue progress in the table.** A parent’s row in a board’s table now
-  shows how many of its sub-issues are done, as its card on the board
-  already did.
 
 <!-- latest:end -->
 

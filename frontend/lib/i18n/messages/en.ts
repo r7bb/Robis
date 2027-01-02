@@ -6901,6 +6901,9 @@ export const en = {
   'ruleForm.sandbox': 'A sandbox can try a rule but not save one, since a rule acts on its own.',
   'ruleForm.createAccount': 'Create an account',
   'ruleForm.toAddRules': 'to add rules.',
+  'rules.noSuchLabel.one': 'No label is called {names}, so this rule cannot match until one is.',
+  'rules.noSuchLabel.other':
+    'No labels are called {names}, so this rule cannot match until they are.',
   'rules.signingSecret': 'Signing secret: {secret}',
   'rules.change': 'Change “{name}”',
   'rules.save': 'Save the rule',
