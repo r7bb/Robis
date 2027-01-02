@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2027-01-02',
     area: 'Product',
+    title: 'Deleting a rule asks first',
+    brief:
+      'An automation rule’s delete now opens the same confirmation as every other delete, naming the rule and suggesting turning it off to keep it.',
+    summary:
+      'The Delete beside a rule on the automations page removed it at once, with its month of history, on a single press. It now opens the confirmation every other delete in Robis uses, naming the rule, saying that what it did goes with it and that it stops acting at once, and suggesting turning it off instead to keep it for later. Cancel is where the focus starts, so a stray Enter deletes nothing, and if the delete fails the reason stays in the dialog.',
+    checked:
+      'New tests check that the rules page deletes through the confirmation and no longer on a single press, and the words in English and Spanish; the existing tests for the shared delete dialog still pass. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+  },
+  {
+    date: '2027-01-02',
+    area: 'Product',
     title: 'Rules say when a label they name is gone',
     brief:
       'On the automations page, a rule that waits for a label no longer in the workspace now says so under its sentence, since it cannot match until that label exists again.',
@@ -63,7 +74,7 @@ export const CHANGELOG: readonly Entry[] = [
     summary:
       'A rule that waits for a label used to take any words, so a typo such as Bugg saved a rule that could never match. The label field now suggests the workspace’s labels while you type, and if the name you give matches none of them, without minding case, a line under the field says no label is called that yet, so the rule matches nothing until one is. You can still save it, for a label you mean to make later. A screen reader hears the line with the field.',
     checked:
-      'New tests check when a name counts as matching no label (case and spaces aside, and nothing said while the labels load or before a name is typed), that the field offers the labels and is tied to the line, and the line in English and Spanish. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+      'New tests check when a name counts as matching no label (case and spaces aside, and nothing said while the labels load or before a name is typed), that the field offers the labels and is tied to the line, and the line in English and Spanish. Lint, typecheck, knip and the docs link check pass. Seen on robis.me after the change, in a sandbox: with the condition set to label, the value field offered Bug, Copy and Design, and typing Bugg showed No label is called “Bugg” yet under it, tied to the field for a screen reader.',
   },
   {
     date: '2027-01-02',
@@ -74,7 +85,7 @@ export const CHANGELOG: readonly Entry[] = [
     summary:
       'Automation rules name a label by its words, so renaming Bug to Defect used to leave a rule waiting for a label no issue could carry any more, and it quietly stopped firing. Now renaming a label changes every rule of the workspace that names it, in the same change: in the rule’s conditions, in each branch and in a Move matching issues action, whatever case it was written in, while words in a title condition are left alone. Merging a label into another makes those rules name the one kept. The Labels page shows Named in 2 rules beside a label, linked to the automations; the rename form says the rules will follow, and deleting or merging a label says what becomes of the rules first. The audit trail records how many rules each rename or merge changed, and each rule’s own history says it changed with the label. Anyone who may rename a label keeps the rules naming it in step, even rules only administrators may edit: a rule only follows the label, as its writer meant.',
     checked:
-      'New tests check the rename in every place a rule can name a label, that the rule given is left unchanged and a rule not naming it is nothing to do, that an odd stored shape is left alone, and the words in English and Spanish; against a database, that the labels list counts the rules naming each label in any case, that the count is only worked out when the Labels page asks, that a rename and a merge change the stored rules, record how many and write the rule’s own history, and that another workspace’s rules are left alone. Lint, typecheck, knip and the docs link check pass, and the label, audit, contract and automation tests pass against a throwaway database. Not yet seen on robis.me.',
+      'New tests check the rename in every place a rule can name a label, that the rule given is left unchanged and a rule not naming it is nothing to do, that an odd stored shape is left alone, and the words in English and Spanish; against a database, that the labels list counts the rules naming each label in any case, that the count is only worked out when the Labels page asks, that a rename and a merge change the stored rules, record how many and write the rule’s own history, and that another workspace’s rules are left alone. Lint, typecheck, knip and the docs link check pass, and the label, audit, contract and automation tests pass against a throwaway database. A sandbox cannot save or change a rule, so the rename was not seen on robis.me; the change is live there since 2 January.',
   },
   {
     date: '2027-01-02',
@@ -96,7 +107,7 @@ export const CHANGELOG: readonly Entry[] = [
     summary:
       'When the table puts sub-issues under their parent, each parent row gets a small caret before its title. Click it and everything under that parent, at any depth, is folded away, and the row says how many, such as 3 sub-issues folded; click again to bring them back. From the keyboard, on a focused row, Left folds a parent or else goes up to the row’s parent, and Right brings folded sub-issues back; the board’s list of shortcuts, on the question mark key, names both arrows. Fold all, beside the choice, folds every parent at once, and Open all brings them all back. Rows with nothing under them keep the caret’s room so the titles stay in line. Folded rows are out of J and K’s path too, except the issue open in the peek, which stays in its place and is left out of the folded count. What is folded is remembered for each board on this device, like folded groups, and works on a phone as well as a wide screen. A screen reader hears the caret as Sub-issues of the parent’s key, and whether they are shown.',
     checked:
-      'New tests check that every row under a parent is counted at any depth, that folding a parent puts away everything under it and nothing else, that the issue in the peek stays and is not counted as folded, that folding a row with nothing under it changes nothing, that a loop of parents folds too, that Left folds an open parent or goes up to the parent and Right opens a folded one while other keys keep their usual job, that Fold all folds every parent and Open all opens them once all are folded, leaving anything else kept alone, and that the new words are said in Spanish, one and many. Lint, typecheck, knip and the docs link check pass. Seen on robis.me after the change, in a sandbox with two sub-issues under one demo issue and one under the first of those: the caret folded all three away with 3 sub-issues folded beside the key, Right brought them back, Left on the deepest went up to its parent and Left there folded it, and Fold all then Open all folded and opened every parent, in the narrow list and the wide table, with the caret 24 pixels square. The arrows’ line in the list of shortcuts, added after, has a test of its own and is not yet seen on robis.me.',
+      'New tests check that every row under a parent is counted at any depth, that folding a parent puts away everything under it and nothing else, that the issue in the peek stays and is not counted as folded, that folding a row with nothing under it changes nothing, that a loop of parents folds too, that Left folds an open parent or goes up to the parent and Right opens a folded one while other keys keep their usual job, that Fold all folds every parent and Open all opens them once all are folded, leaving anything else kept alone, and that the new words are said in Spanish, one and many. Lint, typecheck, knip and the docs link check pass. Seen on robis.me after the change, in a sandbox with two sub-issues under one demo issue and one under the first of those: the caret folded all three away with 3 sub-issues folded beside the key, Right brought them back, Left on the deepest went up to its parent and Left there folded it, and Fold all then Open all folded and opened every parent, in the narrow list and the wide table, with the caret 24 pixels square. The arrows’ line in the list of shortcuts, added after, has a test of its own and was seen on robis.me too.',
   },
   {
     date: '2027-01-02',

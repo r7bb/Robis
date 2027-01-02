@@ -1707,6 +1707,7 @@ export const es: Record<MessageKey, string> = {
   'delete.kind.message': 'mensaje',
   'delete.kind.project': 'proyecto',
   'delete.kind.release': 'versión',
+  'delete.kind.rule': 'regla',
   'delete.kind.savedReply': 'respuesta guardada',
   'delete.kind.savedView': 'vista guardada',
   'delete.kind.selection': 'selección',
@@ -7019,7 +7020,8 @@ export const es: Record<MessageKey, string> = {
   'rules.cancel': 'Cancelar',
   'rules.whatItDid': 'Lo que hizo',
   'rules.edit': 'Editar',
-  'rules.delete': 'Borrar',
+  'rules.deleteCascade':
+    'Lo que hizo se va con ella, y deja de actuar en el acto. Para guardarla para más adelante, apágala en su lugar.',
   'rules.new': 'Una regla nueva',
   'rules.newCarried': 'Una regla nueva, la que trajiste',
   'rules.add': 'Añadir la regla',

@@ -76,6 +76,7 @@ const KIND_WORDS: Readonly<Record<string, MessageKey>> = {
   message: 'delete.kind.message',
   project: 'delete.kind.project',
   release: 'delete.kind.release',
+  rule: 'delete.kind.rule',
   'saved reply': 'delete.kind.savedReply',
   'saved view': 'delete.kind.savedView',
   selection: 'delete.kind.selection',

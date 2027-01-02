@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Deleting a rule asks first** (2027-01-02). An automation rule’s delete
+  now opens the same confirmation as every other delete, naming the rule and
+  suggesting turning it off to keep it.
 - **Rules say when a label they name is gone** (2027-01-02). On the
   automations page, a rule that waits for a label no longer in the workspace
   now says so under its sentence, since it cannot match until that label

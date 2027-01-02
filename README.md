@@ -164,16 +164,15 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **Deleting a rule asks first.** An automation rule’s delete now opens the
+  same confirmation as every other delete, naming the rule and suggesting
+  turning it off to keep it.
 - **Rules say when a label they name is gone.** On the automations page, a
   rule that waits for a label no longer in the workspace now says so under
   its sentence, since it cannot match until that label exists again.
 - **Rules offer your labels by name.** When a rule’s condition is about a
   label, the field now offers the workspace’s labels as you type, and says
   so when no label is called what you typed.
-- **Automation rules follow a renamed or merged label.** A rule that names a
-  label, such as when Bug is added, now keeps working when that label is
-  renamed or merged into another, and the Labels page says which labels
-  rules use.
 
 <!-- latest:end -->
 

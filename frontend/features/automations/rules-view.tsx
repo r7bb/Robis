@@ -4,6 +4,7 @@ import { contracts } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
+import { DeleteButton } from '../../components/delete-button.tsx';
 import { EmptyView } from '../../components/empty-view.tsx';
 import { call } from '../../lib/api.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
@@ -168,7 +169,8 @@ function RuleRow({
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState(false);
   const sandbox = useInSandbox();
-  const failed = toggle.error ?? remove.error;
+  // A failed delete is said in its dialog, which stays open.
+  const failed = toggle.error;
   // Only a rule the form can say in full is offered for changing.
   const editor = sandbox ? null : editorOf(rule);
   if (editing && editor) {
@@ -216,14 +218,14 @@ function RuleRow({
               {rule.enabled ? t('automations.turnOff') : t('automations.turnOn')}
             </button>
           )}
-          <button
-            type="button"
-            className={QUIET}
-            disabled={remove.isPending}
-            onClick={() => remove.mutate()}
-          >
-            {t('rules.delete')}
-          </button>
+          <DeleteButton
+            kind="rule"
+            name={rule.name}
+            cascade={t('rules.deleteCascade')}
+            onConfirm={async () => {
+              await remove.mutateAsync();
+            }}
+          />
         </div>
       </div>
       {failed ? (

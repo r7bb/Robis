@@ -1671,6 +1671,7 @@ export const en = {
   'delete.kind.message': 'message',
   'delete.kind.project': 'project',
   'delete.kind.release': 'release',
+  'delete.kind.rule': 'rule',
   'delete.kind.savedReply': 'saved reply',
   'delete.kind.savedView': 'saved view',
   'delete.kind.selection': 'selection',
@@ -6910,7 +6911,8 @@ export const en = {
   'rules.cancel': 'Cancel',
   'rules.whatItDid': 'What it did',
   'rules.edit': 'Edit',
-  'rules.delete': 'Delete',
+  'rules.deleteCascade':
+    'What it did goes with it, and it stops acting at once. To keep it for later, turn it off instead.',
   'rules.new': 'A new rule',
   'rules.newCarried': 'A new rule, brought with you',
   'rules.add': 'Add the rule',
