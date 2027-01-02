@@ -1,24 +1,10 @@
 'use client';
 
-import {
-  ArrowsDownUpIcon,
-  CaretDownIcon,
-  CaretRightIcon,
-  CaretUpDownIcon,
-  CaretUpIcon,
-  ColumnsIcon,
-} from '@phosphor-icons/react';
-import {
-  type Avatar as AvatarRef,
-  type BoardFieldLike,
-  isClosed,
-  TABLE_COLUMNS,
-  TABLE_GROUPS,
-} from '@robis/shared';
+import { CaretDownIcon, CaretUpDownIcon, CaretUpIcon, ColumnsIcon } from '@phosphor-icons/react';
+import { type BoardFieldLike, isClosed } from '@robis/shared';
 import type { LocalIssue } from '@robis/sync';
 import Link from 'next/link';
-import { type KeyboardEvent, type MouseEvent, type ReactNode, useId, useState } from 'react';
-import { Avatar } from '../../components/ui/avatar.tsx';
+import { type MouseEvent, useId, useState } from 'react';
 import { PriorityBadge } from '../../components/ui/badges.tsx';
 import { DueChip } from '../../components/ui/due-chip.tsx';
 import { cardEstimate } from '../../lib/estimate.ts';
@@ -28,10 +14,17 @@ import { useBoxSize } from '../../lib/use-box-size.ts';
 import { TypeMark } from '../issue-types/type-icon.tsx';
 import { fieldValueText } from '../issues/field-words.ts';
 import { BoardStatusBadge } from './board-status-badge.tsx';
-import { groupEstimate } from './folded-groups.ts';
+import {
+  Assignee,
+  type GroupChoice,
+  GroupHeading,
+  GroupPick,
+  PickBox,
+  type Shared,
+} from './board-table-parts.tsx';
+import { PhoneList } from './board-table-phone.tsx';
+import { SubIssueProgressMark } from './card-footer.tsx';
 import { HIDEABLE_COLUMNS, shownColumns } from './table-columns.ts';
-import { groupName, type RowGroup, type TableGroup } from './table-group.ts';
-import type { NestView } from './table-nest.ts';
 import {
   FoldAll,
   FoldedCount,
@@ -81,33 +74,6 @@ const WIDTHS: Record<'full' | 'compact', Record<Exclude<TableColumn, 'title'>, s
   },
 };
 
-type Shared = {
-  workspaceId: string;
-  rows: readonly LocalIssue[];
-  avatars: ReadonlyMap<string, AvatarRef>;
-  peeked: string | null;
-  /** Enter on a focused row peeks at it. */
-  onRowKey: (event: KeyboardEvent<HTMLElement>, issue: LocalIssue) => void;
-  /** A plain click on a title peeks; with a modifier, its page opens. */
-  onTitleClick: (event: MouseEvent, id: string) => void;
-  onOpen: (id: string) => void;
-  selecting: boolean;
-  isSelected: (id: string) => boolean;
-  onSelect: (id: string) => void;
-  /** The rows in groups, each in the table's order; null when not grouped. */
-  groups: readonly RowGroup<LocalIssue>[] | null;
-  /** The groups folded to their heading, by key. */
-  folded: readonly string[];
-  onFold: (key: string) => void;
-  /** The board's own fields, a column each after the usual ones. */
-  fields: readonly BoardFieldLike[];
-  /** Members' names, for a person field's cells. */
-  names: ReadonlyMap<string, string>;
-  /** Where each sub-issue sits under its parent, and what is folded, when the table nests them. */
-  nest: NestView;
-};
-
-type GroupChoice = { group: TableGroup | null; onGroup: (next: TableGroup | null) => void };
 type ColumnChoice = { hidden: readonly TableColumn[]; onColumn: (column: TableColumn) => void };
 
 export function BoardTable({
@@ -171,31 +137,6 @@ export function BoardTable({
   );
 }
 
-/** How the table is split into groups, or not at all. */
-function GroupPick({ group, onGroup, tall = false }: GroupChoice & { tall?: boolean }) {
-  const { t, locale } = useT();
-  const size = tall
-    ? 'h-11 min-w-0 flex-1 rounded-full px-3.5 text-sm'
-    : 'h-8 rounded-md px-2 text-xs';
-  return (
-    <label className={`flex items-center gap-2 text-muted ${tall ? 'text-sm' : 'text-xs'}`}>
-      <span className={tall ? 'w-16 shrink-0' : undefined}>{t('table.groupBy')}</span>
-      <select
-        value={group ?? ''}
-        onChange={(event) => onGroup((event.target.value || null) as TableGroup | null)}
-        className={`${size} border border-line bg-surface text-content focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft`}
-      >
-        <option value="">{t('table.nothing')}</option>
-        {TABLE_GROUPS.map((choice) => (
-          <option key={choice} value={choice}>
-            {groupName(choice, locale)}
-          </option>
-        ))}
-      </select>
-    </label>
-  );
-}
-
 /** Which columns the wide table shows: the key and title always, the rest ticked. */
 function ColumnsPick({ hidden, onColumn }: ColumnChoice) {
   const [open, setOpen] = useState(false);
@@ -236,43 +177,6 @@ function ColumnsPick({ hidden, onColumn }: ColumnChoice) {
   );
 }
 
-/**
- * A group's heading, which folds it: its name, how many rows it has and,
- * when they carry estimates, their total.
- */
-function GroupHeading({
-  group,
-  open,
-  onFold,
-}: {
-  group: RowGroup<LocalIssue>;
-  open: boolean;
-  onFold: (key: string) => void;
-}) {
-  const { locale } = useT();
-  const scale = useEstimateScale();
-  const hours = groupEstimate(group.rows, locale, scale);
-  const Caret = open ? CaretDownIcon : CaretRightIcon;
-  return (
-    <button
-      type="button"
-      aria-expanded={open}
-      onClick={() => onFold(group.key)}
-      className="-mx-1 flex items-center gap-1.5 rounded px-1 py-0.5 text-left transition-colors duration-[var(--micro)] hover:bg-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
-    >
-      <Caret size={12} weight="bold" aria-hidden="true" className="text-faint" />
-      <span className="font-medium text-content">{group.label}</span>
-      <span className="tabular-nums text-faint">{group.rows.length}</span>
-      {hours ? (
-        <span className="tabular-nums text-faint" title={hours.title}>
-          <span aria-hidden="true">· {hours.text}</span>
-          <span className="sr-only">, {hours.title}</span>
-        </span>
-      ) : null}
-    </button>
-  );
-}
-
 /** A click anywhere on a row but its own controls peeks at it. */
 function onRowClick(event: MouseEvent<HTMLElement>, issue: LocalIssue, open: (id: string) => void) {
   if (issue.pending) return;
@@ -305,6 +209,7 @@ function WideTable({
   fields,
   names,
   nest,
+  progress,
 }: Shared & {
   fit: 'full' | 'compact';
   sort: TableSort;
@@ -330,6 +235,7 @@ function WideTable({
     fields,
     names,
     nest,
+    progress,
   };
   return (
     <div className="overflow-x-auto overscroll-x-contain rounded-xl border border-line/70 bg-raised/60 shadow-card">
@@ -456,9 +362,10 @@ function Cell({
   fit,
   cycleNames,
   nest,
+  progress,
 }: Pick<
   RowProps,
-  'workspaceId' | 'avatars' | 'peeked' | 'onTitleClick' | 'fit' | 'cycleNames' | 'nest'
+  'workspaceId' | 'avatars' | 'peeked' | 'onTitleClick' | 'fit' | 'cycleNames' | 'nest' | 'progress'
 > & {
   column: TableColumn;
   issue: LocalIssue;
@@ -487,6 +394,7 @@ function Cell({
                 onClick={onTitleClick}
               />
             </span>
+            <SubIssueProgressMark progress={progress.get(issue.id)} />
             <FoldedCount id={issue.id} nest={nest} />
           </span>
         </td>
@@ -644,238 +552,5 @@ function Title({
     >
       {issue.title}
     </Link>
-  );
-}
-
-function Assignee({
-  issue,
-  avatars,
-  named = false,
-}: {
-  issue: LocalIssue;
-  avatars: ReadonlyMap<string, AvatarRef>;
-  named?: boolean;
-}) {
-  const name = issue.assigneeName;
-  const { t } = useT();
-  if (!name) return <span className="h-6 w-6 shrink-0" aria-hidden="true" />;
-  return (
-    <span title={name} className="flex min-w-0 items-center gap-2">
-      <Avatar
-        name={name}
-        seed={issue.assigneeId ?? undefined}
-        avatar={issue.assigneeId ? (avatars.get(issue.assigneeId) ?? null) : null}
-        size="sm"
-      />
-      {named ? (
-        <span className="truncate text-xs text-muted">{name}</span>
-      ) : (
-        <span className="sr-only">{t('board.assignedTo', { name })}</span>
-      )}
-    </span>
-  );
-}
-
-function PickBox({
-  issue,
-  picked,
-  onPick,
-}: {
-  issue: LocalIssue;
-  picked: boolean;
-  onPick: (id: string) => void;
-}) {
-  const { t } = useT();
-  if (issue.pending) return null;
-  return (
-    <input
-      type="checkbox"
-      checked={picked}
-      onChange={() => onPick(issue.id)}
-      aria-label={t('board.selectCard', { key: issue.key })}
-      className="accent-accent"
-    />
-  );
-}
-
-/** The table on a phone: a row an issue, its key, title, status and who has it. */
-function PhoneList({
-  rows,
-  groups,
-  sort,
-  onSort,
-  group,
-  onGroup,
-  nested,
-  onNested,
-  folded,
-  onFold,
-  ...item
-}: Shared & GroupChoice & NestChoice & { sort: TableSort; onSort: (next: TableSort) => void }) {
-  const list = 'divide-y divide-line/60 overflow-hidden rounded-lg border border-line bg-raised/50';
-  return (
-    <>
-      <div className="flex flex-col gap-2 sm:flex-row">
-        <div className="min-w-0 sm:flex-1">
-          <PhoneSort sort={sort} onSort={onSort} />
-        </div>
-        <div className="min-w-0 sm:flex-1">
-          <GroupPick group={group} onGroup={onGroup} tall />
-        </div>
-      </div>
-      <div className="flex flex-wrap items-center gap-x-4">
-        <NestPick nested={nested} onNested={onNested} tall />
-        <FoldAll nest={item.nest} tall />
-      </div>
-      {groups ? (
-        groups.map((part) => {
-          const open = !folded.includes(part.key);
-          return (
-            <section key={part.key} aria-label={part.label} className="mt-4">
-              <h3 className="mb-1.5 px-1 text-sm">
-                <GroupHeading group={part} open={open} onFold={onFold} />
-              </h3>
-              {open ? (
-                <ul className={list}>
-                  {part.rows
-                    .filter((issue) => !item.nest.away.has(issue.id))
-                    .map((issue) => (
-                      <PhoneItem key={issue.id} issue={issue} {...item} />
-                    ))}
-                </ul>
-              ) : null}
-            </section>
-          );
-        })
-      ) : (
-        <ul className={`mt-3 ${list}`}>
-          {rows.map((issue) => (
-            <PhoneItem key={issue.id} issue={issue} {...item} />
-          ))}
-        </ul>
-      )}
-    </>
-  );
-}
-
-/** One issue in the phone's list. */
-function PhoneItem({
-  issue,
-  workspaceId,
-  avatars,
-  peeked,
-  onRowKey,
-  onTitleClick,
-  selecting,
-  isSelected,
-  onSelect,
-  nest,
-}: Omit<Shared, 'rows' | 'groups' | 'folded' | 'onFold' | 'onOpen'> & { issue: LocalIssue }) {
-  return (
-    <li
-      data-card={issue.id}
-      data-status={issue.status}
-      tabIndex={-1}
-      aria-label={`${issue.key} ${issue.title}`}
-      onKeyDown={(event) => {
-        if (!onNestKey(event, issue.id, nest)) onRowKey(event, issue);
-      }}
-      className="flex min-h-14 items-center gap-3 px-3 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-soft"
-    >
-      {selecting ? <PickBox issue={issue} picked={isSelected(issue.id)} onPick={onSelect} /> : null}
-      <NestMark place={nest.places.get(issue.id)} />
-      <ParentFold id={issue.id} issueKey={issue.key} nest={nest} />
-      <PhoneRow
-        workspaceId={workspaceId}
-        issue={issue}
-        avatars={avatars}
-        peeked={peeked}
-        onClick={onTitleClick}
-        folded={<FoldedCount id={issue.id} nest={nest} />}
-      />
-    </li>
-  );
-}
-
-function PhoneRow({
-  workspaceId,
-  issue,
-  avatars,
-  peeked,
-  onClick,
-  folded,
-}: {
-  workspaceId: string;
-  issue: LocalIssue;
-  avatars: ReadonlyMap<string, AvatarRef>;
-  peeked: string | null;
-  onClick: (event: MouseEvent, id: string) => void;
-  /** How many sub-issues are folded under it, if any. */
-  folded: ReactNode;
-}) {
-  const body = (
-    <>
-      <span className="min-w-0 flex-1">
-        <span className="flex items-center gap-1 font-mono text-[0.625rem] text-faint">
-          <TypeMark workspaceId={workspaceId} typeId={issue.typeId} size={11} />
-          {issue.key}
-          {folded}
-        </span>
-        <span data-morph-title className="block truncate text-sm text-content">
-          {issue.title}
-        </span>
-      </span>
-      <BoardStatusBadge workspaceId={workspaceId} issue={issue} />
-      <Assignee issue={issue} avatars={avatars} />
-    </>
-  );
-  const row = 'flex min-w-0 flex-1 items-center gap-3 py-2.5';
-  if (issue.pending) return <span className={row}>{body}</span>;
-  return (
-    <Link
-      href={`/workspaces/${workspaceId}/issues/${issue.id}`}
-      onClick={(event) => onClick(event, issue.id)}
-      aria-current={peeked === issue.id || undefined}
-      className={`${row} focus-visible:outline-none`}
-    >
-      {body}
-    </Link>
-  );
-}
-
-/** With no headers to press, the phone's sort: a column, and which way. */
-function PhoneSort({ sort, onSort }: { sort: TableSort; onSort: (next: TableSort) => void }) {
-  const { t, locale } = useT();
-  return (
-    <div className="flex items-center gap-2">
-      <label className="flex min-w-0 flex-1 items-center gap-2 text-sm text-muted">
-        <span className="w-16 shrink-0">{t('table.sortBy')}</span>
-        <select
-          value={sort?.column ?? ''}
-          onChange={(event) => {
-            const column = event.target.value as TableColumn | '';
-            onSort(column ? nextTableSort(null, column) : null);
-          }}
-          className="h-11 min-w-0 flex-1 rounded-full border border-line bg-surface px-3.5 text-sm text-content focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
-        >
-          <option value="">{t('table.boardOrder')}</option>
-          {TABLE_COLUMNS.map((column) => (
-            <option key={column} value={column}>
-              {columnName(column, locale)}
-            </option>
-          ))}
-        </select>
-      </label>
-      {sort ? (
-        <button
-          type="button"
-          onClick={() => onSort({ ...sort, direction: sort.direction === 'asc' ? 'desc' : 'asc' })}
-          aria-label={t(sort.direction === 'asc' ? 'table.reverseAsc' : 'table.reverseDesc')}
-          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line bg-surface text-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
-        >
-          <ArrowsDownUpIcon size={18} aria-hidden="true" />
-        </button>
-      ) : null}
-    </div>
   );
 }

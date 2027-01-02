@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Sub-issue progress in the table** (2027-01-02). A parent’s row in a
+  board’s table now shows how many of its sub-issues are done, as its card
+  on the board already did.
 - **Fold a parent’s sub-issues in the table** (2027-01-02). With sub-issues
   under their parent, a parent row in the table now has a caret that folds
   its sub-issues away, so a long piece of work can be read as one line.

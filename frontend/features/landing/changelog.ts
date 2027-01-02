@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2027-01-02',
     area: 'Product',
+    title: 'Sub-issue progress in the table',
+    brief:
+      'A parent’s row in a board’s table now shows how many of its sub-issues are done, as its card on the board already did.',
+    summary:
+      'Beside a parent’s title in the table, a small 2/3 shows how many of its sub-issues on this board are done, of how many, the same mark and the same count as on its card: a cancelled sub-issue is left out, and the mark turns green once all are done. It is there on a wide screen and in the phone list, nested or not, and a screen reader hears it in words, such as 2 of 3 sub-issues done. To make room, the table’s phone list moved into its own file, with nothing changed in how it looks or works.',
+    checked:
+      'New tests check that the mark sits after the title in the wide table and beside the key in the phone list, and that it comes from the count the cards use, for every issue on the board; the count itself was already tested. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+  },
+  {
+    date: '2027-01-02',
+    area: 'Product',
     title: 'Fold a parent’s sub-issues in the table',
     brief:
       'With sub-issues under their parent, a parent row in the table now has a caret that folds its sub-issues away, so a long piece of work can be read as one line.',

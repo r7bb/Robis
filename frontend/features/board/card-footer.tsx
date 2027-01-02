@@ -477,6 +477,19 @@ function progressMark(
   );
 }
 
+/**
+ * Its sub-issues on this board, done of all, as a card shows them, for the
+ * table's rows; nothing for an issue with none.
+ */
+export function SubIssueProgressMark({ progress }: { progress: Progress | undefined }) {
+  const { plural } = useT();
+  let mark: ReactNode = null;
+  progressMark(progress, 'board.subIssuesDone', plural, (_said, node) => {
+    mark = node;
+  });
+  return mark;
+}
+
 /** The card's labels by name, then how many more, those named in the hint. */
 function CardLabelTags({
   labels,

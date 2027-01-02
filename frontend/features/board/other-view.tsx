@@ -8,6 +8,7 @@ import { IssueGraph } from '../graph/issue-graph.tsx';
 import { BoardTable } from './board-table.tsx';
 import { BoardTimeline } from './board-timeline.tsx';
 import { DoneFoldBelowTable } from './done-fold-button.tsx';
+import type { Progress } from './sub-issue-progress.ts';
 import type { useBoardView } from './use-board-view.ts';
 import type { DoneFoldState } from './use-done-fold.ts';
 
@@ -34,6 +35,7 @@ export function OtherView({
   isSelected,
   onSelect,
   doneFold,
+  progress,
   fields,
   names,
 }: {
@@ -52,6 +54,8 @@ export function OtherView({
   onSelect: (id: string) => void;
   /** The table's older done rows, a click away (done-fold.ts); the timeline shows them all. */
   doneFold: DoneFoldState<unknown>;
+  /** Each parent's sub-issues on this board, done of all, as the cards show them. */
+  progress: ReadonlyMap<string, Progress>;
   /** The board's own fields, a table column each. */
   fields: readonly BoardFieldLike[];
   /** Members' names, for a person field's cells. */
@@ -99,6 +103,7 @@ export function OtherView({
           isSelected={isSelected}
           onSelect={onSelect}
           fields={fields}
+          progress={progress}
           names={names}
         />
         <DoneFoldBelowTable fold={doneFold} />

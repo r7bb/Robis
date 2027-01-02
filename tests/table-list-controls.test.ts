@@ -2,10 +2,11 @@ import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const source = readFileSync(
-  join(import.meta.dir, '../frontend/features/board/board-table.tsx'),
-  'utf8',
-).replace(/\s+/g, ' ');
+/** The phone list and the pieces it shares with the wide table (Group by). */
+const source = ['board-table-phone.tsx', 'board-table-parts.tsx']
+  .map((file) => readFileSync(join(import.meta.dir, '../frontend/features/board', file), 'utf8'))
+  .join('\n')
+  .replace(/\s+/g, ' ');
 
 /** The list form of the table, beside the chat or on a phone. */
 const list = source.slice(

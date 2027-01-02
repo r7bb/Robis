@@ -2,6 +2,13 @@
   {
     "date": "2027-01-02",
     "area": "Product",
+    "title": "Sub-issue progress in the table",
+    "brief": "A parent’s row in a board’s table now shows how many of its sub-issues are done, as its card on the board already did.",
+    "slug": "sub-issue-progress-in-the-table"
+  },
+  {
+    "date": "2027-01-02",
+    "area": "Product",
     "title": "Fold a parent’s sub-issues in the table",
     "brief": "With sub-issues under their parent, a parent row in the table now has a caret that folds its sub-issues away, so a long piece of work can be read as one line.",
     "slug": "fold-a-parents-sub-issues-in-the-table"
@@ -12,12 +19,5 @@
     "title": "Sub-issues under their parent in the table",
     "brief": "A board’s table can now put each sub-issue right under its parent, indented, so a piece of work and its parts read together instead of scattered by the sort.",
     "slug": "sub-issues-under-their-parent-in-the-table"
-  },
-  {
-    "date": "2027-01-02",
-    "area": "Product",
-    "title": "The sign-in and try tabs have their names back in English",
-    "brief": "The change that named these two tabs in Spanish left them reading just Robis in English. They read Sign in · Robis and Try it · Robis again.",
-    "slug": "the-sign-in-and-try-tabs-have-their-names-back-in-english"
   }
 ]

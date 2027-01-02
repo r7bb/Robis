@@ -790,6 +790,7 @@ export function ProjectBoard({
             isSelected={selection.has}
             onSelect={selection.toggle}
             doneFold={doneFold}
+            progress={progress}
             fields={ownFields}
             names={memberNames}
           />
