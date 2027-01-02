@@ -4126,6 +4126,7 @@ export const en = {
   'table.col.cycle': 'Cycle',
   'table.noIssues': 'No issues to show.',
   'table.groupBy': 'Group by',
+  'table.snugRows': 'Snug rows',
   'table.nested': 'Sub-issues under their parent',
   'table.subIssueOf': 'Sub-issue of {key}',
   'table.subIssuesOf': 'Sub-issues of {key}',

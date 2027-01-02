@@ -34,6 +34,8 @@ import {
   onNestKey,
   ParentFold,
 } from './table-nest-ui.tsx';
+import { SNUG_CELLS } from './table-rows.ts';
+import { SnugPick, useSnugRows } from './table-rows-ui.tsx';
 import {
   ariaSort,
   columnName,
@@ -97,6 +99,7 @@ export function BoardTable({
   }) {
   const [box, size] = useBoxSize<HTMLDivElement>();
   const fit = tableFit(size?.width ?? null);
+  const { snug, setSnug } = useSnugRows();
   const { t } = useT();
   return (
     <div ref={box} className="mt-6">
@@ -118,12 +121,14 @@ export function BoardTable({
             <ColumnsPick hidden={hidden} onColumn={onColumn} />
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
               <NestPick nested={nested} onNested={onNested} />
+              <SnugPick snug={snug} onSnug={setSnug} />
               <FoldAll nest={shared.nest} />
               <GroupPick group={group} onGroup={onGroup} />
             </div>
           </div>
           <WideTable
             fit={fit}
+            snug={snug}
             sort={sort}
             onSort={onSort}
             cycleNames={cycleNames}
@@ -199,6 +204,7 @@ function WideTable({
   isSelected,
   onSelect,
   fit,
+  snug,
   sort,
   onSort,
   cycleNames,
@@ -212,6 +218,8 @@ function WideTable({
   progress,
 }: Shared & {
   fit: 'full' | 'compact';
+  /** Less room above and below each row, as chosen beside Nested. */
+  snug: boolean;
   sort: TableSort;
   onSort: (next: TableSort) => void;
   cycleNames: ReadonlyMap<string, string>;
@@ -239,7 +247,9 @@ function WideTable({
   };
   return (
     <div className="overflow-x-auto overscroll-x-contain rounded-xl border border-line/70 bg-raised/60 shadow-card">
-      <table className="w-full table-fixed border-collapse text-left text-sm">
+      <table
+        className={`w-full table-fixed border-collapse text-left text-sm ${snug ? SNUG_CELLS : ''}`}
+      >
         <caption className="sr-only">{t('table.caption')}</caption>
         <colgroup>
           {selecting ? <col className="w-10" /> : null}

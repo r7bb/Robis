@@ -4207,6 +4207,7 @@ export const es: Record<MessageKey, string> = {
   'table.col.cycle': 'Ciclo',
   'table.noIssues': 'No hay tareas que mostrar.',
   'table.groupBy': 'Agrupar',
+  'table.snugRows': 'Filas juntas',
   'table.nested': 'Subtareas bajo su tarea principal',
   'table.subIssueOf': 'Subtarea de {key}',
   'table.subIssuesOf': 'Subtareas de {key}',

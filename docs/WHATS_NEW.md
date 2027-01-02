@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Snug rows in the table** (2027-01-02). A board’s table on a wide screen
+  can now show its rows snug, with less room above and below each, to see
+  more of a long board at once.
 - **A card’s menu copies its branch name** (2027-01-02). Right-clicking a
   card now offers Copy branch name beside Copy link, with the Y and Shift-Y
   keys that do the same printed next to each.

@@ -46,13 +46,24 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2027-01-02',
     area: 'Product',
+    title: 'Snug rows in the table',
+    brief:
+      'A board’s table on a wide screen can now show its rows snug, with less room above and below each, to see more of a long board at once.',
+    summary:
+      'Beside Nested above a board’s table there is now Snug rows. Ticked, each row keeps its text and controls but loses some of the room above and below, so more issues fit on the screen; unticked, the table is as it was. The choice is kept in this browser for every board, as the hidden columns are, and the phone list is left as it is, its rows sized for a finger.',
+    checked:
+      'New tests check that snug is read only from what the switch keeps and anything else means roomy, that it is kept under one key for every board, that the table takes the room off every cell when snug, and the switch beside Nested in English and Spanish. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+  },
+  {
+    date: '2027-01-02',
+    area: 'Product',
     title: 'A card’s menu copies its branch name',
     brief:
       'Right-clicking a card now offers Copy branch name beside Copy link, with the Y and Shift-Y keys that do the same printed next to each.',
     summary:
       'Shift-Y copies a card’s git branch name from the keyboard; now the card’s menu, on a right click or Shift-F10, has Copy branch name too, just after Copy link, and says Branch name copied once it is on the clipboard. Both choices print the key that does the same, Y and Shift-Y, as the menu already did for moving a card and its priority. A card not yet saved offers neither.',
     checked:
-      'New tests check that the menu offers the branch name after the link with Shift-Y beside it, that choosing it copies, that an unsaved card or a board that cannot name the branch does not offer it, that the Y and Shift-Y printed do the same on the board, and the words in Spanish through the existing board words test. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+      'New tests check that the menu offers the branch name after the link with Shift-Y beside it, that choosing it copies, that an unsaved card or a board that cannot name the branch does not offer it, that the Y and Shift-Y printed do the same on the board, and the words in Spanish through the existing board words test. Lint, typecheck, knip and the docs link check pass. Seen on robis.me after the change, in a sandbox: Shift-F10 on a card opened its menu with Copy link and Y, then Copy branch name and Shift Y, and choosing it read Branch name copied.',
   },
   {
     date: '2027-01-02',
